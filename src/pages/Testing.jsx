@@ -1,26 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
-import { SQT1_EVENTS } from '../data/events.js'
 import { useAuth } from '../contexts/AuthContext.jsx'
+import { useStudy } from '../contexts/StudyContext.jsx'
+import { describeEvent } from '../data/events.js'
 import { askGemini } from '../lib/gemini.js'
 
 const QUESTION_COUNT = 10
 
 function Testing() {
   const { user } = useAuth()
+  const { event: selectedEvent } = useStudy()
+  const selectedEventId = selectedEvent.id
   const [started, setStarted] = useState(false)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [selected, setSelected] = useState(null)
   const [correct, setCorrect] = useState(0)
-  const [selectedEventId, setSelectedEventId] = useState('')
   const [questions, setQuestions] = useState([])
   const [isGenerating, setIsGenerating] = useState(false)
   const [error, setError] = useState('')
   const [dailyRecord, setDailyRecord] = useState(null)
-
-  const selectedEvent = useMemo(
-    () => SQT1_EVENTS.find((event) => event.id === selectedEventId) || null,
-    [selectedEventId],
-  )
 
   const storageKey = useMemo(() => {
     const userKey = user?.id || user?.email || 'guest'
@@ -42,7 +39,6 @@ function Testing() {
     setDailyRecord(record)
     if (record?.date === todayKey && Array.isArray(record.questions)) {
       setQuestions(record.questions)
-      setSelectedEventId(record.eventId || '')
     }
   }, [storageKey, todayKey])
 
@@ -68,11 +64,6 @@ function Testing() {
 
     setError('')
 
-    if (!selectedEvent) {
-      setError('Choose your HOSA SQT event first so the AI can generate questions for that event.')
-      return
-    }
-
     if (canUseSavedTest) {
       beginTest(dailyRecord.questions)
       return
@@ -86,7 +77,7 @@ function Testing() {
     setIsGenerating(true)
     try {
       const response = await askGemini(
-        buildQuestionPrompt(selectedEvent.name),
+        buildQuestionPrompt(selectedEvent),
         [
           'You write difficult HOSA SQT practice questions for high school competitors.',
           'Keep output short to conserve API credits: return compact JSON only, no markdown, no explanations outside JSON.',
@@ -138,30 +129,12 @@ function Testing() {
           <div className="test-cfg-eyebrow">AI Practice Engine</div>
           <div className="test-cfg-title">Practice Testing</div>
           <div className="test-cfg-sub">
-            Generate one hard 10-question test per day for your selected HOSA SQT event.
+            Generate one hard 10-question AI test per day for your event. For unlimited practice tests, use Study Suite.
           </div>
 
           <div className="test-cfg-section">
             <div className="test-cfg-label">Event</div>
-            <p className="side-copy" style={{ margin: '0 0 10px' }}>
-              Select your event first. The AI will generate all 10 questions specifically for that event.
-            </p>
-            <div className="event-pills">
-              {SQT1_EVENTS.map((event) => (
-                <button
-                  key={event.id}
-                  className={`event-pill ${event.id === selectedEventId ? 'active' : ''}`}
-                  type="button"
-                  onClick={() => {
-                    setSelectedEventId(event.id)
-                    setError('')
-                  }}
-                  disabled={isGenerating}
-                >
-                  {event.name}
-                </button>
-              ))}
-            </div>
+            <p className="side-copy" style={{ margin: 0 }}>{selectedEvent.name}</p>
           </div>
 
           <div className="test-cfg-section">
@@ -191,8 +164,8 @@ function Testing() {
             </p>
           )}
 
-          <button className="test-begin-btn" type="button" onClick={generateTest} disabled={isGenerating || !selectedEvent || (generatedToday && !canUseSavedTest)}>
-            {isGenerating ? 'Generating AI Test...' : canUseSavedTest ? 'Begin Today\'s Test ->' : selectedEvent ? `Generate ${selectedEvent.name} Test ->` : 'Select an Event First'}
+          <button className="test-begin-btn" type="button" onClick={generateTest} disabled={isGenerating || (generatedToday && !canUseSavedTest)}>
+            {isGenerating ? 'Generating AI Test...' : canUseSavedTest ? 'Begin Today\'s Test ->' : `Generate ${selectedEvent.name} Test ->`}
           </button>
         </div>
       ) : (
@@ -233,9 +206,9 @@ function Testing() {
   )
 }
 
-function buildQuestionPrompt(eventName) {
+function buildQuestionPrompt(event) {
   return [
-    `Generate exactly ${QUESTION_COUNT} hard practice questions for the HOSA SQT event "${eventName}".`,
+    `Generate exactly ${QUESTION_COUNT} hard practice questions for this ${describeEvent(event)} Spread the questions across the test topics by weight.`,
     'Use realistic competition-level wording and avoid easy definition-only questions unless the term is unusually subtle.',
     'Return a JSON array only. Each item must be {"question":"...","options":["A","B","C","D"],"answer":"...","explanation":"..."}',
     'Keep each question under 35 words and each explanation under 18 words to reduce token usage.',

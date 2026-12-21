@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabaseClient.js'
+import { updateProfileData } from '../lib/userDataSync.js'
 
 const AuthContext = createContext(null)
 const SLOW_CONNECTION_MS = 8000
@@ -40,83 +41,21 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  // Auto-ensure profile row exists in database for directory and sync features
+  // Make sure the student has a profile for the officer directory, and note when they were last here
+  const user = session?.user
   useEffect(() => {
-    if (session?.user) {
-      const user = session.user
-      const ensureProfile = async () => {
-        try {
-          // Use standard select instead of maybeSingle to avoid any potential schema/library compatibility issues
-          const { data, error } = await supabase
-            .from('profiles')
-            .select('id, name')
-            .eq('id', user.id)
-
-          if (error) {
-            console.warn('Error querying profile:', error.message)
-            return
-          }
-
-          const hasProfile = data && data.length > 0
-
-          if (!hasProfile) {
-            console.log('No profile found. Creating profile for:', user.email)
-            const initialData = {
-              fullName: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Student',
-              email: user.email,
-              chatHistory: [],
-              customFlashcards: {},
-              plannerTasks: [],
-              activeEventId: 'medical-terminology',
-              lastActive: new Date().toISOString()
-            }
-            const { error: insertError } = await supabase
-              .from('profiles')
-              .insert({
-                id: user.id,
-                name: JSON.stringify(initialData)
-              })
-            
-            if (insertError) {
-              console.warn('Error inserting profile:', insertError.message)
-            } else {
-              console.log('Profile created successfully for:', user.email)
-            }
-          } else {
-            // Profile row exists, verify if we need to update email or lastActive
-            const profileRow = data[0]
-            let parsed = {}
-            try { parsed = JSON.parse(profileRow.name) || {} } catch (e) {}
-
-            const now = new Date().toISOString()
-            const lastActiveTime = parsed.lastActive ? new Date(parsed.lastActive) : new Date(0)
-            const minutesSinceActive = (new Date(now) - lastActiveTime) / 60000
-
-            // Update if email is missing or last active was more than 5 minutes ago
-            if (!parsed.email || parsed.email !== user.email || minutesSinceActive > 5) {
-              const updatedData = {
-                ...parsed,
-                email: user.email,
-                fullName: parsed.fullName || user.user_metadata?.full_name || 'Student',
-                lastActive: now
-              }
-              const { error: updateError } = await supabase
-                .from('profiles')
-                .update({ name: JSON.stringify(updatedData) })
-                .eq('id', user.id)
-              
-              if (updateError) {
-                console.warn('Error updating profile active status:', updateError.message)
-              }
-            }
-          }
-        } catch (err) {
-          console.error('Failed to ensure profile exists:', err)
-        }
+    if (!user) return
+    updateProfileData(user.id, (current) => {
+      const minutesAway = (Date.now() - new Date(current.lastActive || 0)) / 60000
+      if (current.email === user.email && current.fullName && minutesAway < 5) return undefined
+      return {
+        ...current,
+        email: user.email,
+        fullName: current.fullName || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Student',
+        lastActive: new Date().toISOString(),
       }
-      ensureProfile()
-    }
-  }, [session])
+    }).catch((error) => console.warn('Could not update profile:', error))
+  }, [user])
 
   const value = useMemo(
     () => ({

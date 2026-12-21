@@ -7,7 +7,6 @@ import Dashboard from './pages/Dashboard.jsx'
 import Officers from './pages/Officers.jsx'
 import PlannerPage from './pages/PlannerPage.jsx'
 import Study from './pages/Study.jsx'
-import StudyEvent from './pages/StudyEvent.jsx'
 import StudyPlan from './pages/StudyPlan.jsx'
 import Testing from './pages/Testing.jsx'
 
@@ -51,7 +50,7 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/study" element={<Study />} />
         <Route path="/study-plan" element={<StudyPlan />} />
-        <Route path="/study/:eventId" element={<StudyEvent />} />
+        <Route path="/study/:eventId" element={<Navigate to="/study" replace />} />
         <Route path="/testing" element={<Testing />} />
         <Route path="/planner" element={<PlannerPage />} />
         <Route path="/analytics" element={<Analytics />} />

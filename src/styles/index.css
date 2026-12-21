@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap');
 @import 'tailwindcss';
 @import './reference-demo.css';
+@import './study.css';
 
 body {
   margin: 0;
@@ -2862,3 +2863,5 @@ button.topic-chip:hover {
   .aihub-left, .aihub-studio { width:100% !important; }
   .aihub-right { order:-1; flex:none !important; height:calc(100dvh - 52px); }
 }
+
+.dash5-event-control strong { color:white; font-size:15px; font-weight:600; }

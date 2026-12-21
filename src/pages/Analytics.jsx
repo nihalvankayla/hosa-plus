@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { askGemini, getAiErrorMessage } from '../lib/gemini.js'
 import { useAuth } from '../contexts/AuthContext.jsx'
+import { useStudy } from '../contexts/StudyContext.jsx'
+import { describeEvent } from '../data/events.js'
 import { saveUserDataToAccount, loadUserDataFromAccount } from '../lib/userDataSync.js'
 import { extractTextFromPDF } from '../lib/pdfExtract.js'
 
@@ -10,6 +12,8 @@ const INITIAL_SOURCES = []
 
 function Analytics() {
   const { user } = useAuth()
+  const { event } = useStudy()
+  const [chatLoaded, setChatLoaded] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const [sources, setSources] = useState(INITIAL_SOURCES)
   const [chatHistory, setChatHistory] = useState([
@@ -50,19 +54,21 @@ function Analytics() {
         if (userData?.chatHistory && userData.chatHistory.length > 0) {
           setChatHistory(userData.chatHistory)
         }
+        setChatLoaded(true)
       })
     }
   }, [user?.id])
 
   // Save chat history to localStorage and Supabase
   useEffect(() => {
-    if (user?.id && chatHistory.length > 0) {
+    // Wait for the saved chat, or a new device would replace it with just the greeting
+    if (user?.id && chatLoaded && chatHistory.length > 1) {
       // Still write to localStorage instantly
       localStorage.setItem(`hosa-plus-aihub-chat:${user.id}`, JSON.stringify(chatHistory))
       // Save to Supabase account in background
-      saveUserDataToAccount(user.id, chatHistory, undefined)
+      saveUserDataToAccount(user.id, { chatHistory })
     }
-  }, [chatHistory, user?.id])
+  }, [chatHistory, chatLoaded, user?.id])
 
   // Handle auto-trigger of query parameter on mount/redirect
   useEffect(() => {
@@ -90,6 +96,7 @@ function Analytics() {
           const sourceContext = getSourcesContext()
           let systemInstruction = `You are HOSA+ AI, a high-fidelity intelligence assistant built for clinical and medical competitive preparation.
 Your goal is to help the student master their topics based on the active sources they have toggled.
+The student is preparing for this ${describeEvent(event)} Tailor examples and questions to it.
 Current Mode Selected by Student: "${mode}".
 Below is the content of the student's active sources. You MUST ground your responses, quizzes, explanations, and advice in these sources as much as possible.
 
@@ -203,6 +210,7 @@ Guidelines:
       
       let systemInstruction = `You are HOSA+ AI, a high-fidelity intelligence assistant built for clinical and medical competitive preparation.
 Your goal is to help the student master their topics based on the active sources they have toggled.
+The student is preparing for this ${describeEvent(event)} Tailor examples and questions to it.
 Current Mode Selected by Student: "${mode}".
 Below is the content of the student's active sources. You MUST ground your responses, quizzes, explanations, and advice in these sources as much as possible.
 

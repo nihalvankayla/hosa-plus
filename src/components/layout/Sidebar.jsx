@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext.jsx'
+import { useStudy } from '../../contexts/StudyContext.jsx'
 import { getCompetitionCountdown } from '../../lib/competition.js'
 
 const sections = [
@@ -12,7 +13,7 @@ const sections = [
     badge: 'Testing',
     links: [
       { label: 'AI Hub', path: '/analytics', icon: '*' },
-      { label: 'Study Suite', path: '/study', icon: '▧', badge: '4', badgeColor: 'r' },
+      { label: 'Study Suite', path: '/study', icon: '▧', showDue: true, badgeColor: 'r' },
       { label: 'Study Plan', path: '/study-plan', icon: <CalendarIcon /> },
       { label: 'Testing', path: '/testing', icon: '◇' },
     ],
@@ -30,6 +31,8 @@ const sections = [
 
 function Sidebar({ open = false }) {
   const { user, signOut } = useAuth()
+  const { event, plan, stats } = useStudy()
+  const dueCount = plan.dueTotal + plan.fresh.length
   const isMoreOpen = true
   const displayName = user?.user_metadata?.full_name || user?.email || 'Student'
   const initials = displayName
@@ -54,7 +57,7 @@ function Sidebar({ open = false }) {
       </div>
 
       {sections.map((section) => (
-        <SidebarSection key={section.title} section={section} />
+        <SidebarSection key={section.title} section={section} dueCount={dueCount} />
       ))}
 
       <div className="sb-section">
@@ -97,10 +100,10 @@ function Sidebar({ open = false }) {
         </div>
         <div className="sb-foot-text">
           <div className="sb-un">{displayName}</div>
-          <div className="sb-ur">Student account</div>
+          <div className="sb-ur">{event.name}</div>
           <div className="sb-chips">
             <span className="sb-chip states-chip">{getCompetitionCountdown().chip}</span>
-            <span className="sb-chip">STREAK 7</span>
+            <span className="sb-chip">STREAK {stats.streak}</span>
           </div>
         </div>
         <button type="button" className="sb-logout-btn" onClick={signOut}>
@@ -111,7 +114,7 @@ function Sidebar({ open = false }) {
   )
 }
 
-function SidebarSection({ section }) {
+function SidebarSection({ section, dueCount }) {
   return (
     <div className="sb-section">
       <div className="sb-grp" style={{ display: 'flex', alignItems: 'center' }}>
@@ -124,7 +127,7 @@ function SidebarSection({ section }) {
       </div>
       <div className="sb-nav">
         {section.links.map((link) => (
-          <SidebarLink key={`${section.title}-${link.label}`} {...link} />
+          <SidebarLink key={`${section.title}-${link.label}`} {...link} badge={link.showDue ? dueCount : link.badge} />
         ))}
       </div>
     </div>
@@ -136,7 +139,7 @@ function SidebarLink({ label, path, icon, badge, badgeColor }) {
     <NavLink to={path} className={({ isActive }) => `ni ${isActive ? 'active' : ''}`}>
       <span className="ni-ico">{icon}</span>
       <span className="ni-lbl">{label}</span>
-      {badge && <span className={`ni-badge ${badgeColor || ''}`}>{badge}</span>}
+      {Boolean(badge) && <span className={`ni-badge ${badgeColor || ''}`}>{badge}</span>}
     </NavLink>
   )
 }

@@ -1,0 +1,9 @@
+// Spelldown practice. The app reads each word aloud; `say` is what it speaks.
+const words = [
+  ['tachycardia', 'Rapid heart rate'], ['pneumonia', 'Infection that inflames the lungs'], ['arrhythmia', 'Irregular heart rhythm'], ['hemorrhage', 'Heavy bleeding'], ['diarrhea', 'Frequent loose stools'], ['anesthesia', 'Loss of sensation'], ['psoriasis', 'Skin disease with scaly patches'], ['cirrhosis', 'Scarring of the liver'],
+  ['sphygmomanometer', 'Instrument that measures blood pressure'], ['ophthalmologist', 'Physician who treats the eyes'], ['cholecystectomy', 'Removal of the gallbladder'], ['otorhinolaryngology', 'Study of the ear, nose, and throat'], ['esophagogastroduodenoscopy', 'Scope exam of the esophagus, stomach, and duodenum'], ['thrombocytopenia', 'Low platelet count'], ['bronchiectasis', 'Permanent widening of the airways'], ['hemorrhoidectomy', 'Removal of swollen rectal veins'], ['pyelonephritis', 'Kidney infection'], ['xerophthalmia', 'Extreme dryness of the eye'], ['deglutition', 'The act of swallowing'], ['borborygmus', 'Rumbling sound of the bowels'], ['dysdiadochokinesia', 'Inability to make rapid alternating movements'], ['phlegm', 'Thick mucus from the airways'], ['rhinorrhea', 'Runny nose'], ['choledocholithiasis', 'Stones in the common bile duct'], ['ecchymosis', 'A bruise'],
+]
+
+export default [
+  { id: 'spelldown', name: 'Spelldown practice', minutes: 2, prompts: words.map(([word, meaning]) => ({ say: word, q: `Meaning: ${meaning}`, a: word.split('').join(' - ') })), steps: ['Listen. You may hear it up to 3 times.', 'Say the word out loud BEFORE you spell it.', 'Ask for the definition if you need it.', 'Spell it out loud, with no paper.', 'You may change letters only once.', 'Say "hyphen", "space", or "apostrophe" where needed.', 'Say the word again to finish. Skipping this eliminates you.'] },
+]

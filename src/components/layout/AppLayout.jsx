@@ -1,8 +1,25 @@
 import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import { useAuth } from '../../contexts/AuthContext.jsx'
+import { StudyProvider } from '../../contexts/StudyContext.jsx'
+import { getStudentEvent } from '../../lib/studentEvent.js'
+import ChooseEvent from '../../pages/ChooseEvent.jsx'
 import Sidebar from './Sidebar.jsx'
 
 export default function AppLayout() {
+  const { user } = useAuth()
+  const event = getStudentEvent(user)
+
+  if (!event) return <ChooseEvent />
+
+  return (
+    <StudyProvider key={`${user.id}:${event.id}`} user={user} event={event}>
+      <Shell />
+    </StudyProvider>
+  )
+}
+
+function Shell() {
   const { key } = useLocation()
   // Remember which navigation the menu was opened on, so choosing a page closes it.
   const [menuOpenedAt, setMenuOpenedAt] = useState(null)

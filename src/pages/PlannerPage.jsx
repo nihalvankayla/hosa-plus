@@ -87,7 +87,7 @@ function PlannerPage() {
 
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
     saveTimerRef.current = setTimeout(() => {
-      saveUserDataToAccount(user.id, undefined, undefined, tasks)
+      saveUserDataToAccount(user.id, { plannerTasks: tasks })
     }, 600)
 
     return () => {
