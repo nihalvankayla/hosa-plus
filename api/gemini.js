@@ -1,10 +1,37 @@
+import { supabaseKey, supabaseUrl } from '../src/lib/supabaseConfig.js'
+
 const apiKey = process.env.OPENROUTER_API_KEY
 const model = process.env.OPENROUTER_MODEL || 'openrouter/free'
+
+// Asks Supabase whether the caller's login token is genuine and current.
+// Returns 200 for a valid login, 401 for a bad one, 503 if it can't be checked.
+async function checkLogin(req) {
+  const authorization = req.headers.authorization || ''
+  if (!/^Bearer \S+$/.test(authorization)) return 401
+
+  try {
+    const response = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: { apikey: supabaseKey, Authorization: authorization },
+      signal: AbortSignal.timeout(8000)
+    })
+    if (response.ok) return 200
+    return response.status >= 500 || response.status === 429 ? 503 : 401
+  } catch {
+    return 503
+  }
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
     return res.status(405).json({ error: 'Method not allowed' })
+  }
+
+  const loginStatus = await checkLogin(req)
+  if (loginStatus !== 200) {
+    return res.status(loginStatus).json({
+      error: loginStatus === 401 ? 'Please log in to use the AI.' : 'Could not check your login. Please try again.'
+    })
   }
 
   try {
