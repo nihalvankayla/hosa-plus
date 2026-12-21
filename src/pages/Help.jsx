@@ -37,7 +37,7 @@ export default function Help() {
         <ol className="st-steps">
           {START[event.kind === 'project' ? 'project' : 'test'].map(([label, to, detail]) => <li key={to}><Link to={to}><strong>{label}.</strong></Link> {detail}</li>)}
         </ol>
-        <p className="st-muted">The <a href={event.guide} target="_blank" rel="noreferrer">official {event.name} guidelines</a> always come first. If the app and the guidelines disagree, follow the guidelines and tell an officer.</p>
+        <p className="st-muted">The <a href={event.guide} target="_blank" rel="noreferrer">official {event.name} guidelines</a> always come first. If the app and the guidelines disagree, follow the guidelines and tell an officer. If a card looks wrong, use "Report a mistake" under it.</p>
       </section>
       <section className="st-panel">
         <h3>Who can see what</h3>

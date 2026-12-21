@@ -170,6 +170,8 @@
 .sb-account:hover { text-decoration: underline; }
 .st-link:disabled { color: var(--t2); text-decoration: none; cursor: default; }
 
+.st-report { display: block; margin-top: 12px; font-size: 12.5px; }
+
 /* Test scores */
 .ts-chart { display: flex; align-items: flex-end; gap: 8px; height: 150px; margin: 14px 0; border-bottom: 1px solid var(--ln2); }
 .ts-chart > div { flex: 1; max-width: 54px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; }

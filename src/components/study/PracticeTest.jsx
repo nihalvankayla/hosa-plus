@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { clock } from '../../lib/clock.js'
 import { makeQuestion } from '../../lib/studyEngine.js'
+import ReportCard from './ReportCard.jsx'
 import { Options } from './StudySession.jsx'
 
 // Like the real thing: no feedback until the end, then a full review.
@@ -62,6 +63,7 @@ export default function PracticeTest({ title = 'Practice test', cards, pool, sec
                   <span className="st-wrong-text">{q.given ? `You said: ${q.given}` : 'Left blank'}</span>
                   <span className="st-right-text">Answer: {q.answer}</span>
                   {q.card.why && <span>{q.card.why}</span>}
+                  {onAnswer && <ReportCard card={q.card} />}
                 </li>
               ))}
             </ul>

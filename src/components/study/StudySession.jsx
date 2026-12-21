@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { makeQuestion } from '../../lib/studyEngine.js'
+import ReportCard from './ReportCard.jsx'
 
 const RETRY_AFTER = 4
 
@@ -206,6 +207,7 @@ function Feedback({ card, correct, onNext }) {
       <p><b>{card.term}</b>{card.term.endsWith('?') || card.term.endsWith('.') ? ' ' : ': '}{card.definition}</p>
       {card.why && <p>{card.why}</p>}
       <NextButton onClick={onNext}>Next</NextButton>
+      <ReportCard card={card} />
     </div>
   )
 }

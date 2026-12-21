@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import Board from '../components/officers/Board.jsx'
+import Reports from '../components/officers/Reports.jsx'
 import { useAccount } from '../contexts/AccountContext.jsx'
 import { SQT1_EVENTS } from '../data/events.js'
 import { dayKey } from '../lib/studyEngine.js'
@@ -7,7 +8,7 @@ import { FILTERS, filterStudents, toCsv } from '../lib/roster.js'
 import { supabase } from '../lib/supabaseClient.js'
 
 const DAY = 86400000
-const TABS = [['directory', 'Students'], ['stats', 'Chapter stats'], ['notes', 'Notes'], ['events', 'Upcoming events']]
+const TABS = [['directory', 'Students'], ['stats', 'Chapter stats'], ['notes', 'Notes'], ['events', 'Upcoming events'], ['reports', 'Reported cards']]
 
 const eventName = (id) => SQT1_EVENTS.find((event) => event.id === id)?.name || id
 const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0)
@@ -83,6 +84,7 @@ function OfficerDashboard({ isLead }) {
       {tab === 'directory' && <Directory students={students} isLead={isLead} onRefresh={load} onReset={resetEvent} onOfficer={setOfficer} />}
       {tab === 'stats' && <ChapterStats students={students} />}
       {tab === 'notes' && <Board key="note" kind="note" />}
+      {tab === 'reports' && <Reports />}
       {tab === 'events' && <Board key="event" kind="event" />}
     </div>
   )
