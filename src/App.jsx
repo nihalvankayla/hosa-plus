@@ -6,6 +6,7 @@ import { lazyPage } from './lib/lazyPage.js'
 import Auth from './pages/Auth.jsx'
 
 // Pages load when they are first opened, so the app starts faster.
+const Account = lazyPage(() => import('./pages/Account.jsx'))
 const Analytics = lazyPage(() => import('./pages/Analytics.jsx'))
 const Collaborators = lazyPage(() => import('./pages/Collaborators.jsx'))
 const Dashboard = lazyPage(() => import('./pages/Dashboard.jsx'))
@@ -68,6 +69,7 @@ function App() {
         <Route path="/presentation" element={<Presentation />} />
         <Route path="/scenarios" element={<Scenarios />} />
         <Route path="/collaborators" element={<Collaborators />} />
+        <Route path="/account" element={<Account />} />
         <Route path="/help" element={<Help />} />
         <Route path="/officers" element={<Officers />} />
       </Route>

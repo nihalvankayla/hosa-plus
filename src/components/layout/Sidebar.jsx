@@ -103,7 +103,7 @@ function Sidebar({ open = false }) {
           />
         </div>
         <div className="sb-foot-text">
-          <div className="sb-un">{displayName}</div>
+          <NavLink className="sb-un sb-account" to="/account" title="My account">{displayName}</NavLink>
           <div className="sb-ur">{event.name}</div>
           <div className="sb-chips">
             <span className="sb-chip states-chip">{getCompetitionCountdown().chip}</span>

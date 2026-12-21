@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { usePlanner } from '../contexts/PlannerContext.jsx'
 import { useAccount } from '../contexts/AccountContext.jsx'
 import { EVENT_TYPES, loadPosts, loadTeam, sortEvents, sortNotes, teamAction, teamError } from '../lib/chapter.js'
 import { dueLabel } from '../lib/planner.js'
@@ -19,7 +20,9 @@ export default function Collaborators() {
 function ChapterBoard() {
   const [posts, setPosts] = useState(null)
   const [failed, setFailed] = useState(false)
+  const { tasks, addTask, loaded } = usePlanner()
   const today = dayKey()
+  const planned = (post) => tasks.some((task) => task.title === post.title && task.due === post.event_date)
   const load = useCallback(() => loadPosts().then((found) => { setPosts(found.filter((post) => post.for_students)); setFailed(false) }).catch((error) => { console.error(error); setFailed(true) }), [])
   useEffect(() => { load() }, [load])
 
@@ -36,7 +39,8 @@ function ChapterBoard() {
       </section>
       <section className="st-panel">
         <h3>Coming up</h3>
-        {events.length ? <ul className="bd-list">{events.map((post) => <li key={post.id}><small>{EVENT_TYPES[post.event_type] || 'Date'} · {dueLabel(post.event_date, today)}</small><strong>{post.title}</strong>{post.body && <p>{post.body}</p>}</li>)}</ul>
+        {events.length ? <ul className="bd-list">{events.map((post) => <li key={post.id}><small>{EVENT_TYPES[post.event_type] || 'Date'} · {dueLabel(post.event_date, today)}</small><strong>{post.title}</strong>{post.body && <p>{post.body}</p>}
+            <div><button type="button" className="st-link" disabled={!loaded || planned(post)} onClick={() => addTask({ title: post.title, due: post.event_date, cat: 'chapter', pri: 'med' })}>{planned(post) ? 'In My Planner' : 'Add to My Planner'}</button></div></li>)}</ul>
           : <p className="st-muted">No dates yet.</p>}
       </section>
     </div>

@@ -166,6 +166,10 @@
 /* Phones zoom in on text boxes smaller than 16px. */
 @media (max-width: 768px) { .ai-cmd-inp { font-size: 16px !important; } }
 
+.sb-account { display: block; text-decoration: none; }
+.sb-account:hover { text-decoration: underline; }
+.st-link:disabled { color: var(--t2); text-decoration: none; cursor: default; }
+
 /* Test scores */
 .ts-chart { display: flex; align-items: flex-end; gap: 8px; height: 150px; margin: 14px 0; border-bottom: 1px solid var(--ln2); }
 .ts-chart > div { flex: 1; max-width: 54px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; }

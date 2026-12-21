@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useStudy } from '../contexts/StudyContext.jsx'
 import { usePlanner } from '../contexts/PlannerContext.jsx'
 import { clock } from '../lib/clock.js'
 import { COMPETITION } from '../lib/competition.js'
@@ -10,6 +11,7 @@ const FOCUS_SECONDS = 25 * 60
 const PRIORITY = { high: 0, med: 1, low: 2 }
 
 export default function PlannerPage() {
+  const { event: myEvent } = useStudy()
   const { tasks, loaded, today, week, isWeekPlanned, planWeek, addTask, editTask, removeTask } = usePlanner()
   const [draft, setDraft] = useState('')
   const [filter, setFilter] = useState('all')
@@ -56,7 +58,7 @@ export default function PlannerPage() {
         <section className="st-hero pl-hero">
           <div>
             <h2>Plan this week for me</h2>
-            <p>Adds a daily study session, your weakest topic{week.tasks.some((task) => task.link.startsWith('skill:')) ? ', round two practice,' : ''} and a practice test, spread over the week.</p>
+            <p>Adds a daily study session, your weakest topic{week.tasks.some((task) => task.link.startsWith('skill:')) ? (myEvent.kind === 'project' ? ', a project step,' : ', round two practice,') : ''} and a practice test, spread over the week.</p>
           </div>
           <button type="button" className="st-cta" onClick={planWeek} disabled={!loaded}>Plan my week</button>
         </section>

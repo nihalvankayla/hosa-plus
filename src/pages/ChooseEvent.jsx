@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import EventInfo from '../components/study/EventInfo.jsx'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import { SQT1_EVENTS } from '../data/events.js'
 import { chooseEvent } from '../lib/studentEvent.js'
@@ -15,6 +16,9 @@ export default function ChooseEvent({ status, user, reload }) {
   const { signOut } = useAuth()
   const [step, setStep] = useState('choosing') // choosing | confirming | saving
   const [picked, setPicked] = useState(null)
+  const [search, setSearch] = useState('')
+  const query = search.trim().toLowerCase()
+  const groups = GROUPS.map(([title, belongs]) => [title, SQT1_EVENTS.filter((event) => belongs(event) && event.name.toLowerCase().includes(query))]).filter(([, events]) => events.length)
   const [saveFailed, setSaveFailed] = useState(false)
 
   async function confirm() {
@@ -31,7 +35,7 @@ export default function ChooseEvent({ status, user, reload }) {
   }
 
   return (
-    <main className="st-choose">
+    <main className="st-choose" key={step === 'choosing' ? 'list' : 'confirm' /* starts each screen at the top */}>
       <div className="st-choose-inner">
         <div className="ph-eye">HOSA+ setup</div>
         {status === 'loading' && <p className="st-muted">Loading your account...</p>}
@@ -48,11 +52,13 @@ export default function ChooseEvent({ status, user, reload }) {
           <>
             <h1>Which event are you competing in?</h1>
             <p className="st-muted">Everything in the app will be set up for this event. <strong>You can only choose once.</strong></p>
-            {GROUPS.map(([title, belongs]) => (
+            <input className="st-input" type="search" aria-label="Search events" placeholder="Search events" value={search} onChange={(e) => setSearch(e.target.value)} />
+            {!groups.length && <p className="st-muted">No event matches that search.</p>}
+            {groups.map(([title, events]) => (
               <section key={title}>
                 <h2>{title}</h2>
                 <div className="st-choose-grid">
-                  {SQT1_EVENTS.filter(belongs).map((event) => (
+                  {events.map((event) => (
                     <button type="button" key={event.id} onClick={() => { setPicked(event); setStep('confirming') }}>{event.name}</button>
                   ))}
                 </div>
@@ -63,6 +69,7 @@ export default function ChooseEvent({ status, user, reload }) {
         )}
 
         {status === 'ready' && step !== 'choosing' && (
+          <>
           <div className="st-panel">
             <h1>Lock in {picked.name}?</h1>
             <p className="st-muted">This sets up the whole app for {picked.name}. You won&apos;t be able to change it afterwards. If you pick wrong by accident, only an officer can fix it.</p>
@@ -74,6 +81,8 @@ export default function ChooseEvent({ status, user, reload }) {
               <button type="button" className="btn btn-o" onClick={() => setStep('choosing')} disabled={step === 'saving'}>Go back</button>
             </div>
           </div>
+          <div className="st"><EventInfo event={picked} title={`About ${picked.name}`} /></div>
+          </>
         )}
         <button type="button" className="st-link" onClick={signOut}>Log out</button>
       </div>
