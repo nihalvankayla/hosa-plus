@@ -163,6 +163,9 @@
 .of-table em { margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--navy-tint); color: var(--navy); font-size: 11px; font-style: normal; }
 .of-table td:last-child { white-space: nowrap; }
 
+/* Phones zoom in on text boxes smaller than 16px. */
+@media (max-width: 768px) { .ai-cmd-inp { font-size: 16px !important; } }
+
 /* Presentation events */
 .pj-stages { display: grid; gap: 10px; margin-bottom: 14px; list-style: none; }
 .pj-stages button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 12px 16px; border: 1px solid var(--navy-border); border-radius: var(--r-sm); background: white; color: var(--t1); text-align: left; cursor: pointer; }

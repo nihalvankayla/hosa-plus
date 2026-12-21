@@ -64,10 +64,13 @@ export default function Study({ suite = 'study' }) {
   }
   if (!ready) return <Page event={event} suite={suite}><p className="st-muted">Loading your cards...</p></Page>
 
+  // Typing or checking boxes before the saved copy arrives could overwrite it.
+  const waiting = status === 'loading' && <p className="st-muted">Loading your saved work...</p>
+
   if (activity) {
     return (
       <Page event={event} suite={suite}>
-        {activity.skill && <SkillPractice key={activity.id} skill={activity.skill} checks={stats.checks} onFinish={recordRun} onCheck={saveChecks} onExit={exit} />}
+        {activity.skill && ((activity.skill.keep && waiting) || <SkillPractice key={activity.id} skill={activity.skill} checks={stats.checks} onFinish={recordRun} onCheck={saveChecks} onExit={exit} />)}
         {activity.rubric && <SelfScore key={activity.id} title={activity.rubric[0]} items={activity.rubric[1]} onFinish={(done, total) => recordRun({ skill: scoreName(activity.rubric), done, total, seconds: 0 })} onExit={exit} />}
         {activity.questions && <PracticeTest key={activity.id} cards={activity.questions} pool={cards} seconds={activity.seconds} onAnswer={recordAnswer} onFinish={recordTest} onExit={exit} />}
         {activity.steps && (
@@ -107,7 +110,7 @@ export default function Study({ suite = 'study' }) {
           </section>
         </>
       )}
-      {tab === 'drafts' && <Drafts event={event} drafts={drafts} rubrics={rubrics} saved={Object.fromEntries(drafts.map((draft) => [draft.id, stats.drafts[`${event.id}:${draft.id}`]]))} onSave={saveDraft} />}
+      {tab === 'drafts' && (waiting || <Drafts event={event} drafts={drafts} rubrics={rubrics} saved={Object.fromEntries(drafts.map((draft) => [draft.id, stats.drafts[`${event.id}:${draft.id}`]]))} onSave={saveDraft} />)}
       {tab === 'round2' && <SkillList event={event} skills={skills} runs={stats.runs} checks={stats.checks} onOpen={(skill) => setActivity({ id: Date.now(), skill })} />}
       {tab === 'progress' && <Progress stats={stats} total={cards.length} />}
       {tab === 'cards' && <Cards />}
