@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
+import Board from '../components/officers/Board.jsx'
 import { useAccount } from '../contexts/AccountContext.jsx'
 import { SQT1_EVENTS } from '../data/events.js'
 import { supabase } from '../lib/supabaseClient.js'
 
-const STORAGE_KEY_NOTES = 'hosa-plus-officer-notes'
-const STORAGE_KEY_EVENTS = 'hosa-plus-officer-events'
 const DAY = 86400000
 const TABS = [['directory', 'Students'], ['stats', 'Chapter stats'], ['notes', 'Notes'], ['events', 'Upcoming events']]
 
@@ -32,11 +31,6 @@ function OfficerDashboard({ isLead }) {
   const [tab, setTab] = useState('directory')
   const [students, setStudents] = useState(null)
   const [message, setMessage] = useState(null) // { text, bad }
-  const [notes, setNotes] = useState(() => readLocal(STORAGE_KEY_NOTES))
-  const [events, setEvents] = useState(() => readLocal(STORAGE_KEY_EVENTS))
-
-  useEffect(() => { localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(notes)) }, [notes])
-  useEffect(() => { localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(events)) }, [events])
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.rpc('officer_directory')
@@ -78,7 +72,7 @@ function OfficerDashboard({ isLead }) {
       <div className="ph"><div>
         <div className="ph-eye">Officers</div>
         <h1 className="ph-title">Officer dashboard</h1>
-        <div className="ph-sub">You can see progress, but never what students write in AI Hub or My Planner.</div>
+        <div className="ph-sub">You can see progress, but never what students write in AI Hub, My Planner, drafts, or team tasks.</div>
       </div></div>
       {message && <p className={message.bad ? 'st-error' : 'st-muted'} role="status">{message.text}</p>}
       <div className="st-tabs" role="tablist" aria-label="Officer dashboard">
@@ -86,8 +80,8 @@ function OfficerDashboard({ isLead }) {
       </div>
       {tab === 'directory' && <Directory students={students} isLead={isLead} onRefresh={load} onReset={resetEvent} onOfficer={setOfficer} />}
       {tab === 'stats' && <ChapterStats students={students} />}
-      {tab === 'notes' && <><p className="st-muted">Notes are saved only on this device. Other officers can&apos;t see them.</p><NotesTab notes={notes} setNotes={setNotes} /></>}
-      {tab === 'events' && <><p className="st-muted">These are saved only on this device. Other officers can&apos;t see them.</p><EventsTab events={events} setEvents={setEvents} /></>}
+      {tab === 'notes' && <Board key="note" kind="note" />}
+      {tab === 'events' && <Board key="event" kind="event" />}
     </div>
   )
 }
@@ -166,207 +160,6 @@ function ChapterStats({ students }) {
 
 function Stat({ value, label }) {
   return <div className="st-stat"><strong>{value}</strong><span>{label}</span></div>
-}
-
-function readLocal(key) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key))
-    return Array.isArray(saved) ? saved : []
-  } catch {
-    return []
-  }
-}
-
-/* ── Notes Tab ─────────────────────────────────────────────────── */
-function NotesTab({ notes, setNotes }) {
-  const [newNote, setNewNote] = useState('')
-  const [author, setAuthor] = useState('')
-
-  const addNote = () => {
-    if (!newNote.trim()) return
-    const note = {
-      id: Date.now(),
-      text: newNote,
-      author: author.trim() || 'Officer',
-      timestamp: new Date().toISOString(),
-      pinned: false,
-    }
-    setNotes((prev) => [note, ...prev])
-    setNewNote('')
-  }
-
-  const deleteNote = (id) => setNotes((prev) => prev.filter((n) => n.id !== id))
-  const togglePin = (id) => setNotes((prev) => prev.map((n) => n.id === id ? { ...n, pinned: !n.pinned } : n))
-
-  const sorted = [...notes].sort((a, b) => {
-    if (a.pinned && !b.pinned) return -1
-    if (!a.pinned && b.pinned) return 1
-    return b.id - a.id
-  })
-
-  return (
-    <div className="officer-notes-panel">
-      <div className="officer-note-composer card">
-        <div className="card-hd"><div className="card-title">Post a Note to the Team</div></div>
-        <input
-          type="text"
-          className="officer-note-author"
-          placeholder="Your name (optional)"
-          value={author}
-          onChange={(e) => setAuthor(e.target.value)}
-        />
-        <textarea
-          className="officer-note-input"
-          placeholder="Write a note to your team... (announcements, reminders, strategies, encouragement)"
-          value={newNote}
-          onChange={(e) => setNewNote(e.target.value)}
-          rows={3}
-        />
-        <button type="button" className="officer-note-post-btn" onClick={addNote}>Post Note</button>
-      </div>
-
-      <div className="officer-notes-list">
-        {sorted.length === 0 && (
-          <div className="officer-empty">
-            <div className="officer-empty-icon">📝</div>
-            <div>No team notes yet. Post the first one above!</div>
-          </div>
-        )}
-        {sorted.map((note) => (
-          <div key={note.id} className={`officer-note-card card${note.pinned ? ' pinned' : ''}`}>
-            <div className="officer-note-top">
-              <div className="officer-note-author-tag">{note.author}</div>
-              <div className="officer-note-time">{formatRelativeDate(note.timestamp)}</div>
-            </div>
-            <div className="officer-note-text">{note.text}</div>
-            <div className="officer-note-actions">
-              <button type="button" className="officer-note-action" onClick={() => togglePin(note.id)}>
-                {note.pinned ? '📌 Unpin' : '📌 Pin'}
-              </button>
-              <button type="button" className="officer-note-action delete" onClick={() => deleteNote(note.id)}>
-                🗑 Delete
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/* ── Events Tab ────────────────────────────────────────────────── */
-function EventsTab({ events, setEvents }) {
-  const [showForm, setShowForm] = useState(false)
-  const [title, setTitle] = useState('')
-  const [date, setDate] = useState('')
-  const [description, setDescription] = useState('')
-  const [type, setType] = useState('meeting')
-
-  const addEvent = () => {
-    if (!title.trim() || !date) return
-    const evt = {
-      id: Date.now(),
-      title: title.trim(),
-      date,
-      description: description.trim(),
-      type,
-    }
-    setEvents((prev) => [...prev, evt].sort((a, b) => new Date(a.date) - new Date(b.date)))
-    setTitle('')
-    setDate('')
-    setDescription('')
-    setType('meeting')
-    setShowForm(false)
-  }
-
-  const deleteEvent = (id) => setEvents((prev) => prev.filter((e) => e.id !== id))
-
-  const upcoming = events.filter((e) => new Date(e.date) >= new Date(new Date().toDateString()))
-  const past = events.filter((e) => new Date(e.date) < new Date(new Date().toDateString()))
-
-  const typeColors = {
-    meeting: { bg: 'rgba(9,87,134,0.08)', color: 'var(--navy)', label: 'Meeting' },
-    competition: { bg: 'rgba(174,0,0,0.07)', color: 'var(--maroon)', label: 'Competition' },
-    deadline: { bg: 'rgba(217,119,6,0.08)', color: 'var(--amber)', label: 'Deadline' },
-    social: { bg: 'rgba(8,145,178,0.08)', color: 'var(--teal)', label: 'Social' },
-    practice: { bg: 'rgba(5,150,105,0.08)', color: 'var(--green)', label: 'Practice' },
-  }
-
-  return (
-    <div className="officer-events-panel">
-      <div className="officer-events-header">
-        <div className="officer-events-count">{upcoming.length} upcoming event{upcoming.length !== 1 ? 's' : ''}</div>
-        <button type="button" className="officer-add-event-btn" onClick={() => setShowForm(!showForm)}>
-          {showForm ? '✕ Cancel' : '+ Add Event'}
-        </button>
-      </div>
-
-      {showForm && (
-        <div className="card officer-event-form">
-          <div className="card-hd"><div className="card-title">New Event</div></div>
-          <input type="text" className="officer-evt-input" placeholder="Event title" value={title} onChange={(e) => setTitle(e.target.value)} />
-          <div style={{ display: 'flex', gap: 8 }}>
-            <input type="date" className="officer-evt-input" value={date} onChange={(e) => setDate(e.target.value)} style={{ flex: 1 }} />
-            <select className="officer-evt-input" value={type} onChange={(e) => setType(e.target.value)} style={{ flex: 1 }}>
-              <option value="meeting">Meeting</option>
-              <option value="competition">Competition</option>
-              <option value="deadline">Deadline</option>
-              <option value="social">Social</option>
-              <option value="practice">Practice</option>
-            </select>
-          </div>
-          <textarea className="officer-evt-input" placeholder="Description (optional)" value={description} onChange={(e) => setDescription(e.target.value)} rows={2} />
-          <button type="button" className="officer-note-post-btn" onClick={addEvent}>Add Event</button>
-        </div>
-      )}
-
-      {upcoming.length === 0 && !showForm && (
-        <div className="officer-empty">
-          <div className="officer-empty-icon">📅</div>
-          <div>No upcoming events. Add one to keep your chapter on track!</div>
-        </div>
-      )}
-
-      {upcoming.map((evt) => {
-        const tc = typeColors[evt.type] || typeColors.meeting
-        const eventDate = new Date(evt.date + 'T00:00:00')
-        const daysUntil = Math.ceil((eventDate - new Date(new Date().toDateString())) / 86400000)
-        return (
-          <div key={evt.id} className="officer-event-card card">
-            <div className="officer-event-top">
-              <span className="officer-event-type" style={{ background: tc.bg, color: tc.color }}>{tc.label}</span>
-              <span className="officer-event-countdown">
-                {daysUntil === 0 ? 'Today' : daysUntil === 1 ? 'Tomorrow' : `${daysUntil} days`}
-              </span>
-            </div>
-            <div className="officer-event-title">{evt.title}</div>
-            <div className="officer-event-date">{eventDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</div>
-            {evt.description && <div className="officer-event-desc">{evt.description}</div>}
-            <button type="button" className="officer-note-action delete" onClick={() => deleteEvent(evt.id)} style={{ marginTop: 8 }}>🗑 Remove</button>
-          </div>
-        )
-      })}
-
-      {past.length > 0 && (
-        <>
-          <div className="officer-past-divider">Past Events</div>
-          {past.map((evt) => {
-            const tc = typeColors[evt.type] || typeColors.meeting
-            return (
-              <div key={evt.id} className="officer-event-card card past">
-                <div className="officer-event-top">
-                  <span className="officer-event-type" style={{ background: tc.bg, color: tc.color, opacity: 0.6 }}>{tc.label}</span>
-                </div>
-                <div className="officer-event-title" style={{ opacity: 0.5 }}>{evt.title}</div>
-                <div className="officer-event-date" style={{ opacity: 0.4 }}>{new Date(evt.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</div>
-                <button type="button" className="officer-note-action delete" onClick={() => deleteEvent(evt.id)} style={{ marginTop: 6 }}>🗑 Remove</button>
-              </div>
-            )
-          })}
-        </>
-      )}
-    </div>
-  )
 }
 
 /* ── Utilities ─────────────────────────────────────────────────── */

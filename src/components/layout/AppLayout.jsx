@@ -6,6 +6,7 @@ import { PlannerProvider } from '../../contexts/PlannerContext.jsx'
 import { StudyProvider } from '../../contexts/StudyContext.jsx'
 import { loadAccount } from '../../lib/studentEvent.js'
 import ChooseEvent from '../../pages/ChooseEvent.jsx'
+import PageBoundary from '../PageBoundary.jsx'
 import Sidebar from './Sidebar.jsx'
 
 export default function AppLayout() {
@@ -38,7 +39,7 @@ function Account({ user }) {
 }
 
 function Shell() {
-  const { key } = useLocation()
+  const { key, pathname } = useLocation()
   // Remember which navigation the menu was opened on, so choosing a page closes it.
   const [menuOpenedAt, setMenuOpenedAt] = useState(null)
   const menuOpen = menuOpenedAt === key
@@ -61,7 +62,7 @@ function Shell() {
       <Sidebar open={menuOpen} />
       {menuOpen && <div className="mobile-backdrop" onClick={() => setMenuOpenedAt(null)} />}
       <main id="main">
-        <Outlet />
+        <PageBoundary key={pathname}><Outlet /></PageBoundary>
       </main>
     </div>
   )

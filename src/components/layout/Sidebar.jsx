@@ -10,8 +10,7 @@ const sections = [
     links: [{ label: 'Command Center', path: '/dashboard', icon: '▦' }],
   },
   {
-    title: 'SQT',
-    badge: 'Testing',
+    title: 'Study',
     links: [
       { label: 'AI Hub', path: '/analytics', icon: '*' },
       { label: 'Study Suite', path: '/study', icon: '▧', showDue: true, badgeColor: 'r' },
@@ -20,8 +19,7 @@ const sections = [
     ],
   },
   {
-    title: 'Non-SQT',
-    badge: 'Pres.',
+    title: 'Practice',
     links: [
       { label: 'Presentation Suite', path: '/presentation', icon: '▶' },
       { label: 'Scenario Lab', path: '/scenarios', icon: '⬥' },
@@ -35,6 +33,9 @@ function Sidebar({ open = false }) {
   const { event, plan, stats } = useStudy()
   const { officer } = useAccount()
   const dueCount = plan.dueTotal + plan.fresh.length
+  // Each student has one event, so show only the tools it needs. Officers can browse the presentation guides.
+  const isProject = event.kind === 'project'
+  const hidden = [isProject && '/testing', !isProject && !officer && '/presentation']
   const isMoreOpen = true
   const displayName = user?.user_metadata?.full_name || user?.email || 'Student'
   const initials = displayName
@@ -59,7 +60,7 @@ function Sidebar({ open = false }) {
       </div>
 
       {sections.map((section) => (
-        <SidebarSection key={section.title} section={event.kind === 'project' ? { ...section, links: section.links.filter((link) => link.path !== '/testing') } : section} dueCount={dueCount} />
+        <SidebarSection key={section.title} section={{ ...section, links: section.links.filter((link) => !hidden.includes(link.path)) }} dueCount={dueCount} />
       ))}
 
       <div className="sb-section">
@@ -119,14 +120,7 @@ function Sidebar({ open = false }) {
 function SidebarSection({ section, dueCount }) {
   return (
     <div className="sb-section">
-      <div className="sb-grp" style={{ display: 'flex', alignItems: 'center' }}>
-        {section.title}
-        {section.badge && (
-          <span className={`sb-grp-badge ${section.title === 'SQT' ? 'sqt' : 'non'}`} style={{ marginLeft: 'auto' }}>
-            {section.badge}
-          </span>
-        )}
-      </div>
+      <div className="sb-grp">{section.title}</div>
       <div className="sb-nav">
         {section.links.map((link) => (
           <SidebarLink key={`${section.title}-${link.label}`} {...link} badge={link.showDue ? dueCount : link.badge} />

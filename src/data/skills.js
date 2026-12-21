@@ -11,5 +11,6 @@ export async function loadSkills(eventId) {
   const load = modules[`./skills/${eventId}.js`]
   if (!load) return { activities: [] }
   const { default: activities, rubrics, drafts } = await load()
-  return { activities, rubrics, drafts }
+  // Stage names repeat between events, so keep each event's progress separate.
+  return { activities: rubrics ? activities.map((item) => ({ ...item, id: `${eventId}-${item.id}` })) : activities, rubrics, drafts }
 }

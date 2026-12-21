@@ -12,19 +12,21 @@ const FULL_TEST = 50
 const LEVELS = { new: 'New', learning: 'Learning', strong: 'Strong' }
 const EXTRA_NEW = 5
 const PRACTICE_SIZE = 15
+const SUITES = { study: 'Study Suite', presentation: 'Presentation Suite' }
 
-export default function Study() {
+export default function Study({ suite = 'study' }) {
   const study = useStudy()
   const { event, cards, skills, rubrics, drafts, today, saveDraft, progress, plan, stats, ready, status, deckError, recordAnswer, recordTest, recordRun, saveChecks, flush } = study
   const isProject = event.kind === 'project'
   const stages = skills.filter((skill) => skill.weeks)
-  const middle = isProject
-    ? [['project', 'Project'], ['rehearse', 'Rehearse'], ['drafts', 'Drafts'], ['practice', 'Quiz']]
-    : [['practice', 'Practice'], ...(skills.length ? [['round2', event.round2.tab]] : [])]
-  const tabs = [['today', 'Today'], ...middle, ['progress', 'Progress'], ['cards', 'Cards']]
+  const tabs = suite === 'presentation'
+    ? [['project', 'Project'], ['rehearse', 'Rehearse'], ['drafts', 'Drafts']]
+    : [['today', 'Today'], ['practice', isProject ? 'Quiz' : 'Practice'], ...(!isProject && skills.length ? [['round2', event.round2.tab]] : []), ['progress', 'Progress'], ['cards', 'Cards']]
+  const [firstTab] = tabs[0]
+  const scoreName = (rubric) => `score:${event.id}:${rubric[0]}`
   const [params, setParams] = useSearchParams()
   const [activity, setActivity] = useState(null)
-  const tab = tabs.some(([id]) => id === params.get('tab')) ? params.get('tab') : 'today'
+  const tab = tabs.some(([id]) => id === params.get('tab')) ? params.get('tab') : firstTab
 
   const start = (title, set) => setActivity({ id: Date.now(), title, steps: buildQueue(set, progress) })
   const startPractice = (title, list) => start(title, { due: shuffle(list).slice(0, PRACTICE_SIZE) })
@@ -58,15 +60,15 @@ export default function Study() {
   const exit = () => { flush(); setActivity(null) }
 
   if (deckError) {
-    return <Page event={event}><div className="st-panel" role="alert"><h2>Your cards didn&apos;t load</h2><p className="st-muted">Check your connection, then refresh the page.</p></div></Page>
+    return <Page event={event} suite={suite}><div className="st-panel" role="alert"><h2>Your cards didn&apos;t load</h2><p className="st-muted">Check your connection, then refresh the page.</p></div></Page>
   }
-  if (!ready) return <Page event={event}><p className="st-muted">Loading your cards...</p></Page>
+  if (!ready) return <Page event={event} suite={suite}><p className="st-muted">Loading your cards...</p></Page>
 
   if (activity) {
     return (
-      <Page event={event}>
+      <Page event={event} suite={suite}>
         {activity.skill && <SkillPractice key={activity.id} skill={activity.skill} checks={stats.checks} onFinish={recordRun} onCheck={saveChecks} onExit={exit} />}
-        {activity.rubric && <SelfScore key={activity.id} title={activity.rubric[0]} items={activity.rubric[1]} onFinish={(done, total) => recordRun({ skill: `score:${activity.rubric[0]}`, done, total, seconds: 0 })} onExit={exit} />}
+        {activity.rubric && <SelfScore key={activity.id} title={activity.rubric[0]} items={activity.rubric[1]} onFinish={(done, total) => recordRun({ skill: scoreName(activity.rubric), done, total, seconds: 0 })} onExit={exit} />}
         {activity.questions && <PracticeTest key={activity.id} cards={activity.questions} pool={cards} seconds={activity.seconds} onAnswer={recordAnswer} onFinish={recordTest} onExit={exit} />}
         {activity.steps && (
             <StudySession key={activity.id} title={activity.title} steps={activity.steps} pool={cards} onAnswer={recordAnswer} onExit={exit}>
@@ -78,12 +80,12 @@ export default function Study() {
   }
 
   return (
-    <Page event={event}>
+    <Page event={event} suite={suite}>
       <SaveStatus />
-      <div className="st-tabs" role="tablist" aria-label="Study Suite">
+      <div className="st-tabs" role="tablist" aria-label={SUITES[suite]}>
         {tabs.map(([id, label]) => (
           <button type="button" role="tab" key={id} aria-selected={tab === id} className={tab === id ? 'active' : ''}
-            onClick={() => setParams(id === 'today' ? {} : { tab: id }, { replace: true })}>{label}</button>
+            onClick={() => setParams(id === firstTab ? {} : { tab: id }, { replace: true })}>{label}</button>
         ))}
       </div>
       {tab === 'today' && <Today event={event} plan={plan} stats={stats} total={cards.length} onStart={start} next={stages.find((stage) => !isStageDone(stage, stats.checks))} today={today} onOpen={(skill) => setActivity({ id: Date.now(), skill })} />}
@@ -98,7 +100,7 @@ export default function Study() {
             <h3>Score yourself like a judge</h3>
             <div className="st-topics">
               {rubrics.map((rubric) => {
-                const last = stats.runs.findLast((run) => run.skill === `score:${rubric[0]}`)
+                const last = stats.runs.findLast((run) => run.skill === scoreName(rubric))
                 return <button type="button" key={rubric[0]} onClick={() => setActivity({ id: Date.now(), rubric })}><span>{rubric[0]}</span><small>{last ? `Last score ${Math.round((last.done / last.total) * 100)}%` : `${rubric[1].length} things judges look for`}</small></button>
               })}
             </div>
@@ -113,10 +115,10 @@ export default function Study() {
   )
 }
 
-function Page({ event, children }) {
+function Page({ event, suite, children }) {
   return (
     <div id="v-studysuite" className="view active st">
-      <div className="ph"><div><div className="ph-eye">Study Suite</div><h1 className="ph-title">{event.name}</h1></div></div>
+      <div className="ph"><div><div className="ph-eye">{SUITES[suite]}</div><h1 className="ph-title">{event.name}</h1></div></div>
       {children}
     </div>
   )

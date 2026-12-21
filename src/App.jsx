@@ -1,15 +1,22 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout.jsx'
+import PageBoundary from './components/PageBoundary.jsx'
 import { useAuth } from './contexts/AuthContext.jsx'
-import Analytics from './pages/Analytics.jsx'
+import { lazyPage } from './lib/lazyPage.js'
 import Auth from './pages/Auth.jsx'
-import Dashboard from './pages/Dashboard.jsx'
-import NewPassword from './pages/NewPassword.jsx'
-import Officers from './pages/Officers.jsx'
-import PlannerPage from './pages/PlannerPage.jsx'
-import Study from './pages/Study.jsx'
-import StudyPlan from './pages/StudyPlan.jsx'
-import Testing from './pages/Testing.jsx'
+
+// Pages load when they are first opened, so the app starts faster.
+const Analytics = lazyPage(() => import('./pages/Analytics.jsx'))
+const Collaborators = lazyPage(() => import('./pages/Collaborators.jsx'))
+const Dashboard = lazyPage(() => import('./pages/Dashboard.jsx'))
+const NewPassword = lazyPage(() => import('./pages/NewPassword.jsx'))
+const Officers = lazyPage(() => import('./pages/Officers.jsx'))
+const PlannerPage = lazyPage(() => import('./pages/PlannerPage.jsx'))
+const Presentation = lazyPage(() => import('./pages/Presentation.jsx'))
+const Scenarios = lazyPage(() => import('./pages/Scenarios.jsx'))
+const Study = lazyPage(() => import('./pages/Study.jsx'))
+const StudyPlan = lazyPage(() => import('./pages/StudyPlan.jsx'))
+const Testing = lazyPage(() => import('./pages/Testing.jsx'))
 
 function App() {
   const { user, loading, connectionSlow, recovering } = useAuth()
@@ -43,7 +50,7 @@ function App() {
     )
   }
 
-  if (user && recovering) return <NewPassword />
+  if (user && recovering) return <PageBoundary><NewPassword /></PageBoundary>
 
   return (
     <Routes>
@@ -57,62 +64,12 @@ function App() {
         <Route path="/testing" element={<Testing />} />
         <Route path="/planner" element={<PlannerPage />} />
         <Route path="/analytics" element={<Analytics />} />
-        <Route
-          path="/presentation"
-          element={
-            <DemoPlaceholder
-              eyebrow="Non-SQT"
-              title="Presentation Suite"
-              description="Speech prep, slide outlines, rubrics, and timed delivery tools."
-            />
-          }
-        />
-        <Route
-          path="/scenarios"
-          element={
-            <DemoPlaceholder
-              eyebrow="Clinical"
-              title="Scenario Lab"
-              description="Full SOAP note clinical cases for Health Professions and Emergency events."
-            />
-          }
-        />
-        <Route
-          path="/collaborators"
-          element={
-            <DemoPlaceholder
-              eyebrow="Team"
-              title="Collaborators"
-              description="Study groups, peer review, chapter coordination, and shared readiness."
-            />
-          }
-        />
+        <Route path="/presentation" element={<Presentation />} />
+        <Route path="/scenarios" element={<Scenarios />} />
+        <Route path="/collaborators" element={<Collaborators />} />
         <Route path="/officers" element={<Officers />} />
       </Route>
     </Routes>
-  )
-}
-
-function DemoPlaceholder({ eyebrow, title, description }) {
-  return (
-    <div className="view active">
-      <div className="ph">
-        <div>
-          <div className="ph-eye">{eyebrow}</div>
-          <div className="ph-title">{title}</div>
-          <div className="ph-sub">{description}</div>
-        </div>
-      </div>
-      <div className="card">
-        <div className="card-hd">
-          <div className="card-title">Workspace Ready</div>
-          <span className="ctag">Demo route</span>
-        </div>
-        <p className="side-copy">
-          This route is separated so sidebar state behaves correctly while the full tool is wired up.
-        </p>
-      </div>
-    </div>
   )
 }
 
