@@ -4,6 +4,7 @@ import { SQT1_EVENTS } from '../data/events.js'
 import { getTopicLabel, loadStudyDeck } from '../data/studyContent.js'
 import { loadUserDataFromAccount, saveUserDataToAccount } from '../lib/userDataSync.js'
 import { useAuth } from '../contexts/AuthContext.jsx'
+import { COMPETITION, getCompetitionCountdown } from '../lib/competition.js'
 
 const ACTIVE_EVENT_KEY = 'hosa-plus-active-event-id'
 
@@ -41,6 +42,7 @@ function Dashboard() {
 
   const event = SQT1_EVENTS.find((item) => item.id === activeEventId) || SQT1_EVENTS[0]
   const metrics = useMemo(() => buildMetrics(deck.flashcards, session?.progressMap || {}, session?.totalDue), [deck.flashcards, session])
+  const countdown = getCompetitionCountdown()
   const firstFocus = metrics.areas[0]?.name || 'Core terms'
 
   const handleEventChange = (eventId) => {
@@ -106,7 +108,7 @@ function Dashboard() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 9, overflow: 'hidden' }}>
-          <div className="cd2" style={{ flexShrink: 0 }}><div className="cd2-eyebrow">States Competition</div><div className="cd2-num-row"><div className="cd2-num">40</div><div className="cd2-unit">days remaining</div></div><div className="cd2-event">May 11, 2026 — Forsyth Central</div><CertificationTrack /></div>
+          <div className="cd2" style={{ flexShrink: 0 }}><div className="cd2-eyebrow">States Competition</div><div className="cd2-num-row"><div className="cd2-num">{countdown.value}</div><div className="cd2-unit">{countdown.unit}</div></div><div className="cd2-event">{COMPETITION.dateLabel}</div><CertificationTrack /></div>
           <div className="card" style={{ flex: 1, overflow: 'auto' }}><div className="card-hd"><div className="card-title">Study Modes</div><div className="quick-launch-label">Quick Launch</div></div><div className="quick-launch-stack"><QuickLaunch to={`/study/${event.id}`} label="Flashcards" sub="Spaced repetition" icon="▣" /><QuickLaunch to="/testing" label="Testing" sub="MCQ · Timed" icon="◇" tone="maroon" /><QuickLaunch to="/scenarios" label="Scenario Lab" sub="SOAP · Clinical" icon="◆" /><QuickLaunch to={`/study/${event.id}`} label="Weak Drill" sub={`${metrics.weakCount} queued`} icon="◐" tone="maroon" /></div></div>
         </div>
       </div>

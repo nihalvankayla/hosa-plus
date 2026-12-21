@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext.jsx'
+import { getCompetitionCountdown } from '../../lib/competition.js'
 
 const sections = [
   {
@@ -98,7 +99,7 @@ function Sidebar({ open = false }) {
           <div className="sb-un">{displayName}</div>
           <div className="sb-ur">Student account</div>
           <div className="sb-chips">
-            <span className="sb-chip states-chip">STATES 40D</span>
+            <span className="sb-chip states-chip">{getCompetitionCountdown().chip}</span>
             <span className="sb-chip">STREAK 7</span>
           </div>
         </div>

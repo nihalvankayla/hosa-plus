@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { askGemini } from '../lib/gemini.js'
+import { askGemini, getAiErrorMessage } from '../lib/gemini.js'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import { saveUserDataToAccount, loadUserDataFromAccount } from '../lib/userDataSync.js'
 import { extractTextFromPDF } from '../lib/pdfExtract.js'
@@ -112,7 +112,7 @@ Guidelines:
             ...prev,
             {
               role: 'model',
-              content: "Sorry, I encountered an issue connecting to Gemini. Please check your internet connection or API key."
+              content: getAiErrorMessage(err)
             }
           ])
         } finally {
@@ -225,7 +225,7 @@ Guidelines:
         ...prev,
         {
           role: 'model',
-          content: "Sorry, I encountered an issue connecting to Gemini. Please check your internet connection or API key."
+          content: getAiErrorMessage(err)
         }
       ])
     } finally {
@@ -369,7 +369,7 @@ Guidelines:
       setStudioOutput(response)
     } catch (err) {
       console.error(err)
-      setStudioOutput("Error generating studio content. Please try again.")
+      setStudioOutput(getAiErrorMessage(err))
     } finally {
       setStudioLoading(false)
     }

@@ -23,8 +23,17 @@ export async function askGemini(prompt, systemInstruction = '', history = []) {
   const data = await response.json().catch(() => ({}))
 
   if (!response.ok) {
-    throw new Error(data.error || 'Gemini request failed')
+    const error = new Error(data.error || 'Gemini request failed')
+    error.status = response.status
+    throw error
   }
 
   return data.text
+}
+
+// Login, limit and outage messages from our server are written for students; hide anything else.
+export function getAiErrorMessage(error) {
+  return [401, 429, 503].includes(error?.status)
+    ? error.message
+    : "The AI couldn't answer that one. Please try again in a minute."
 }

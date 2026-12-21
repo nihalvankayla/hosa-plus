@@ -79,6 +79,15 @@ export default async function handler(req, res) {
 
     const data = await response.json().catch(() => ({}))
 
+    if (response.status === 429) {
+      const isDailyLimit = /per-day/i.test(data?.error?.message || '')
+      return res.status(429).json({
+        error: isDailyLimit
+          ? "HOSA+ has used all of today's free AI questions. Please try again tomorrow. Flashcards and quizzes still work!"
+          : 'The AI is busy right now. Please wait a minute and try again.'
+      })
+    }
+
     if (!response.ok) {
       return res.status(response.status).json({
         error: data?.error?.message || data?.message || 'OpenRouter request failed'
