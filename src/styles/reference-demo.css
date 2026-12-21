@@ -1673,7 +1673,7 @@ body { background-color: #faf8f5 !important; }
 /* Quick chips scrollbar hidden on all browsers */
 .ai-quick-chips { scrollbar-width: none; -ms-overflow-style: none; }
 /* Streak rects in sidebar footer via sb-chips */
-.sb-chips { display: flex !important; gap: 4px !important; margin-top: 5px !important; }
+.sb-chips { flex-wrap: wrap; display: flex !important; gap: 4px !important; margin-top: 5px !important; }
 /* Fix sb-foot layout for chips */
 .sb-foot { align-items: flex-start !important; padding-top: 13px !important; }
 .sb-foot-text { flex: 1; min-width: 0; }

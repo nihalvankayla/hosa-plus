@@ -4,6 +4,7 @@ import { AccountProvider } from '../../contexts/AccountContext.jsx'
 import { useAuth } from '../../contexts/AuthContext.jsx'
 import { PlannerProvider } from '../../contexts/PlannerContext.jsx'
 import { StudyProvider } from '../../contexts/StudyContext.jsx'
+import { preloadPages } from '../../lib/lazyPage.js'
 import { loadAccount } from '../../lib/studentEvent.js'
 import ChooseEvent from '../../pages/ChooseEvent.jsx'
 import PageBoundary from '../PageBoundary.jsx'
@@ -43,6 +44,11 @@ function Shell() {
   // Remember which navigation the menu was opened on, so choosing a page closes it.
   const [menuOpenedAt, setMenuOpenedAt] = useState(null)
   const menuOpen = menuOpenedAt === key
+
+  useEffect(() => {
+    const timer = setTimeout(preloadPages, 2500)
+    return () => clearTimeout(timer)
+  }, [])
 
   return (
     <div id="app">

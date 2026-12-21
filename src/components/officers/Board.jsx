@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { addPosts, changePost, deletePost, EVENT_TYPES, loadPosts, sortEvents, sortNotes } from '../../lib/chapter.js'
-import { dueLabel } from '../../lib/planner.js'
+import { addPosts, changePost, dateLabel, deletePost, EVENT_TYPES, loadPosts, sortEvents, sortNotes } from '../../lib/chapter.js'
 import { dayKey } from '../../lib/studyEngine.js'
 
 // Notes and dates written before the board was shared were kept only on the officer's device.
@@ -105,7 +104,7 @@ export default function Board({ kind }) {
 function Post({ post, today, busy, onChange, onDelete }) {
   return (
     <li>
-      {post.event_date && <small>{EVENT_TYPES[post.event_type] || 'Date'} · {dueLabel(post.event_date, today)}</small>}
+      {post.event_date && <small>{EVENT_TYPES[post.event_type] || 'Date'} · {dateLabel(post.event_date, today)}</small>}
       {post.title && <strong>{post.title}</strong>}
       {post.body && <p>{post.body}</p>}
       <small>{post.pinned && 'Pinned · '}{post.author_name} · {post.for_students ? 'Students can see this' : 'Officers only'}</small>

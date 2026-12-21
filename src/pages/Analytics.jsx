@@ -5,7 +5,7 @@ import Studio, { CopyButton } from '../components/aihub/Studio.jsx'
 import Markdown from '../components/Markdown.jsx'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
-import { buildInstruction, describeResults, MODES, recentHistory, TOOLS } from '../lib/aiHub.js'
+import { buildInstruction, describeResults, MODES, modesFor, recentHistory, TOOLS } from '../lib/aiHub.js'
 import { cleanCards, cleanQuestions, parseList } from '../lib/aiJson.js'
 import { askGemini, getAiErrorMessage } from '../lib/gemini.js'
 import { deleteSource, findPassages, listSources, putSource } from '../lib/sources.js'
@@ -20,7 +20,7 @@ export default function AiHub() {
   const [messages, setMessages] = useState([])
   const [loaded, setLoaded] = useState(false)
   const [sources, setSources] = useState([])
-  const [mode, setMode] = useState('explain')
+  const [mode, setMode] = useState(() => modesFor(event)[0][0])
   const [draft, setDraft] = useState('')
   const [asking, setAsking] = useState(false)
   const [writing, setWriting] = useState(false)
@@ -148,7 +148,7 @@ export default function AiHub() {
           {messages.length > 0 && <button type="button" className="st-link" onClick={clearChat} disabled={asking}>Clear chat</button>}
         </div>
         <div className="hub-modes" role="group" aria-label="Mode">
-          {Object.entries(MODES).map(([id, item]) => <button type="button" key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>{item.label}</button>)}
+          {modesFor(event).map(([id, item]) => <button type="button" key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>{item.label}</button>)}
         </div>
         <div className="hub-messages" ref={chat} aria-live="polite">
           {!messages.length && (

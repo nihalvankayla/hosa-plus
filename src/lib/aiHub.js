@@ -4,6 +4,10 @@ const HISTORY = 8
 const HISTORY_TEXT = 1500
 
 export const MODES = {
+  judge: {
+    label: 'Judge me', hint: 'Answer the judge, or paste part of your speech', for: 'project', starters: () => ['Ask me a question a judge might ask', 'What do judges notice first in my event?'],
+    rules: 'Act as a friendly but careful HOSA judge for this event. If the student just answered a question, give one thing they did well, one specific way to make the answer stronger, and a score from 1 to 5. Then ask exactly ONE new question that a real judge might ask about their project, research, results, or choices, and stop. If you do not know their project yet, ask them to describe it in two sentences first. Do not write their speech or paper for them, because competition work must be their own.',
+  },
   explain: {
     label: 'Explain', hint: 'Ask about any topic', starters: (topic) => [`Explain ${topic} simply`, 'What should I study first for my event?'],
     rules: 'Explain clearly in short sections: the main idea, how it works, an example, and one common mix-up. Finish with one quick question to check understanding.',
@@ -31,6 +35,9 @@ export const TOOLS = {
   map: { label: 'Topic map', detail: 'How ideas connect', ask: 'Make an outline showing how the ideas connect, as a nested markdown bullet list up to 3 levels deep, with 2 spaces of indent per level. Keep each line under 8 words. Add no other text.' },
   audio: { label: 'Audio review', detail: 'Listen to a short lesson', ask: 'Write a friendly spoken review of about 350 words that a student can listen to. Use plain sentences only: no headings, lists, symbols, or stage directions. Spell out abbreviations the first time. End with three quick recall questions, each followed by its answer.' },
 }
+
+// Presentation students get judge practice; it would not fit a written test.
+export const modesFor = (event) => Object.entries(MODES).filter(([, mode]) => !mode.for || mode.for === event.kind)
 
 export function buildInstruction({ event, passages, results, rules = '' }) {
   return [

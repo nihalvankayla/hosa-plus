@@ -25,6 +25,8 @@ export default {
   'Event Rules': [
     ['How many slides can the outline have, not counting references?', '13', ['8', '16', '20'], 'Up to 4 of them may explain the innovation.'],
     ['How long is the round two presentation?', '5 minutes', ['3 minutes', '10 minutes', '15 minutes'], 'The exhibit must also make sense with no one there.'],
+    ['How can an exhibit get power?', 'Batteries only', ['Any wall outlet', 'An extension cord', 'It cannot use power'], 'Electricity is not provided.'],
+    ['How wide and deep can the exhibit be?', '48 by 24 inches', ['36 by 36 inches', '60 by 30 inches', 'Any size'], 'There is no limit on height.'],
   ],
   Presenting: PRESENTING_CARDS,
 }

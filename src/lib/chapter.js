@@ -1,3 +1,4 @@
+import { dueLabel } from './planner.js'
 import { supabase } from './supabaseClient.js'
 
 // Chapter board: officers write, students read what is shared with them. Teams: only
@@ -25,6 +26,9 @@ const TEAM_ERRORS = {
   too_many_tasks: 'Your team has 100 tasks. Delete some first.',
 }
 export const teamError = (error) => TEAM_ERRORS[error?.message] || 'That did not save. Check your connection and try again.'
+
+// Chapter dates that have passed are over, not overdue.
+export const dateLabel = (date, today) => dueLabel(date, today).replace('Overdue: ', '')
 
 export const EVENT_TYPES = { meeting: 'Meeting', competition: 'Competition', deadline: 'Deadline', social: 'Social', practice: 'Practice' }
 export const sortNotes = (posts) => posts.filter((post) => post.kind === 'note').sort((a, b) => b.pinned - a.pinned || b.created_at.localeCompare(a.created_at))

@@ -37,8 +37,10 @@ export const SQT1_EVENTS = [
   event('forensic-science', 'Forensic Science', '08/Forensic-Science-26-27.pdf', { team: true,
     round2: { tab: 'Case study', text: 'Top teams analyze a secret case and type a written conclusion in 40 minutes. It is added to your team\'s average test score. Bring a charged laptop.' },
     plan: [['Crime Scene & Death Investigation', 20], ['Toxicology & Pharmacology', 20], ['History & Careers', 10], ['Anthropology', 10], ['Entomology', 10], ['Blood & Body Fluids', 10], ['DNA Analysis', 10], ['Psychology & Psychiatry', 10]] }),
-  event('health-informatics', 'Health Informatics', '08/HI-26-27-FINAL-1-2.pdf'),
-  event('healthcare-administration', 'Healthcare Administration', '08/HCA-26-27-FINAL-1.pdf'),
+  event('health-informatics', 'Health Informatics', '08/HI-26-27-FINAL-1-2.pdf', {
+    plan: [['Data Analytics', 28], ['Information Systems', 12], ['Data Governance', 12], ['Privacy & Security', 12], ['Research Study & Design', 12], ['History, Careers & Roles', 8], ['Data Integrity & Quality', 8], ['Ethics', 4], ['Emerging Technologies', 4]] }),
+  event('healthcare-administration', 'Healthcare Administration', '08/HCA-26-27-FINAL-1.pdf', {
+    plan: [['Global Delivery Systems', 10], ['Leadership & Management', 10], ['Organization Design', 10], ['Motivation & Conflict', 10], ['Teams & Effectiveness', 10], ['Communication', 10], ['Improving Quality', 10], ['Strategy & Mission', 10], ['Policy & Regulation', 10], ['Consumers & Ethics', 10]] }),
   event('human-growth-development', 'Human Growth & Development', '08/HGD-26-27.pdf', {
     plan: [['Childhood & Adolescence', 22], ['Government, Culture & Family', 20], ['Theories of Development', 16], ['Adulthood', 15], ['Aging, End of Life & Grief', 15], ['Prenatal & Infancy', 12]] }),
   event('medical-law-ethics', 'Medical Law & Ethics', '08/MLE-26-27.pdf', {
@@ -74,7 +76,8 @@ export const SQT1_EVENTS = [
     plan: [['Instruments & Supplies', 30], ['Asepsis & Sterility', 20], ['Surgical Anatomy', 20], ['The Profession', 10], ['Environment & Safety', 10], ['Hemostasis & Wounds', 10]] }),
   event('veterinary-science', 'Veterinary Science', '12/VS-26-27-Dec-9-V2.pdf', { round2: { ...SKILLS, text: `${SKILLS.text} You may also have to name equipment and dog and cat breeds, so study those cards and look at photos.` },
     plan: [['Anatomy & Physiology', 24], ['Disease & Prevention', 14], ['Emergency & First Aid', 12], ['Surgery', 12], ['Nutrients', 10], ['Clinical Practice', 10], ['Behavior', 6], ['Zoonoses', 6], ['Ethics, Law & Safety', 6]] }),
-  event('world-health-disparities', 'World Health & Disparities', '08/WHD-26-27.pdf'),
+  event('world-health-disparities', 'World Health & Disparities', '08/WHD-26-27.pdf', {
+    plan: [['Disparities & Diversity', 40], ['What Is Health', 20], ['Treatment & Decisions', 20], ['Reducing Disparities', 20]] }),
 
   project('community-awareness', 'Community Awareness', '12/CA-26-27-Dec-9.pdf', [`Portfolio of your campaign, up to 12 pages. ${UPLOAD}`, 'A 5-minute presentation with notecards only.'], { team: '2-6' }),
   project('health-policy-writing', 'Extemporaneous Writing: Health Policy', '08/EWHP-26-27-FINAL-1.pdf', ['A letter to a policymaker on a secret topic, written on your own laptop in 60 minutes.']),

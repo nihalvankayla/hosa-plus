@@ -1,18 +1,32 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { usePlanner } from '../contexts/PlannerContext.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
+import { dateLabel, loadPosts, sortEvents } from '../lib/chapter.js'
 import { columnOf } from '../lib/planner.js'
+import { isStageDone } from '../lib/studyPlan.js'
 import { COMPETITION, getCompetitionCountdown } from '../lib/competition.js'
 
 function Dashboard() {
-  const { event, cards, plan, stats } = useStudy()
+  const { event, cards, skills, plan, stats } = useStudy()
   const { tasks, today } = usePlanner()
   const openToday = tasks.filter((task) => !task.done && columnOf(task, today) === 'today').length
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const metrics = buildMetrics(stats, plan)
   const countdown = getCompetitionCountdown()
+  const nextDate = useNextChapterDate(today)
+  const stage = skills.find((skill) => skill.weeks && !isStageDone(skill, stats.checks))
+  const search = useRef(null)
+
+  useEffect(() => {
+    const onKey = (press) => {
+      if ((press.ctrlKey || press.metaKey) && press.key.toLowerCase() === 'k') { press.preventDefault(); search.current?.focus() }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   const firstFocus = metrics.areas[0]?.name || 'your cards'
 
   const handleAsk = () => {
@@ -42,7 +56,7 @@ function Dashboard() {
       <div className="dash5-ai-wrap">
         <div className="ai-command-bar">
           <div className="command-wave" aria-hidden="true">✦</div>
-          <input className="ai-cmd-inp" placeholder={`Ask about ${event.name} or your study plan`} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleAsk()} />
+          <input ref={search} className="ai-cmd-inp" aria-label="Ask the AI coach" placeholder={`Ask about ${event.name} or your study plan`} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleAsk()} />
           <span className="ai-cmd-kbd">Ctrl K</span>
           <button className="ai-ask-btn" type="button" onClick={handleAsk}>Ask</button>
         </div>
@@ -64,7 +78,7 @@ function Dashboard() {
             </div>
             <div className="ai-situation-bubble"><div className="ai-avatar">✦</div><div className="ai-situation-copy">{buildReport(event, metrics, stats)}<div className="situation-actions"><Link className="ai-action-chip" to="/study?start=session">Today's session</Link><Link className="ai-action-chip" to="/study?tab=practice">Practice</Link><Link className="ai-action-chip" to="/planner">My Planner</Link></div></div></div>
             <div className="insight-label">NEXT STEPS</div>
-            <div className="insight-list">{buildInsights(metrics, stats, openToday).map(([label, text]) => <Insight key={label} label={label} text={text} />)}</div>
+            <div className="insight-list">{buildInsights(metrics, stats, openToday, { stage, nextDate, today }).map(([label, text]) => <Insight key={label} label={label} text={text} />)}</div>
           </div>
         </div>
 
@@ -77,6 +91,17 @@ function Dashboard() {
       <div className="dash5-quote-bar"><div className="dash5-quote-icon">✦</div><div className="dash5-quote-body"><div className="dash5-quote-text">“The good thing about science is that it’s true whether or not you believe in it.”</div><div className="dash5-quote-attr">— Neil deGrasse Tyson, Astrophysicist</div></div><div className="dash5-quote-rule" /><div className="dash5-quote-badge"><span className="dash5-quote-badge-dot" />Keep going</div></div>
     </div>
   )
+}
+
+// The next date officers shared with students. The page works fine without it.
+function useNextChapterDate(today) {
+  const [posts, setPosts] = useState([])
+  useEffect(() => {
+    let alive = true
+    loadPosts().then((found) => alive && setPosts(found || [])).catch((error) => console.warn('Could not load chapter dates:', error))
+    return () => { alive = false }
+  }, [])
+  return sortEvents(posts).find((post) => post.for_students && post.event_date >= today)
 }
 
 function buildMetrics(stats, plan) {
@@ -94,9 +119,11 @@ function buildReport(event, metrics, stats) {
   return <>You’ve started <strong>{started}</strong> {event.name} cards and <strong>{stats.counts.strong}</strong> are strong. Mastery is <strong>{metrics.readiness}%</strong>, and you’ve answered <strong>{stats.accuracy}%</strong> right.{strongest.score > weakest.score && <><br /><br />Your best topic is <strong>{strongest.name}</strong> ({strongest.score}%). <strong className="situation-warning">{weakest.name}</strong> ({weakest.score}%) needs the most work.</>}</>
 }
 
-function buildInsights(metrics, stats, openToday) {
+function buildInsights(metrics, stats, openToday, { stage, nextDate, today }) {
   const lastTest = stats.tests.at(-1)
   return [
+    ...(stage ? [['My project', `Next: ${stage.name}. ${stats.checks[stage.id]?.done.length || 0} of ${stage.steps.length} steps done.`]] : []),
+    ...(nextDate ? [['Chapter', `${nextDate.title}: ${dateLabel(nextDate.event_date, today)}.`]] : []),
     ['Today', metrics.dueCount ? `${metrics.dueCount} cards are ready to study.` : 'You’re caught up. Come back tomorrow.'],
     ['My Planner', openToday ? `${openToday} ${openToday === 1 ? 'task' : 'tasks'} left today.` : 'Nothing left for today.'],
     ['Weak cards', metrics.weakCount ? `${metrics.weakCount} to drill in the Practice tab.` : 'None right now.'],
@@ -110,6 +137,6 @@ function Radar({ areas, readiness }) { const size = 260; const center = size / 2
 function shorten(name) { return name.length > 15 ? `${name.slice(0, 14)}…` : name }
 function Insight({ label, text }) { return <div className="insight-item"><div className="insight-k">{label}</div><div>{text}</div></div> }
 function QuickLaunch({ to, label, sub, icon, tone = 'navy' }) { return <Link className={`dash5-ql ${tone === 'maroon' ? 'maroon-ql' : 'navy-ql'}`} to={to}><div className={`dash5-ql-ico ${tone === 'maroon' ? 'ghost-maroon' : 'navy-bg'}`}>{icon}</div><div><div className="dash5-ql-lbl">{label}</div><div className="dash5-ql-sub">{sub}</div></div></Link> }
-function CertificationTrack() { return <><div className="cert-track"><div className="cert-node done">✓</div><div className="cert-line" /><div className="cert-node done">✓</div><div className="cert-line" /><div className="cert-node active">3</div><div className="cert-line locked" /><div className="cert-node locked">4</div><div className="cert-line locked" /><div className="cert-node locked">5</div></div><div className="cert-labels">{['Regional', 'Qualifier', 'States', 'Nationals', 'Board'].map((label) => <div key={label} className={`cert-lbl ${label === 'States' ? 'active' : ''}`}>{label}</div>)}</div></> }
+function CertificationTrack() { return <><div className="cert-track"><div className="cert-node done">1</div><div className="cert-line" /><div className="cert-node done">2</div><div className="cert-line" /><div className="cert-node active">3</div><div className="cert-line locked" /><div className="cert-node locked">4</div><div className="cert-line locked" /><div className="cert-node locked">5</div></div><div className="cert-labels">{['Regional', 'Qualifier', 'States', 'Nationals', 'Board'].map((label) => <div key={label} className={`cert-lbl ${label === 'States' ? 'active' : ''}`}>{label}</div>)}</div></> }
 
 export default Dashboard
