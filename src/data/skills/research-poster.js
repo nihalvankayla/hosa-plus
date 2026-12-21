@@ -1,4 +1,4 @@
-import { delivery, FINAL, stage, talk, upload } from './project.js'
+import { delivery, FINAL, questions, stage, talk, upload } from './project.js'
 export default [
   stage('question', 'Ask a research question', 9, ['Pick a health issue in your own community.', 'Read five sources about it.', 'Write one question you can answer with data.', 'Write a hypothesis.', 'Choose a method: survey, interviews, observation, or records you may use.', 'Decide who you will study and how many people.', 'Ask your advisor to review your plan for safety and privacy.']),
   stage('data', 'Collect data', 6, ['Write neutral questions. Test them on three people.', 'Write a consent statement. Get parent permission if your school requires it.', 'Do not collect names or private health details you do not need.', 'Collect data. Aim for at least 30 responses.', 'Store it safely.', 'Write down any problems. They become your limitations.']),
@@ -6,6 +6,14 @@ export default [
   stage('poster', 'Design and print the poster', 2, ['Set the file to 48 by 36 inches, landscape, BEFORE designing.', 'Title at least 65 point, headings 48, and text 24 or larger.', 'Leave white space. Cut words.', 'Include names, division, chapter number, school, and state.', 'Print one page small to proofread.', upload('the poster'), 'Order the full-size print early.']),
   FINAL(['Carry the poster in a tube.', 'Everyone attends the display time.']),
   talk('Present your research', 5, ['Open with why the question matters here.', 'State the question and hypothesis.', 'Explain the method in plain words.', 'Point to the key chart and explain it.', 'Give the answer to your question.', 'Admit limitations.', 'Say what your community should do next.']),
+  questions([
+    ['Why did you choose this method?', 'Match it to your question and time, and name one other option.'],
+    ['Who was in your sample, and who was left out?', 'Give the number and how they were chosen, then the limit.'],
+    ['Can you say one thing caused the other?', 'Usually not from a survey. Say they are associated.'],
+    ['Which result surprised you?', 'Give the number and a possible reason.'],
+    ['How did you protect participants?', 'Consent, no names, and safe storage.'],
+    ['If you had six more months, what would you do?', 'A larger or more random sample, or a follow-up question.'],
+  ]),
 ]
 export const rubrics = [
   ['Poster', [['Title and abstract', 'Clear and complete'], ['Methods', 'Who, how, and possible bias'], ['Results', 'Accurate, with useful charts'], ['Conclusion', 'Answers the question and says why it matters'], ['References', 'Credible and tidy'], ['Design', 'Readable from 3 feet, balanced'], ['Original research', 'Your team collected the data']]],

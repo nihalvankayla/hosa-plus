@@ -144,7 +144,7 @@ function Prompt({ prompts }) {
       {shown && <p className="st-answer">{prompt.a}</p>}
       <div className="st-actions">
         {canSpeak && <button type="button" className="btn btn-p" onClick={speak}>Hear the word</button>}
-        <button type="button" className="btn btn-o" onClick={() => setShown(!shown)}>{shown ? 'Hide answer' : 'Show answer'}</button>
+        <button type="button" className="btn btn-o" onClick={() => setShown(!shown)}>{shown ? 'Hide' : 'Show'} {prompt.tip ? 'tip' : 'answer'}</button>
         <button type="button" className="btn btn-o" onClick={() => { setIndex((index + 1) % prompts.length); setShown(false) }}>Next one</button>
       </div>
     </div>
