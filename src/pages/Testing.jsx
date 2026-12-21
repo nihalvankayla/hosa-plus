@@ -131,7 +131,7 @@ function Testing() {
           <div className="test-cfg-eyebrow">AI Practice Engine</div>
           <div className="test-cfg-title">Practice Testing</div>
           <div className="test-cfg-sub">
-            Generate one hard 10-question AI test per day for your event. For unlimited practice tests, use Study Suite.
+            Generate one hard 10-question AI test per day for your event. It uses 1 of your 5 daily AI questions. For unlimited practice tests, use Study Suite.
           </div>
 
           <div className="test-cfg-section">

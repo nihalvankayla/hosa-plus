@@ -233,7 +233,13 @@ async function fetchRows(userId, eventId) {
 }
 
 async function saveRows(rows) {
-  const { error } = await supabase.from('card_progress').upsert(rows, { onConflict: 'user_id,card_id' })
+  const upsert = () => supabase.from('card_progress').upsert(rows, { onConflict: 'user_id,card_id' })
+  let { error } = await upsert()
+  // 23503: cards need a profile row first, and a brand-new student's may not exist yet.
+  if (error?.code === '23503') {
+    await updateProfileData(rows[0].user_id, (current) => ({ ...current }))
+    ;({ error } = await upsert())
+  }
   if (!error) return
   // 42P10: the table has no unique rule on student + card, so update or insert by hand.
   if (error.code !== '42P10') throw error

@@ -12,22 +12,37 @@ const FREE_MODELS = ['nvidia/nemotron-3.5-lightning:free', 'google/gemma-4-26b-a
 const chosen = process.env.OPENROUTER_MODEL
 const models = chosen && chosen !== 'openrouter/free' ? [chosen] : FREE_MODELS
 
-// Asks Supabase whether the caller's login token is genuine and current.
-// Returns 200 for a valid login, 401 for a bad one, 503 if it can't be checked.
-async function checkLogin(req) {
-  const authorization = req.headers.authorization || ''
-  if (!/^Bearer \S+$/.test(authorization)) return 401
-
+// Counts this question against the student's daily limit. The database checks the login
+// itself, so a missing, fake, or expired login gets no question.
+// Returns { status, error } to stop, or { remaining } to go ahead.
+async function claimQuestion(authorization) {
+  if (!/^Bearer \S+$/.test(authorization || '')) return { status: 401, error: 'Please log in to use the AI.' }
   try {
-    const response = await fetch(`${supabaseUrl}/auth/v1/user`, {
-      headers: { apikey: supabaseKey, Authorization: authorization },
-      signal: AbortSignal.timeout(8000)
-    })
-    if (response.ok) return 200
-    return response.status >= 500 || response.status === 429 ? 503 : 401
+    const response = await callDatabase('use_ai_question', authorization)
+    if (response.status === 401 || response.status === 403) return { status: 401, error: 'Please log in to use the AI.' }
+    if (!response.ok) return { status: 503, error: 'Could not check your login. Please try again.' }
+    const result = await response.json()
+    if (result.allowed) return { remaining: result.remaining }
+    return {
+      status: 429,
+      error: result.reason === 'student'
+        ? `You've used your ${result.limit} AI questions for today. You get more tomorrow. Flashcards and practice tests have no limit!`
+        : OUT_FOR_TODAY
+    }
   } catch {
-    return 503
+    return { status: 503, error: 'Could not check your login. Please try again.' }
   }
+}
+
+const OUT_FOR_TODAY = "HOSA+ has used all of today's free AI questions. Please try again tomorrow. Flashcards and practice tests still work!"
+
+function callDatabase(name, authorization) {
+  return fetch(`${supabaseUrl}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: { apikey: supabaseKey, Authorization: authorization, 'Content-Type': 'application/json' },
+    body: '{}',
+    signal: AbortSignal.timeout(8000)
+  })
 }
 
 export default async function handler(req, res) {
@@ -36,11 +51,12 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' })
   }
 
-  const loginStatus = await checkLogin(req)
-  if (loginStatus !== 200) {
-    return res.status(loginStatus).json({
-      error: loginStatus === 401 ? 'Please log in to use the AI.' : 'Could not check your login. Please try again.'
-    })
+  const authorization = req.headers.authorization
+  let claimed = false
+  // Students shouldn't lose a question when the AI fails.
+  const fail = async (status, error) => {
+    if (claimed) await callDatabase('refund_ai_question', authorization).catch(() => {})
+    return res.status(status).json({ error })
   }
 
   try {
@@ -58,6 +74,10 @@ export default async function handler(req, res) {
     if (size > MAX_CHARS) {
       return res.status(413).json({ error: 'That is too much text for one question. Try something shorter.' })
     }
+
+    const claim = await claimQuestion(authorization)
+    if (claim.error) return res.status(claim.status).json({ error: claim.error })
+    claimed = true
 
     const messages = []
 
@@ -100,26 +120,22 @@ export default async function handler(req, res) {
 
     if (response.status === 429) {
       const isDailyLimit = /per-day/i.test(data?.error?.message || '')
-      return res.status(429).json({
-        error: isDailyLimit
-          ? "HOSA+ has used all of today's free AI questions. Please try again tomorrow. Flashcards and quizzes still work!"
-          : 'The AI is busy right now. Please wait a minute and try again.'
-      })
+      return fail(429, isDailyLimit ? OUT_FOR_TODAY : 'The AI is busy right now. Please wait a minute and try again.')
     }
 
     if (!response.ok) {
-      return res.status(response.status).json({
-        error: data?.error?.message || data?.message || 'OpenRouter request failed'
-      })
+      console.error('OpenRouter error:', response.status, data?.error?.message)
+      return fail(502, 'The AI is having trouble right now. Please try again in a minute.')
     }
 
     const text = data?.choices?.[0]?.message?.content
-    return res.status(200).json({ text: text || '' })
+    if (!text?.trim()) return fail(502, 'The AI sent back an empty answer. Please try again.')
+    return res.status(200).json({ text, remaining: claim.remaining })
   } catch (error) {
     if (error.name === 'TimeoutError') {
-      return res.status(504).json({ error: 'The AI took too long to answer. Please try again.' })
+      return fail(504, 'The AI took too long to answer. Please try again.')
     }
     console.error('Error in OpenRouter API route:', error)
-    return res.status(500).json({ error: error.message || 'OpenRouter request failed' })
+    return fail(500, 'The AI is having trouble right now. Please try again in a minute.')
   }
 }

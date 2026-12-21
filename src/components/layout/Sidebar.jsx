@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext.jsx'
+import { useAccount } from '../../contexts/AccountContext.jsx'
 import { useStudy } from '../../contexts/StudyContext.jsx'
 import { getCompetitionCountdown } from '../../lib/competition.js'
 
@@ -32,6 +33,7 @@ const sections = [
 function Sidebar({ open = false }) {
   const { user, signOut } = useAuth()
   const { event, plan, stats } = useStudy()
+  const { officer } = useAccount()
   const dueCount = plan.dueTotal + plan.fresh.length
   const isMoreOpen = true
   const displayName = user?.user_metadata?.full_name || user?.email || 'Student'
@@ -75,7 +77,7 @@ function Sidebar({ open = false }) {
             <div className="sb-grp">Chapter</div>
             <div className="sb-nav">
               <SidebarLink label="My Planner" path="/planner" icon="⌗" />
-              <SidebarLink label="Officers Only" path="/officers" icon="Lock" />
+              {officer && <SidebarLink label="Officers" path="/officers" icon="▤" />}
             </div>
           </div>
         </div>

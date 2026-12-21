@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import { SQT1_EVENTS } from '../data/events.js'
-import { chooseEvent, syncChosenEvent } from '../lib/studentEvent.js'
+import { chooseEvent } from '../lib/studentEvent.js'
 
 const GROUPS = [
   ['Test only', (event) => !event.team && event.round2?.tab !== 'Skills'],
@@ -10,29 +10,22 @@ const GROUPS = [
 ]
 
 // Shown once, before the rest of the app, until the student has an event.
-export default function ChooseEvent() {
+export default function ChooseEvent({ status, user, reload }) {
   const { signOut } = useAuth()
-  const [state, setState] = useState('checking') // checking | choosing | confirming | saving | error
+  const [step, setStep] = useState('choosing') // choosing | confirming | saving
   const [picked, setPicked] = useState(null)
   const [saveFailed, setSaveFailed] = useState(false)
 
-  const check = useCallback(() => {
-    syncChosenEvent()
-      .then((alreadyChosen) => { if (!alreadyChosen) setState('choosing') })
-      .catch((error) => { console.error(error); setState('error') })
-  }, [])
-
-  useEffect(() => { check() }, [check])
-
   async function confirm() {
-    setState('saving')
+    setStep('saving')
     setSaveFailed(false)
     try {
-      await chooseEvent(picked.id)
+      await chooseEvent(user.id, picked.id)
+      await reload()
     } catch (error) {
       console.error(error)
       setSaveFailed(true)
-      setState('confirming')
+      setStep('confirming')
     }
   }
 
@@ -40,17 +33,17 @@ export default function ChooseEvent() {
     <main className="st-choose">
       <div className="st-choose-inner">
         <div className="ph-eye">HOSA+ setup</div>
-        {state === 'checking' && <p className="st-muted">Loading your account...</p>}
+        {status === 'loading' && <p className="st-muted">Loading your account...</p>}
 
-        {state === 'error' && (
+        {status === 'error' && (
           <div className="st-panel" role="alert">
             <h1>We can&apos;t load your account right now</h1>
             <p className="st-muted">Check your internet connection and try again.</p>
-            <button type="button" className="btn btn-p" onClick={() => { setState('checking'); check() }}>Try again</button>
+            <button type="button" className="btn btn-p" onClick={reload}>Try again</button>
           </div>
         )}
 
-        {state === 'choosing' && (
+        {status === 'ready' && step === 'choosing' && (
           <>
             <h1>Which event are you competing in?</h1>
             <p className="st-muted">Your flashcards, tests, and study plan will all be for this event. <strong>You can only choose once.</strong></p>
@@ -59,7 +52,7 @@ export default function ChooseEvent() {
                 <h2>{title}</h2>
                 <div className="st-choose-grid">
                   {SQT1_EVENTS.filter(belongs).map((event) => (
-                    <button type="button" key={event.id} onClick={() => { setPicked(event); setState('confirming') }}>{event.name}</button>
+                    <button type="button" key={event.id} onClick={() => { setPicked(event); setStep('confirming') }}>{event.name}</button>
                   ))}
                 </div>
               </section>
@@ -68,16 +61,16 @@ export default function ChooseEvent() {
           </>
         )}
 
-        {(state === 'confirming' || state === 'saving') && (
+        {status === 'ready' && step !== 'choosing' && (
           <div className="st-panel">
             <h1>Lock in {picked.name}?</h1>
-            <p className="st-muted">This sets up the whole app for {picked.name}. You won&apos;t be able to change it afterwards.</p>
+            <p className="st-muted">This sets up the whole app for {picked.name}. You won&apos;t be able to change it afterwards. If you pick wrong by accident, only an officer can fix it.</p>
             {saveFailed && <p className="st-error" role="alert">That didn&apos;t save. Check your connection and try again.</p>}
             <div className="st-actions">
-              <button type="button" className="btn btn-p" onClick={confirm} disabled={state === 'saving'}>
-                {state === 'saving' ? 'Saving...' : `Yes, I'm in ${picked.name}`}
+              <button type="button" className="btn btn-p" onClick={confirm} disabled={step === 'saving'}>
+                {step === 'saving' ? 'Saving...' : `Yes, I'm in ${picked.name}`}
               </button>
-              <button type="button" className="btn btn-o" onClick={() => setState('choosing')} disabled={state === 'saving'}>Go back</button>
+              <button type="button" className="btn btn-o" onClick={() => setStep('choosing')} disabled={step === 'saving'}>Go back</button>
             </div>
           </div>
         )}

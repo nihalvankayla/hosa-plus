@@ -18,7 +18,7 @@ export default function Studio({ onRun, running, output, error, onClear }) {
           </button>
         ))}
       </div>
-      <p className="hub-fine">Each one uses 1 AI question, and the whole chapter shares about 50 a day. AI makes mistakes, so check facts before you study from it.</p>
+      <p className="hub-fine">Each one uses 1 of your 5 AI questions a day. AI makes mistakes, so check facts before you study from it.</p>
       {error && <p className="st-error" role="alert">{error}</p>}
       {output && (
         <div className="hub-output" key={output.id}>

@@ -151,3 +151,14 @@
   .st-weights > div { grid-template-columns: 1fr 40px; }
   .st-weights .st-bar { grid-row: 2; grid-column: 1 / -1; }
 }
+
+/* Officers page */
+.of-bar { display: flex; gap: 8px; align-items: flex-start; }
+.of-bar .btn { flex-shrink: 0; min-height: 42px; }
+.of-table { overflow-x: auto; }
+.of-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.of-table th, .of-table td { padding: 10px 8px; border-bottom: 1px solid var(--ln2); text-align: left; vertical-align: top; }
+.of-table th { color: var(--t2); font-size: 12px; white-space: nowrap; }
+.of-table small { display: block; color: var(--t2); font-size: 12px; }
+.of-table em { margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--navy-tint); color: var(--navy); font-size: 11px; font-style: normal; }
+.of-table td:last-child { white-space: nowrap; }

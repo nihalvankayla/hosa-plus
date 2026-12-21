@@ -1,420 +1,180 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useAccount } from '../contexts/AccountContext.jsx'
+import { SQT1_EVENTS } from '../data/events.js'
 import { supabase } from '../lib/supabaseClient.js'
 
-const OFFICER_PIN = '2627'
 const STORAGE_KEY_NOTES = 'hosa-plus-officer-notes'
 const STORAGE_KEY_EVENTS = 'hosa-plus-officer-events'
+const DAY = 86400000
+const TABS = [['directory', 'Students'], ['stats', 'Chapter stats'], ['notes', 'Notes'], ['events', 'Upcoming events']]
 
-/* ═══════════════════════════════════════════════════════════════
-   Officers Page — PIN-protected chapter management dashboard
-   ═══════════════════════════════════════════════════════════════ */
+const eventName = (id) => SQT1_EVENTS.find((event) => event.id === id)?.name || id
+const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0)
 
-function Officers() {
-  const [authenticated, setAuthenticated] = useState(false)
-  const [pin, setPin] = useState('')
-  const [pinError, setPinError] = useState(false)
-  const [shake, setShake] = useState(false)
-
-  const handlePinSubmit = () => {
-    if (pin === OFFICER_PIN) {
-      setAuthenticated(true)
-      setPinError(false)
-    } else {
-      setPinError(true)
-      setShake(true)
-      setPin('')
-      setTimeout(() => setShake(false), 500)
-    }
-  }
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter') handlePinSubmit()
-  }
-
-  if (!authenticated) {
-    return <PinGate pin={pin} setPin={setPin} pinError={pinError} shake={shake} onSubmit={handlePinSubmit} onKeyDown={handleKeyDown} />
-  }
-
-  return <OfficerDashboard onLock={() => { setAuthenticated(false); setPin('') }} />
-}
-
-/* ── PIN Entry Gate ────────────────────────────────────────────── */
-function PinGate({ pin, setPin, pinError, shake, onSubmit, onKeyDown }) {
-  const handleDigitClick = (digit) => {
-    if (pin.length < 4) setPin((prev) => prev + digit)
-  }
-
-  const handleBackspace = () => {
-    setPin((prev) => prev.slice(0, -1))
-  }
-
-  return (
-    <div id="v-officers" className="view active">
-      <div className="officer-pin-gate">
-        <div className="officer-pin-card">
-          <div className="officer-pin-lock-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
-          </div>
-          <div className="officer-pin-title">Officers Only</div>
-          <div className="officer-pin-sub">Enter the 4-digit chapter PIN to access the officer dashboard.</div>
-
-          <div className={`officer-pin-dots${shake ? ' shake' : ''}`}>
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className={`officer-pin-dot${i < pin.length ? ' filled' : ''}${pinError && pin.length === 0 ? ' error' : ''}`} />
-            ))}
-          </div>
-
-          {pinError && <div className="officer-pin-error">Incorrect PIN. Try again.</div>}
-
-          <div className="officer-pin-pad">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
-              <button key={d} type="button" className="officer-pin-btn" onClick={() => handleDigitClick(String(d))}>{d}</button>
-            ))}
-            <button type="button" className="officer-pin-btn pin-back" onClick={handleBackspace}>⌫</button>
-            <button type="button" className="officer-pin-btn" onClick={() => handleDigitClick('0')}>0</button>
-            <button type="button" className="officer-pin-btn pin-enter" onClick={onSubmit}>→</button>
-          </div>
-
-          {/* Also allow keyboard entry */}
-          <input
-            type="password"
-            maxLength={4}
-            value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-            onKeyDown={onKeyDown}
-            className="officer-pin-hidden-input"
-            placeholder="Or type PIN here..."
-            autoFocus
-          />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/* ── Main Officer Dashboard ────────────────────────────────────── */
-function OfficerDashboard({ onLock }) {
-  const [tab, setTab] = useState('directory')
-  const [members, setMembers] = useState([])
-  const [loadingMembers, setLoadingMembers] = useState(true)
-  const [notes, setNotes] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY_NOTES)) || [] } catch { return [] }
-  })
-  const [events, setEvents] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY_EVENTS)) || [] } catch { return [] }
-  })
-
-  // Persist notes & events
-  useEffect(() => { localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(notes)) }, [notes])
-  useEffect(() => { localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(events)) }, [events])
-
-  // Fetch all members from Supabase profiles
-  const fetchMembers = useCallback(async () => {
-    setLoadingMembers(true)
-    try {
-      // Query the profiles table (contains id and name JSON string)
-      const { data: profiles, error: profError } = await supabase
-        .from('profiles')
-        .select('id, name')
-
-      if (profError) {
-        console.error('Error fetching profiles:', profError)
-        setMembers([])
-        setLoadingMembers(false)
-        return
-      }
-
-      const memberList = (profiles || []).map((profile) => {
-        // Try to parse the name field for stored data
-        let parsedName = null
-        try { parsedName = JSON.parse(profile.name) } catch { /* not JSON */ }
-
-        return {
-          id: profile.id,
-          email: parsedName?.email || 'No email',
-          fullName: parsedName?.fullName || 'Student',
-          lastActive: parsedName?.lastActive || null,
-          hasStudyData: !!(parsedName?.chatHistory?.length || parsedName?.customFlashcards),
-          chatMessages: parsedName?.chatHistory?.length || 0,
-          flashcardSets: parsedName?.customFlashcards ? Object.keys(parsedName.customFlashcards).length : 0,
-        }
-      })
-
-      // Sort by last active timestamp in JavaScript (descending)
-      memberList.sort((a, b) => {
-        if (!a.lastActive) return 1
-        if (!b.lastActive) return -1
-        return new Date(b.lastActive) - new Date(a.lastActive)
-      })
-
-      setMembers(memberList)
-    } catch (err) {
-      console.error('Failed to fetch members:', err)
-      setMembers([])
-    }
-    setLoadingMembers(false)
-  }, [])
-
-  useEffect(() => { fetchMembers() }, [fetchMembers])
-
-  // Subscribe to realtime profile changes
-  useEffect(() => {
-    const channel = supabase
-      .channel('officer-profiles')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
-        fetchMembers()
-      })
-      .subscribe()
-
-    return () => { supabase.removeChannel(channel) }
-  }, [fetchMembers])
-
-  const totalMembers = members.length
-  const activeToday = members.filter((m) => {
-    if (!m.lastActive) return false
-    const last = new Date(m.lastActive)
-    const now = new Date()
-    return (now - last) < 24 * 60 * 60 * 1000
-  }).length
-  const withStudyData = members.filter((m) => m.hasStudyData).length
-  const totalMessages = members.reduce((sum, m) => sum + m.chatMessages, 0)
-
-  const tabs = [
-    { key: 'directory', label: 'Student Directory', icon: '👥' },
-    { key: 'stats', label: 'Chapter Stats', icon: '📊' },
-    { key: 'notes', label: 'Team Notes', icon: '📝' },
-    { key: 'events', label: 'Upcoming Events', icon: '📅' },
-  ]
-
-  return (
-    <div id="v-officers" className="view active">
-      {/* Header bar */}
-      <div className="officer-header">
-        <div>
-          <div className="officer-title">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--maroon)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-            </svg>
-            Officer Dashboard
-          </div>
-          <div className="officer-subtitle">Chapter management · PIN-protected</div>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button type="button" className="officer-refresh-btn" onClick={fetchMembers} title="Refresh data">↻ Refresh</button>
-          <button type="button" className="officer-lock-btn" onClick={onLock}>🔒 Lock</button>
-        </div>
-      </div>
-
-      {/* Quick Stats Row */}
-      <div className="officer-stats-row">
-        <StatCard value={totalMembers} label="Total Members" icon="👥" color="navy" />
-        <StatCard value={activeToday} label="Active Today" icon="🟢" color="green" />
-        <StatCard value={withStudyData} label="Studying" icon="📖" color="teal" />
-        <StatCard value={totalMessages} label="AI Messages" icon="💬" color="purple" />
-      </div>
-
-      {/* Tab Bar */}
-      <div className="officer-tab-bar">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            className={`officer-tab${tab === t.key ? ' active' : ''}`}
-            onClick={() => setTab(t.key)}
-          >
-            <span className="officer-tab-icon">{t.icon}</span>
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Tab Content */}
-      <div className="officer-content">
-        {tab === 'directory' && <DirectoryTab members={members} loading={loadingMembers} />}
-        {tab === 'stats' && <StatsTab members={members} totalMessages={totalMessages} />}
-        {tab === 'notes' && <NotesTab notes={notes} setNotes={setNotes} />}
-        {tab === 'events' && <EventsTab events={events} setEvents={setEvents} />}
-      </div>
-    </div>
-  )
-}
-
-/* ── Stat Card ─────────────────────────────────────────────────── */
-function StatCard({ value, label, icon, color }) {
-  return (
-    <div className={`officer-stat-card officer-stat-${color}`}>
-      <div className="officer-stat-icon">{icon}</div>
-      <div className="officer-stat-value">{value}</div>
-      <div className="officer-stat-label">{label}</div>
-    </div>
-  )
-}
-
-/* ── Directory Tab ─────────────────────────────────────────────── */
-function DirectoryTab({ members, loading }) {
-  const [search, setSearch] = useState('')
-
-  const filtered = members.filter((m) => {
-    const q = search.toLowerCase()
-    return m.fullName.toLowerCase().includes(q) || m.email.toLowerCase().includes(q)
-  })
-
-  if (loading) {
+// The database decides who is an officer and what they can see. This check only avoids
+// showing a page that would be empty.
+export default function Officers() {
+  const { officer } = useAccount()
+  if (!officer) {
     return (
-      <div className="officer-loading">
-        <div className="officer-spinner" />
-        <span>Loading student directory...</span>
+      <div id="v-officers" className="view active st">
+        <section className="st-panel">
+          <h1>Officers only</h1>
+          <p className="st-muted">Your account doesn&apos;t have officer access. Ask your chapter&apos;s lead officer to add you.</p>
+        </section>
       </div>
     )
   }
+  return <OfficerDashboard isLead={officer.is_lead} />
+}
+
+function OfficerDashboard({ isLead }) {
+  const [tab, setTab] = useState('directory')
+  const [students, setStudents] = useState(null)
+  const [message, setMessage] = useState(null) // { text, bad }
+  const [notes, setNotes] = useState(() => readLocal(STORAGE_KEY_NOTES))
+  const [events, setEvents] = useState(() => readLocal(STORAGE_KEY_EVENTS))
+
+  useEffect(() => { localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(notes)) }, [notes])
+  useEffect(() => { localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(events)) }, [events])
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.rpc('officer_directory')
+    if (error) {
+      console.error('Could not load students:', error)
+      setMessage({ text: 'The student list did not load. Check your connection and press Refresh.', bad: true })
+      return
+    }
+    setStudents(data)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(load, 0)
+    return () => clearTimeout(timer)
+  }, [load])
+
+  async function change(name, args, done) {
+    const { error } = await supabase.rpc(name, args)
+    setMessage(error ? { text: 'That did not save. Please try again.', bad: true } : { text: done })
+    if (error) console.error(error)
+    else load()
+  }
+
+  function resetEvent(student) {
+    if (window.confirm(`Let ${student.full_name} choose a new event? Their ${eventName(student.event_id)} progress is kept if they pick it again.`)) {
+      change('officer_reset_event', { student: student.id }, `${student.full_name} can choose a new event the next time they open the app.`)
+    }
+  }
+
+  function setOfficer(student, make) {
+    const question = make
+      ? `Make ${student.full_name} (${student.email}) an officer? They will see every student's name, email, and progress.`
+      : `Remove officer access from ${student.full_name}?`
+    if (window.confirm(question)) change('officer_set_officer', { student: student.id, make_officer: make }, make ? `${student.full_name} is now an officer.` : `${student.full_name} is no longer an officer.`)
+  }
 
   return (
-    <div className="officer-directory">
-      <div className="officer-dir-header">
-        <div className="officer-dir-count">{filtered.length} student{filtered.length !== 1 ? 's' : ''} registered</div>
-        <input
-          type="text"
-          className="officer-dir-search"
-          placeholder="Search by name or email..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+    <div id="v-officers" className="view active st">
+      <div className="ph"><div>
+        <div className="ph-eye">Officers</div>
+        <h1 className="ph-title">Officer dashboard</h1>
+        <div className="ph-sub">You can see progress, but never what students write in AI Hub or My Planner.</div>
+      </div></div>
+      {message && <p className={message.bad ? 'st-error' : 'st-muted'} role="status">{message.text}</p>}
+      <div className="st-tabs" role="tablist" aria-label="Officer dashboard">
+        {TABS.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{label}</button>)}
       </div>
+      {tab === 'directory' && <Directory students={students} isLead={isLead} onRefresh={load} onReset={resetEvent} onOfficer={setOfficer} />}
+      {tab === 'stats' && <ChapterStats students={students} />}
+      {tab === 'notes' && <><p className="st-muted">Notes are saved only on this device. Other officers can&apos;t see them.</p><NotesTab notes={notes} setNotes={setNotes} /></>}
+      {tab === 'events' && <><p className="st-muted">These are saved only on this device. Other officers can&apos;t see them.</p><EventsTab events={events} setEvents={setEvents} /></>}
+    </div>
+  )
+}
 
-      {filtered.length === 0 ? (
-        <div className="officer-empty">
-          <div className="officer-empty-icon">🔍</div>
-          <div>{search ? 'No students match your search.' : 'No student accounts yet. They\'ll appear here as students sign up.'}</div>
-        </div>
-      ) : (
-        <div className="officer-dir-table-wrap">
-          <table className="officer-dir-table">
-            <thead>
-              <tr>
-                <th>Student</th>
-                <th>Email</th>
-                <th>Last Active</th>
-                <th>AI Chats</th>
-                <th>Flashcard Sets</th>
-                <th>Status</th>
+function Directory({ students, isLead, onRefresh, onReset, onOfficer }) {
+  const { user } = useAccount()
+  const [search, setSearch] = useState('')
+  if (!students) return <p className="st-muted">Loading students...</p>
+
+  const query = search.trim().toLowerCase()
+  const shown = students.filter((student) => `${student.full_name} ${student.email} ${student.event_id ? eventName(student.event_id) : ''}`.toLowerCase().includes(query))
+
+  return (
+    <section className="st-panel">
+      <div className="of-bar">
+        <input className="st-input" type="search" aria-label="Search students" placeholder="Search by name, email, or event" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <button type="button" className="btn btn-o" onClick={onRefresh}>Refresh</button>
+      </div>
+      <div className="of-table">
+        <table>
+          <thead><tr><th>Student</th><th>Event</th><th>Last active</th><th>Cards</th><th>Right</th><th>AI</th><th>Options</th></tr></thead>
+          <tbody>
+            {shown.map((student) => (
+              <tr key={student.id}>
+                <td><strong>{student.full_name}</strong>{student.is_officer && <em>{student.is_lead ? 'Lead officer' : 'Officer'}</em>}<small>{student.email}</small></td>
+                <td>{student.event_id ? eventName(student.event_id) : student.confirmed ? 'Not chosen' : 'Email not confirmed'}</td>
+                <td>{student.last_active ? formatRelativeDate(student.last_active) : 'Never'}</td>
+                <td>{student.cards_started}</td>
+                <td>{student.answers ? `${percent(student.answers_right, student.answers)}%` : '–'}</td>
+                <td>{student.ai_questions}</td>
+                <td>
+                  {student.event_id && <button type="button" className="st-link" onClick={() => onReset(student)}>Reset event</button>}
+                  {isLead && student.id !== user.id && student.confirmed && <button type="button" className="st-link" onClick={() => onOfficer(student, !student.is_officer)}>{student.is_officer ? 'Remove officer' : 'Make officer'}</button>}
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {filtered.map((m) => {
-                const initials = m.fullName.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('')
-                const isRecent = m.lastActive && (new Date() - new Date(m.lastActive)) < 24 * 60 * 60 * 1000
-                return (
-                  <tr key={m.id}>
-                    <td>
-                      <div className="officer-dir-student">
-                        <div className="officer-dir-avatar">{initials || '??'}</div>
-                        <span>{m.fullName}</span>
-                      </div>
-                    </td>
-                    <td className="officer-dir-email">{m.email}</td>
-                    <td className="officer-dir-date">{m.lastActive ? formatRelativeDate(m.lastActive) : 'Never'}</td>
-                    <td className="officer-dir-num">{m.chatMessages}</td>
-                    <td className="officer-dir-num">{m.flashcardSets}</td>
-                    <td>
-                      <span className={`officer-dir-status ${isRecent ? 'active' : 'inactive'}`}>
-                        {isRecent ? 'Active' : 'Inactive'}
-                      </span>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  )
-}
-
-/* ── Stats Tab ─────────────────────────────────────────────────── */
-function StatsTab({ members, totalMessages }) {
-  const withStudy = members.filter((m) => m.hasStudyData).length
-  const avgMessages = members.length > 0 ? Math.round(totalMessages / members.length) : 0
-  const totalFlashcards = members.reduce((sum, m) => sum + m.flashcardSets, 0)
-
-  // Activity breakdown
-  const now = new Date()
-  const activeDay = members.filter((m) => m.lastActive && (now - new Date(m.lastActive)) < 86400000).length
-  const activeWeek = members.filter((m) => m.lastActive && (now - new Date(m.lastActive)) < 604800000).length
-  const activeMonth = members.filter((m) => m.lastActive && (now - new Date(m.lastActive)) < 2592000000).length
-  const dormant = members.length - activeMonth
-
-  return (
-    <div className="officer-stats-panel">
-      <div className="officer-stats-grid">
-        <div className="card officer-stat-block">
-          <div className="card-hd"><div className="card-title">Engagement Overview</div><span className="ctag">Live</span></div>
-          <div className="officer-stat-rows">
-            <StatRow label="Total Registered" value={members.length} />
-            <StatRow label="Actively Studying" value={withStudy} highlight />
-            <StatRow label="Study Adoption Rate" value={members.length > 0 ? `${Math.round((withStudy / members.length) * 100)}%` : '0%'} />
-            <StatRow label="Total AI Conversations" value={totalMessages} />
-            <StatRow label="Avg Messages / Student" value={avgMessages} />
-            <StatRow label="Total Flashcard Sets Created" value={totalFlashcards} />
-          </div>
-        </div>
-
-        <div className="card officer-stat-block">
-          <div className="card-hd"><div className="card-title">Activity Breakdown</div><span className="ctag">Retention</span></div>
-          <div className="officer-activity-bars">
-            <ActivityBar label="Active Today" count={activeDay} total={members.length} color="var(--green)" />
-            <ActivityBar label="Active This Week" count={activeWeek} total={members.length} color="var(--teal)" />
-            <ActivityBar label="Active This Month" count={activeMonth} total={members.length} color="var(--navy)" />
-            <ActivityBar label="Dormant (30d+)" count={dormant} total={members.length} color="var(--maroon)" />
-          </div>
-        </div>
-
-        <div className="card officer-stat-block full-width">
-          <div className="card-hd"><div className="card-title">Top Performers</div><span className="ctag">By AI Usage</span></div>
-          <div className="officer-top-list">
-            {[...members].sort((a, b) => b.chatMessages - a.chatMessages).slice(0, 5).map((m, i) => (
-              <div key={m.id} className="officer-top-row">
-                <span className="officer-top-rank">#{i + 1}</span>
-                <span className="officer-top-name">{m.fullName}</span>
-                <span className="officer-top-stat">{m.chatMessages} messages</span>
-                <div className="officer-top-bar-wrap">
-                  <div className="officer-top-bar" style={{ width: `${members[0]?.chatMessages ? (m.chatMessages / members[0].chatMessages) * 100 : 0}%` }} />
-                </div>
-              </div>
             ))}
-            {members.length === 0 && <div className="officer-empty-inline">No student data yet.</div>}
+          </tbody>
+        </table>
+      </div>
+      {!shown.length && <p className="st-muted">{query ? 'No students match that search.' : 'No students yet.'}</p>}
+    </section>
+  )
+}
+
+function ChapterStats({ students }) {
+  const [now] = useState(() => Date.now())
+  if (!students) return <p className="st-muted">Loading students...</p>
+  const activeWithin = (days) => students.filter((student) => student.last_active && now - new Date(student.last_active) < days * DAY).length
+  const answers = students.reduce((sum, student) => sum + student.answers, 0)
+  const right = students.reduce((sum, student) => sum + student.answers_right, 0)
+  const counts = new Map()
+  students.forEach(({ event_id: id }) => { if (id) counts.set(id, (counts.get(id) || 0) + 1) })
+  const byEvent = [...counts].map(([id, count]) => ({ id, count })).sort((x, y) => y.count - x.count)
+
+  return (
+    <>
+      <div className="st-stats">
+        <Stat value={students.length} label="accounts" />
+        <Stat value={activeWithin(7)} label="active this week" />
+        <Stat value={students.filter((student) => student.cards_started > 0).length} label="started studying" />
+        <Stat value={answers ? `${percent(right, answers)}%` : '–'} label="answered right" />
+      </div>
+      <section className="st-panel">
+        <h3>Students per event</h3>
+        {byEvent.map(({ id, count }) => (
+          <div className="st-topic-row" key={id}>
+            <div><span>{eventName(id)}</span><span>{count}</span></div>
+            <div className="st-bar"><span style={{ width: `${percent(count, byEvent[0].count)}%` }} /></div>
           </div>
-        </div>
-      </div>
-    </div>
+        ))}
+        {!byEvent.length && <p className="st-muted">No one has chosen an event yet.</p>}
+      </section>
+    </>
   )
 }
 
-function StatRow({ label, value, highlight }) {
-  return (
-    <div className="officer-statrow">
-      <span className="officer-statrow-label">{label}</span>
-      <span className={`officer-statrow-value${highlight ? ' highlight' : ''}`}>{value}</span>
-    </div>
-  )
+function Stat({ value, label }) {
+  return <div className="st-stat"><strong>{value}</strong><span>{label}</span></div>
 }
 
-function ActivityBar({ label, count, total, color }) {
-  const pct = total > 0 ? Math.round((count / total) * 100) : 0
-  return (
-    <div className="officer-activity-row">
-      <div className="officer-activity-info">
-        <span>{label}</span>
-        <span className="officer-activity-nums">{count} / {total} ({pct}%)</span>
-      </div>
-      <div className="officer-activity-track">
-        <div className="officer-activity-fill" style={{ width: `${pct}%`, background: color }} />
-      </div>
-    </div>
-  )
+function readLocal(key) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key))
+    return Array.isArray(saved) ? saved : []
+  } catch {
+    return []
+  }
 }
 
 /* ── Notes Tab ─────────────────────────────────────────────────── */
@@ -624,5 +384,3 @@ function formatRelativeDate(dateStr) {
   if (days < 7) return `${days}d ago`
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
-
-export default Officers

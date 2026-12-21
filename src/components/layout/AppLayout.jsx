@@ -1,24 +1,39 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import { AccountProvider } from '../../contexts/AccountContext.jsx'
 import { useAuth } from '../../contexts/AuthContext.jsx'
 import { PlannerProvider } from '../../contexts/PlannerContext.jsx'
 import { StudyProvider } from '../../contexts/StudyContext.jsx'
-import { getStudentEvent } from '../../lib/studentEvent.js'
+import { loadAccount } from '../../lib/studentEvent.js'
 import ChooseEvent from '../../pages/ChooseEvent.jsx'
 import Sidebar from './Sidebar.jsx'
 
 export default function AppLayout() {
   const { user } = useAuth()
-  const event = getStudentEvent(user)
+  return <Account key={user.id} user={user} />
+}
 
-  if (!event) return <ChooseEvent />
+function Account({ user }) {
+  const [account, setAccount] = useState(null)
+  const [failed, setFailed] = useState(false)
+
+  const load = useCallback(() => loadAccount(user.id)
+    .then((loaded) => { setAccount(loaded); setFailed(false) })
+    .catch((error) => { console.error('Could not load account:', error); setFailed(true) }), [user.id])
+  useEffect(() => { load() }, [load])
+
+  const event = account?.event
+  const value = useMemo(() => ({ user, event, officer: account?.officer || null }), [account, event, user])
+  if (!event) return <ChooseEvent status={failed ? 'error' : account ? 'ready' : 'loading'} user={user} reload={load} />
 
   return (
+    <AccountProvider value={value}>
     <StudyProvider key={`${user.id}:${event.id}`} user={user} event={event}>
       <PlannerProvider user={user}>
         <Shell />
       </PlannerProvider>
     </StudyProvider>
+    </AccountProvider>
   )
 }
 
