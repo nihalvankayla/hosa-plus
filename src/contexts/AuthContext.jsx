@@ -2,19 +2,31 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabaseClient.js'
 
 const AuthContext = createContext(null)
+const SLOW_CONNECTION_MS = 8000
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [connectionSlow, setConnectionSlow] = useState(false)
 
   useEffect(() => {
     let alive = true
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (!alive) return
-      setSession(data.session)
-      setLoading(false)
-    })
+    // With an expired login, getSession keeps retrying while the database is
+    // unreachable. Tell the user instead of showing the loading screen forever.
+    const slowTimer = setTimeout(() => setConnectionSlow(true), SLOW_CONNECTION_MS)
+
+    supabase.auth.getSession()
+      .then(({ data }) => {
+        if (!alive) return
+        setSession(data.session)
+        setLoading(false)
+      })
+      .catch((error) => {
+        console.error('Could not restore session:', error)
+        if (alive) setConnectionSlow(true)
+      })
+      .finally(() => clearTimeout(slowTimer))
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession)
@@ -23,6 +35,7 @@ export function AuthProvider({ children }) {
 
     return () => {
       alive = false
+      clearTimeout(slowTimer)
       listener.subscription.unsubscribe()
     }
   }, [])
@@ -110,9 +123,10 @@ export function AuthProvider({ children }) {
       session,
       user: session?.user ?? null,
       loading,
+      connectionSlow,
       signOut: () => supabase.auth.signOut(),
     }),
-    [loading, session],
+    [connectionSlow, loading, session],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

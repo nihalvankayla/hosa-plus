@@ -1,7 +1,8 @@
 import * as pdfjsLib from 'pdfjs-dist'
+import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
-// Set up the worker
-pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`
+// Serve the worker with the app so it always matches the installed version
+pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
 
 export async function extractTextFromPDF(file) {
   const arrayBuffer = await file.arrayBuffer()

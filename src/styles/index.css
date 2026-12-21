@@ -2827,3 +2827,38 @@ button.topic-chip:hover {
   .officer-pin-card { padding: 28px 20px 24px; }
   .officer-dir-search { width: 100%; }
 }
+
+/* ── Phones and small tablets: slide-in menu, stacked pages ───── */
+.mobile-bar { display:none; }
+
+@media (max-width: 900px) {
+  #root, #app { width:100%; height:100dvh; }
+  #app { flex-direction:column; }
+  .mobile-bar { display:flex; align-items:center; gap:10px; flex:0 0 52px; padding:0 8px; background:#042d47; color:white; position:relative; z-index:30; }
+  .mobile-menu-btn { width:44px; height:44px; border:0; background:transparent; color:white; font-size:20px; cursor:pointer; }
+  .mobile-bar-name { font-weight:700; letter-spacing:.1em; }
+  .mobile-backdrop { position:fixed; inset:52px 0 0; z-index:15; background:rgba(4,45,71,.45); }
+
+  #sidebar { position:fixed; top:52px; bottom:0; left:0; width:min(280px,85vw); transform:translateX(-100%); visibility:hidden; transition:transform .2s, visibility .2s; }
+  #sidebar.open { transform:none; visibility:visible; }
+  #sidebar .ni { min-height:44px; }
+
+  #main { width:100% !important; min-height:0; }
+  .view { padding:18px 14px; }
+
+  #v-dashboard { height:auto; min-height:0; overflow:visible; padding:14px; }
+  .dash5-cmdbar { flex-wrap:wrap; }
+  .dash5-stats { width:100%; margin-left:0; gap:10px; justify-content:space-between; }
+  .dash5-stat-num { font-size:28px; }
+  .dash5-mid { display:flex; flex-direction:column; flex:none; overflow:visible; }
+  .dash5-mid > * { min-height:0; overflow:visible !important; }
+  .dash5-mid .card { height:auto; flex:none !important; overflow:visible !important; }
+  .dash5-quote-rule, .dash5-quote-badge, .ai-cmd-kbd { display:none; }
+  .ai-command-bar { flex-wrap:nowrap; }
+  .ai-cmd-inp { min-width:0; }
+
+  #v-aihub { height:auto !important; overflow:visible !important; }
+  #v-aihub .aihub-wrap { flex-direction:column; height:auto !important; overflow:visible; }
+  .aihub-left, .aihub-studio { width:100% !important; }
+  .aihub-right { order:-1; flex:none !important; height:calc(100dvh - 52px); }
+}

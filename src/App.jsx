@@ -12,7 +12,28 @@ import StudyPlan from './pages/StudyPlan.jsx'
 import Testing from './pages/Testing.jsx'
 
 function App() {
-  const { user, loading } = useAuth()
+  const { user, loading, connectionSlow } = useAuth()
+
+  if (loading && connectionSlow) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-[#f5f2eb] px-6 text-center text-[#15191d]">
+        <div role="alert" className="max-w-sm">
+          <div className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#095786]">HOSA+</div>
+          <h1 className="mt-3 text-2xl font-bold">We can&apos;t reach HOSA+ right now</h1>
+          <p className="mt-3 text-sm leading-6 text-[#5e6872]">
+            Check your internet connection. If it&apos;s working, HOSA+ may be down for a few minutes.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-5 rounded-md bg-[#095786] px-5 py-3 text-sm font-bold text-white"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   if (loading) {
     return (

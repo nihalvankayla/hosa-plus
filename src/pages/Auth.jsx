@@ -38,7 +38,11 @@ function Auth() {
     setSubmitting(false)
 
     if (error) {
-      setStatus(error.message)
+      setStatus(
+        error.name === 'AuthRetryableFetchError'
+          ? "We can't reach HOSA+ right now. Check your internet connection and try again in a few minutes."
+          : error.message,
+      )
       return
     }
 

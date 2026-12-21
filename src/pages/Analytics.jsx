@@ -15,7 +15,7 @@ function Analytics() {
   const [chatHistory, setChatHistory] = useState([
     {
       role: 'model',
-      content: "I've loaded your active sources. You have solid coverage of A&P, Clinical Nursing, and Pharmacology notes. What do you want to work on? I can explain a concept, quiz weak areas, or flag gaps before States."
+      content: "Hi! What do you want to work on? I can explain a concept, quiz you, or help find weak spots. Add a PDF or web source if you want me to work from your own notes."
     }
   ])
 
@@ -179,7 +179,7 @@ Guidelines:
   const activeSources = sources.filter((s) => s.active)
   const activeCount = activeSources.length
   const totalCount = sources.length
-  const percentUsed = Math.round((activeCount / totalCount) * 100)
+  const percentUsed = totalCount ? Math.round((activeCount / totalCount) * 100) : 0
 
   // Compile active sources context for Gemini prompt
   const getSourcesContext = () => {

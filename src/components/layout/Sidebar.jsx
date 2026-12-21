@@ -27,7 +27,7 @@ const sections = [
   },
 ]
 
-function Sidebar() {
+function Sidebar({ open = false }) {
   const { user, signOut } = useAuth()
   const isMoreOpen = true
   const displayName = user?.user_metadata?.full_name || user?.email || 'Student'
@@ -39,7 +39,7 @@ function Sidebar() {
     .join('')
 
   return (
-    <nav id="sidebar">
+    <nav id="sidebar" className={open ? 'open' : ''} aria-label="Main menu">
       <div className="sb-logo">
         <div className="sb-mark">
           <LogoMark />
