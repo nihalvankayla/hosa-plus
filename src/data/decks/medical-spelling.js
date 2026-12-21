@@ -7,7 +7,7 @@ export default {
     ['hemorrhage', 'Heavy or uncontrolled bleeding', ['hemorrage', 'hemmorhage', 'hemorhage']],
     ['leukocyte', 'White blood cell', ['lukocyte', 'leukocite', 'leucosyte']],
     ['ischemia', 'Reduced blood flow to tissue', ['ishemia', 'ischemea', 'iscemia']],
-    ['aneurysm', 'Bulging, weakened area in an artery wall', ['anuerysm', 'aneurism', 'anurysm']],
+    ['aneurysm', 'Bulging, weakened area in an artery wall', ['anuerysm', 'aneuresm', 'anurysm']],
     ['sphygmomanometer', 'Instrument that measures blood pressure', ['sphygmomanomiter', 'sphigmomanometer', 'sphygmanometer']],
     ['thrombocytopenia', 'Low platelet count', ['thrombocytopenea', 'thrombocitopenia', 'thrombacytopenia']],
     ['bradycardia', 'Slow heart rate', ['bradicardia', 'bradycardea', 'braydcardia']],

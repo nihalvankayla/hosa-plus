@@ -17,7 +17,7 @@ export default {
     ['Allostatic load', 'Wear and tear on the body from long-term stress'],
     ['Uninsured', 'Having no plan that helps pay for care'],
     ['Rural health', 'A field focused on people far from cities, who often have fewer hospitals and doctors nearby'],
-    ['Which US group has the highest rate of pregnancy-related death?', 'Black women', ['White women', 'Asian women', 'Hispanic women'], 'The rate is roughly three times that of White women, and most of these deaths are preventable.'],
+    ['Of these US groups, which has the highest rate of pregnancy-related death?', 'Black women', ['White women', 'Asian women', 'Hispanic women'], 'The rate is roughly three times that of White women. American Indian and Pacific Islander women also face high rates, and most of these deaths are preventable.'],
     ['Neglected tropical diseases', 'A group of infections that mainly affect poor communities in warm regions'],
     ['Environmental justice', 'Fair protection from hazards such as pollution for every community'],
     ['Which factor is NOT a social determinant of health?', 'Blood type', ['Housing', 'Education', 'Income'], 'Blood type is inherited, not a living condition.'],
