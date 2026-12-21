@@ -79,6 +79,7 @@ function Sidebar({ open = false }) {
             <div className="sb-nav">
               <SidebarLink label="My Planner" path="/planner" icon="⌗" />
               {officer && <SidebarLink label="Officers" path="/officers" icon="▤" />}
+              <SidebarLink label="Help" path="/help" icon="?" />
             </div>
           </div>
         </div>

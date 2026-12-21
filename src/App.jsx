@@ -9,6 +9,7 @@ import Auth from './pages/Auth.jsx'
 const Analytics = lazyPage(() => import('./pages/Analytics.jsx'))
 const Collaborators = lazyPage(() => import('./pages/Collaborators.jsx'))
 const Dashboard = lazyPage(() => import('./pages/Dashboard.jsx'))
+const Help = lazyPage(() => import('./pages/Help.jsx'))
 const NewPassword = lazyPage(() => import('./pages/NewPassword.jsx'))
 const Officers = lazyPage(() => import('./pages/Officers.jsx'))
 const PlannerPage = lazyPage(() => import('./pages/PlannerPage.jsx'))
@@ -67,6 +68,7 @@ function App() {
         <Route path="/presentation" element={<Presentation />} />
         <Route path="/scenarios" element={<Scenarios />} />
         <Route path="/collaborators" element={<Collaborators />} />
+        <Route path="/help" element={<Help />} />
         <Route path="/officers" element={<Officers />} />
       </Route>
     </Routes>

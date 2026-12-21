@@ -181,6 +181,78 @@ export const CASES = [
       P: ['Remove from play today', 'Medical evaluation, with written clearance before returning', 'Rest, then a step-by-step return to school and sport', 'Teach warning signs, and have an adult watch her'],
     },
   },
+  {
+    id: 'burn', title: 'Grease splash in the kitchen', field: 'Emergency', who: 'Marcus, 24',
+    story: 'Marcus splashed hot oil on his left forearm five minutes ago while frying food. It is very painful. A roommate wants to put butter on it. He is healthy, takes no medicine, and has no allergies. His last tetanus shot was 12 years ago.',
+    exam: 'An area about the size of his palm is red, wet, and blistered. The burn does not go all the way around his arm. He can move his fingers and feel light touch.',
+    vitals: [['Pulse', '96'], ['Blood pressure', '128/80'], ['Breathing', '18'], ['Oxygen', '99%'], ['Pain', '8 of 10']],
+    questions: [
+      { q: 'What kind of burn is this?', options: ['Partial-thickness (second degree)', 'Superficial (first degree)', 'Full-thickness (third degree)', 'Chemical burn'], why: 'Blisters with wet, painful skin show damage into the second layer. Full-thickness burns are often dry and less painful.' },
+      { q: 'What should he do first?', options: ['Cool it under clean, cool running water', 'Put butter on it', 'Pack it in ice', 'Pop the blisters'], why: 'Cool water for 10 to 20 minutes limits damage. Butter traps heat, and ice can injure skin.' },
+      { q: 'His palm covers about how much of his body surface?', options: ['1%', '5%', '9%', '18%'], why: 'A person\'s palm with fingers is about 1%, which helps estimate burn size. One whole arm is about 9%.' },
+      { q: 'Why does his tetanus history matter?', options: ['Burns are open wounds, and his last shot was over 10 years ago', 'Oil contains tetanus', 'It treats pain', 'It does not matter'], why: 'Boosters are due every 10 years, and sooner for some wounds.' },
+    ],
+    note: {
+      S: ['Hot oil splash on left forearm 5 minutes ago', 'Pain 8 of 10', 'Healthy, no medicines or allergies', 'Last tetanus shot 12 years ago'],
+      O: ['Red, wet, blistered area about the size of his palm', 'Burn does not circle the arm', 'Normal finger movement and feeling'],
+      A: ['Partial-thickness burn, about 1% of body surface'],
+      P: ['Cool running water for 10 to 20 minutes', 'Remove rings or watch before swelling', 'Cover loosely with a clean, nonstick dressing', 'Pain relief, tetanus booster, and watch for infection'],
+    },
+  },
+  {
+    id: 'fall', title: 'Fall in the bathroom', field: 'Emergency', who: 'Eleanor, 82',
+    story: 'Eleanor slipped on a wet bathroom floor an hour ago. She has severe pain in her left hip and cannot stand. She did not hit her head or pass out. She has osteoporosis and high blood pressure. She takes a blood pressure pill and a vitamin D supplement.',
+    exam: 'Her left leg looks shorter than the right and is turned outward. Moving the hip is very painful. She has a good pulse and feeling in her left foot.',
+    vitals: [['Pulse', '102'], ['Blood pressure', '142/84'], ['Breathing', '20'], ['Oxygen', '96%'], ['Pain', '9 of 10']],
+    questions: [
+      { q: 'What is the most likely problem?', options: ['Hip fracture', 'Knee sprain', 'Sciatica', 'Pulled calf'], why: 'A shortened leg that turns outward after a fall is the classic sign.' },
+      { q: 'Which condition made this injury more likely?', options: ['Osteoporosis', 'Hearing loss', 'High blood pressure', 'Dry skin'], why: 'It makes bones weak, so a simple fall can break them.' },
+      { q: 'What should helpers do while waiting for EMS?', options: ['Keep her still, warm, and comfortable', 'Help her walk it off', 'Straighten the leg', 'Give her a large meal'], why: 'Movement can cause more bleeding and damage. She may also need surgery, so no food or drink.' },
+      { q: 'Why is staying in bed for a long time risky for her?', options: ['Blood clots, pneumonia, and pressure injuries', 'Better sleep', 'Stronger bones', 'Lower pain'], why: 'This is why surgery and walking again usually happen quickly.' },
+    ],
+    note: {
+      S: ['Slipped on wet floor 1 hour ago, severe left hip pain, cannot stand', 'No head injury or passing out', 'Osteoporosis and high blood pressure', 'Takes blood pressure pill and vitamin D'],
+      O: ['Left leg shorter and turned outward', 'Pain with hip movement', 'Normal pulse and feeling in the foot'],
+      A: ['Probable left hip fracture'],
+      P: ['Keep still and transport by EMS', 'Hip X-ray and pain control', 'Nothing by mouth until seen by a surgeon', 'Prevent future falls: grab bars, non-slip mats, bone health check'],
+    },
+  },
+  {
+    id: 'diabetes', title: 'Always thirsty', field: 'Clinic', who: 'Carlos, 46',
+    story: 'For two months, Carlos has been very thirsty, urinating often, and tired. His vision is sometimes blurry. His mother has type 2 diabetes. He drinks several sodas a day, sits at work, and has gained 25 pounds in three years. He takes no medicine.',
+    exam: 'He looks well. The skin on the back of his neck is dark and velvety. His feet have normal feeling and no sores.',
+    vitals: [['Pulse', '82'], ['Blood pressure', '146/92'], ['Breathing', '16'], ['BMI', '33'], ['Fasting blood sugar', '168'], ['A1c', '8.1%']],
+    questions: [
+      { q: 'What is the most likely problem?', options: ['Type 2 diabetes', 'Type 1 diabetes', 'Urinary tract infection', 'Overactive thyroid'], why: 'His A1c is above 6.5% and his fasting sugar is above 126, with classic symptoms and risk factors.' },
+      { q: 'What does an A1c test show?', options: ['Average blood sugar over about 3 months', 'Blood sugar right now', 'Kidney size', 'Cholesterol level'], why: 'Sugar sticks to red blood cells, which live about three months.' },
+      { q: 'What does the dark, velvety skin suggest?', options: ['Insulin resistance', 'Sunburn', 'Poor washing', 'Allergy'], why: 'It is called acanthosis nigricans and often appears with type 2 diabetes.' },
+      { q: 'Which yearly checks help prevent complications?', options: ['Eye, kidney, and foot exams', 'Hearing and smell tests', 'Chest X-ray only', 'Allergy tests'], why: 'High sugar slowly damages small blood vessels and nerves in these areas.' },
+    ],
+    note: {
+      S: ['Two months of thirst, frequent urination, tiredness, and blurry vision', 'Mother has type 2 diabetes', 'Several sodas daily, little activity, 25-pound weight gain'],
+      O: ['BMI 33, BP 146/92', 'Fasting blood sugar 168, A1c 8.1%', 'Dark, velvety skin on neck', 'Normal foot exam'],
+      A: ['New type 2 diabetes', 'High blood pressure reading, needs recheck'],
+      P: ['Start treatment as ordered, often metformin', 'Food and activity plan he helps choose', 'Teach blood sugar checks and signs of high and low sugar', 'Eye exam, kidney tests, and follow-up in 3 months'],
+    },
+  },
+  {
+    id: 'anemia', title: 'Too tired to practice', field: 'Clinic', who: 'Hannah, 16',
+    story: 'Hannah runs cross country. For two months she has been tired and short of breath on easy runs. She craves ice. Her periods are heavy and last eight days. She stopped eating meat last year. She takes no medicine.',
+    exam: 'Her inner eyelids and nail beds are pale. Her heart and lungs sound normal, but her heart is beating fast.',
+    vitals: [['Pulse', '104'], ['Blood pressure', '104/64'], ['Breathing', '18'], ['Oxygen', '99%'], ['Hemoglobin', '9.4 g/dL']],
+    questions: [
+      { q: 'What is the most likely problem?', options: ['Iron deficiency anemia', 'Asthma', 'Mononucleosis', 'Dehydration'], why: 'Low hemoglobin, pale skin, tiredness, and craving ice fit low iron.' },
+      { q: 'Why does she get short of breath when her oxygen reads 99%?', options: ['She has too little hemoglobin to carry enough oxygen', 'Her lungs are full of fluid', 'The reading must be 50%', 'She is breathing too slowly'], why: 'The monitor shows how full her hemoglobin is, not how much she has.' },
+      { q: 'What are two likely causes?', options: ['Heavy periods and low iron in her diet', 'Cold weather and stress', 'Too much water and sleep', 'Running shoes and pollen'], why: 'She is losing blood and taking in less iron.' },
+      { q: 'What helps the body absorb iron pills?', options: ['Vitamin C, such as orange juice', 'Milk', 'Tea', 'Antacids'], why: 'Milk, tea, and antacids block iron.' },
+    ],
+    note: {
+      S: ['Two months of tiredness and shortness of breath with running', 'Craves ice', 'Heavy 8-day periods', 'No meat for a year'],
+      O: ['Pale inner eyelids and nail beds', 'Pulse 104', 'Hemoglobin 9.4 g/dL'],
+      A: ['Probable iron deficiency anemia from heavy periods and low iron intake'],
+      P: ['Blood count and iron studies', 'Iron as ordered, taken with vitamin C', 'Teach iron-rich foods such as beans, lentils, and fortified cereal', 'Evaluate heavy periods, limit hard training, and recheck in a few weeks'],
+    },
+  },
 ]
 export const NOTE_PARTS = [
   ['S', 'Subjective', 'What the patient tells you: symptoms, story, history, medicines, allergies.'],
