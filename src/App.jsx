@@ -4,6 +4,7 @@ import { useAuth } from './contexts/AuthContext.jsx'
 import Analytics from './pages/Analytics.jsx'
 import Auth from './pages/Auth.jsx'
 import Dashboard from './pages/Dashboard.jsx'
+import NewPassword from './pages/NewPassword.jsx'
 import Officers from './pages/Officers.jsx'
 import PlannerPage from './pages/PlannerPage.jsx'
 import Study from './pages/Study.jsx'
@@ -11,7 +12,7 @@ import StudyPlan from './pages/StudyPlan.jsx'
 import Testing from './pages/Testing.jsx'
 
 function App() {
-  const { user, loading, connectionSlow } = useAuth()
+  const { user, loading, connectionSlow, recovering } = useAuth()
 
   if (loading && connectionSlow) {
     return (
@@ -41,6 +42,8 @@ function App() {
       </div>
     )
   }
+
+  if (user && recovering) return <NewPassword />
 
   return (
     <Routes>

@@ -9,6 +9,7 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [loading, setLoading] = useState(true)
   const [connectionSlow, setConnectionSlow] = useState(false)
+  const [recovering, setRecovering] = useState(false) // must choose a new password first
 
   useEffect(() => {
     let alive = true
@@ -29,7 +30,9 @@ export function AuthProvider({ children }) {
       })
       .finally(() => clearTimeout(slowTimer))
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true)
+      if (event === 'SIGNED_OUT') setRecovering(false)
       setSession(nextSession)
       setLoading(false)
     })
@@ -63,9 +66,11 @@ export function AuthProvider({ children }) {
       user: session?.user ?? null,
       loading,
       connectionSlow,
+      recovering,
+      finishRecovery: () => setRecovering(false),
       signOut: () => supabase.auth.signOut(),
     }),
-    [connectionSlow, loading, session],
+    [connectionSlow, loading, recovering, session],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
