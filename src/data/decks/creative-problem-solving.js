@@ -10,6 +10,9 @@ export default {
     ['Bounded rationality', 'The idea that people decide with limited information, time, and mental capacity'],
     ['Satisficing', 'Choosing the first option that is good enough rather than the best one'],
     ['Metacognition', 'Awareness of your own thought processes'],
+    ['Sunk cost fallacy', 'Continuing because of time or money already spent'],
+    ['Framing effect', 'Reaching a different decision because of how the same facts are worded'],
+    ['Halo effect', 'Letting one good trait make you judge everything about a person as good'],
   ],
   'Problem Solving Strategies': [
     ['What are the five steps of the classic approach to decision making?', 'Define the objective, collect information, generate options, decide, implement and evaluate', ['Decide, act, review, report, repeat', 'Brainstorm, vote, act, celebrate, rest', 'Collect information, vote, implement, define, evaluate'], 'Start with the goal before looking for answers.'],
@@ -20,6 +23,10 @@ export default {
     ['Team charter', 'A document that states a group\'s goals, roles, and ways of working'],
     ['Devil\'s advocate', 'A person assigned to challenge the group\'s ideas'],
     ['What are the four stages of early team development, in order?', 'Forming, storming, norming, performing', ['Norming, forming, performing, storming', 'Storming, forming, norming, performing', 'Forming, norming, storming, performing'], 'A final stage, adjourning, is often added.'],
+    ['Which should come first when solving a problem as a team?', 'Agree on what the problem is', ['Vote on a solution', 'Assign blame', 'Build the solution'], 'Teams often solve the wrong problem well.'],
+    ['PDSA cycle', 'Plan, do, study, act: testing a change on a small scale'],
+    ['Working backward', 'Starting from the goal and listing what must happen just before it'],
+    ['Gap analysis', 'Comparing where you are now with where you want to be'],
   ],
   'Clarifying & Generating Ideas': [
     ['Brainstorming', 'Producing many ideas quickly without judging them'],
@@ -39,6 +46,9 @@ export default {
     ['Stakeholder', 'Anyone affected by a decision or able to influence it'],
     ['SWOT analysis', 'A review of strengths, weaknesses, opportunities, and threats'],
     ['Pilot test', 'Trying a solution on a small scale before full use'],
+    ['Your plan costs $600 and the budget is $400. What is the best next step?', 'Rank the parts and cut or replace the least important', ['Ignore the budget', 'Give up', 'Cut everything equally without looking'], 'Protect what matters most to the goal.'],
+    ['Trade-off', 'Giving up some of one benefit to gain another'],
+    ['Feasibility', 'How realistic an idea is given time, money, and skills'],
   ],
   Logic: [
     ['Deductive reasoning', 'Moving from a general rule to a specific conclusion'],
@@ -51,5 +61,10 @@ export default {
     ['Slippery slope', 'Claiming without proof that one step will lead to an extreme outcome'],
     ['Post hoc fallacy', 'Assuming that because one event followed another, the first caused the second'],
     ['All nurses wash their hands. Sam is a nurse. What follows?', 'Sam washes his hands', ['Everyone who washes hands is a nurse', 'Sam is the only nurse', 'Nothing follows'], 'This is valid deductive reasoning.'],
+    ['All A are B. Some B are C. Must some A be C?', 'No', ['Yes', 'Only if A is large', 'Always'], 'The B items that are C may not include any A.'],
+    ['Circular reasoning', 'Using the conclusion as its own proof'],
+    ['Hasty generalization', 'Drawing a broad conclusion from too few examples'],
+    ['If it rains, the game is canceled. The game was not canceled. What follows?', 'It did not rain', ['It rained', 'It might rain later', 'Nothing can be known'], 'This is called modus tollens.'],
+    ['Bandwagon appeal', 'Claiming something is right because many people believe it'],
   ],
 }

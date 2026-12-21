@@ -5,6 +5,8 @@ export default {
     ['AOTA', 'The national professional association for this field in the United States'],
     ['NBCOT', 'The organization that gives the national certification exam'],
     ['OTA', 'A licensed assistant who carries out treatment under a therapist\'s supervision'],
+    ['Occupational profile', 'A summary of a client\'s history, interests, routines, and goals, gathered at the start'],
+    ['Who supervises an occupational therapy assistant?', 'An occupational therapist', ['A receptionist', 'The patient', 'No one'], 'The two work together, but the therapist is responsible for evaluation.'],
   ],
   'Models of Practice': [
     ['Model of Human Occupation', 'A framework built on volition, habituation, and performance capacity'],
@@ -12,6 +14,9 @@ export default {
     ['Rehabilitative approach', 'Uses adaptive equipment and new methods when a lost ability may not return'],
     ['Sensory integration', 'Jean Ayres\'s approach to how the brain organizes information from the senses'],
     ['Person-Environment-Occupation model', 'A view that performance depends on the fit among three overlapping parts'],
+    ['Frame of reference', 'A set of theory-based ideas that guides evaluation and treatment'],
+    ['Cognitive disabilities model', 'Allen\'s approach, which matches tasks to a person\'s level of thinking'],
+    ['Neurodevelopmental treatment', 'Hands-on guidance to promote normal movement after stroke or with cerebral palsy'],
   ],
   'Activity Analysis': [
     ['Activity analysis', 'Breaking a task into its steps and the skills it requires'],
@@ -19,6 +24,9 @@ export default {
     ['ADLs', 'Basic self-care tasks such as bathing, dressing, and eating'],
     ['IADLs', 'More complex tasks such as cooking, shopping, and managing money'],
     ['Which is an IADL?', 'Managing medications', ['Brushing teeth', 'Putting on shoes', 'Eating'], 'The others are basic self-care.'],
+    ['Client factors', 'A person\'s values, body functions, and body structures that affect what they can do'],
+    ['Performance patterns', 'Habits, routines, roles, and rituals'],
+    ['Which change makes a buttoning task easier?', 'Larger buttons', ['Smaller buttons', 'Less light', 'A time limit'], 'This is grading an activity down.'],
   ],
   'Physical Conditions': [
     ['Hemiparesis', 'Weakness on one side of the body, common after stroke'],
@@ -31,6 +39,11 @@ export default {
     ['Energy conservation', 'Pacing, planning, and sitting for tasks to reduce fatigue'],
     ['What three hip movements are often avoided after a posterior hip replacement?', 'Bending past 90 degrees, crossing the legs, turning the leg inward', ['Standing, sitting, lying', 'Turning outward, straightening, walking', 'Any movement at all'], 'They could dislocate the new hip.'],
     ['Splint', 'A device that supports, positions, or protects a joint'],
+    ['Rheumatoid arthritis', 'An autoimmune disease causing swollen, painful joints on both sides of the body'],
+    ['Multiple sclerosis', 'A disease that damages nerve coverings, causing fatigue and weakness, often worse in heat'],
+    ['Heterotopic ossification', 'Bone growth in soft tissue after injury'],
+    ['Which device helps a person with weak hands open jars?', 'Dycem nonslip mat or jar opener', ['Sock aid', 'Long shoehorn', 'Bath bench'], 'It lets them use less grip strength.'],
+    ['Spinal cord injury at C6 often allows which useful grip?', 'Tenodesis grasp', ['Full power grip', 'Normal pinch', 'No arm movement'], 'Bending the wrist back closes the fingers.'],
   ],
   'Wellness & Mental Health': [
     ['Sensory diet', 'A personalized plan of activities that helps a person stay calm and alert'],
@@ -41,6 +54,9 @@ export default {
     ['Habit', 'A behavior done automatically that can support or limit daily life'],
     ['Mindfulness', 'Paying attention to the present moment without judgment'],
     ['Social participation', 'Taking part in activities with family, friends, and community'],
+    ['Role play', 'Practicing social situations in a safe setting'],
+    ['Sleep hygiene', 'Habits that support good rest, such as a regular bedtime and less screen time'],
+    ['Which group activity best builds daily living skills?', 'Planning and cooking a meal together', ['Watching television', 'Listening to a lecture', 'Sitting quietly'], 'People learn by doing.'],
   ],
   'Across the Lifespan': [
     ['IEP', 'A written plan of special education and services for an eligible student'],
@@ -51,11 +67,16 @@ export default {
     ['Which home change best prevents falls?', 'Removing loose rugs and adding grab bars', ['Dimming the lights', 'Adding more furniture', 'Waxing floors'], 'Falls are a leading cause of injury in older adults.'],
     ['Deconditioning', 'Loss of strength and endurance from inactivity'],
     ['Low vision strategies', 'Using better lighting, contrast, and magnification for daily tasks'],
+    ['Early intervention', 'Services for children from birth to age 3 with delays or disabilities'],
+    ['Developmental coordination disorder', 'A condition in which a child is unusually clumsy with everyday motor tasks'],
+    ['Which pencil grasp is usually seen in school-age children?', 'Dynamic tripod', ['Fisted', 'Palmar', 'Raking'], 'The thumb, index, and middle fingers control the pencil.'],
   ],
   'Ethics & Safety': [
     ['Fidelity', 'Treating clients and colleagues with respect, fairness, and integrity'],
     ['Body mechanics', 'Using safe posture and movement to protect yourself when lifting'],
     ['How should you lift an object from the floor?', 'Bend the knees, keep the back straight, and hold it close', ['Bend at the waist', 'Twist as you lift', 'Reach with straight arms'], 'Pivot your feet rather than twisting.'],
     ['What chair posture is best at a desk?', 'Feet flat, back supported, hips and knees near 90 degrees', ['Legs crossed, leaning forward', 'Feet dangling', 'Slouched with chin forward'], 'Keep wrists straight and shoulders relaxed.'],
+    ['What do you do before moving a client to a wheelchair?', 'Lock the brakes and move the footrests', ['Take off the brakes', 'Remove the seat', 'Raise the bed to its highest point'], 'Falls often happen during transfers.'],
+    ['Autonomy', 'Respecting a client\'s right to make choices'],
   ],
 }

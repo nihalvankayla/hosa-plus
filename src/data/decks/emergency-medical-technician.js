@@ -9,6 +9,10 @@ export default {
     ['Glasgow Coma Scale', 'A score from 3 to 15 based on eye, verbal, and motor responses'],
     ['Capillary refill', 'The time for color to return after pressing a nail bed, normally under 2 seconds'],
     ['How often should an unstable patient be reassessed?', 'Every 5 minutes', ['Every 15 minutes', 'Every 30 minutes', 'Only on arrival'], 'Stable patients are checked every 15 minutes.'],
+    ['Primary assessment', 'The quick check that finds and treats life threats first'],
+    ['What does the "O" in OPQRST ask about?', 'Onset: what they were doing when it began', ['Oxygen level', 'Other people hurt', 'Overdose history'], 'The other letters cover provoking factors, quality, radiation, severity, and time.'],
+    ['What does the "E" in SAMPLE stand for?', 'Events leading up to the problem', ['Eye opening', 'Extremities', 'ECG'], 'It tells you how the problem started.'],
+    ['Pale, cool, sweaty skin most often suggests what?', 'Poor perfusion or shock', ['Heat stroke', 'Fever', 'Good circulation'], 'The body moves blood to vital organs.'],
   ],
   'Basic Life Support': [
     ['How is an oropharyngeal airway measured?', 'Corner of the mouth to the earlobe or angle of the jaw', ['Nose to chin', 'Chin to collarbone', 'Lips to forehead'], 'Use it only when there is no gag reflex.'],
@@ -18,6 +22,9 @@ export default {
     ['Suction should last no longer than about how long in an adult?', '10 to 15 seconds', ['30 seconds', '1 minute', '2 minutes'], 'Suction only while withdrawing the catheter.'],
     ['Which rhythm can an AED shock?', 'Ventricular fibrillation', ['Asystole', 'Normal sinus rhythm', 'Pulseless electrical activity'], 'It also shocks pulseless ventricular tachycardia.'],
     ['Return of spontaneous circulation', 'When a heart starts pumping effectively again after cardiac arrest'],
+    ['When should you NOT use a nasopharyngeal airway?', 'Suspected skull base fracture', ['A gag reflex', 'Snoring', 'A dry mouth'], 'It could pass into the skull. A gag reflex rules out the ORAL airway.'],
+    ['Which maneuver opens the airway when a neck injury is suspected?', 'Jaw thrust', ['Head tilt-chin lift', 'Back blow', 'Abdominal thrust'], 'It moves the neck less.'],
+    ['What confirms that bag-mask breaths are working?', 'The chest rises', ['The belly swells', 'The bag stays flat', 'The skin turns blue'], 'Reposition the head and mask if it does not.'],
   ],
   Trauma: [
     ['Tension pneumothorax', 'Air trapped in the chest that collapses a lung and shifts the trachea'],
@@ -27,6 +34,9 @@ export default {
     ['Cushing\'s triad', 'High blood pressure, slow pulse, and irregular breathing from pressure in the skull'],
     ['Using the rule of nines, how much body area is one adult arm?', '9%', ['1%', '18%', '36%'], 'Each leg is 18%, and the front of the trunk is 18%.'],
     ['Hypovolemic shock', 'Poor circulation from loss of blood or fluid'],
+    ['Raccoon eyes and bruising behind the ear suggest what?', 'Basilar skull fracture', ['Broken nose', 'Neck strain', 'Dental abscess'], 'The bruise behind the ear is called Battle\'s sign.'],
+    ['Golden period', 'The early time after serious injury when surgery is most likely to save a life'],
+    ['When should an impaled object be removed in the field?', 'When it blocks the airway or CPR', ['Always', 'When it hurts', 'When it is small'], 'Otherwise stabilize it in place.'],
   ],
   'Medical Emergencies': [
     ['Which medicine may an EMT help give for suspected heart-related chest pain?', 'Aspirin', ['Insulin', 'Ibuprofen', 'Diazepam'], 'Follow local protocol and check allergies first.'],
@@ -35,6 +45,9 @@ export default {
     ['Status epilepticus', 'A seizure over 5 minutes or repeated seizures without waking'],
     ['Transient ischemic attack', 'Stroke-like symptoms that go away, usually within 24 hours'],
     ['Pulmonary edema', 'Fluid in the lungs that causes crackles and frothy sputum'],
+    ['Which medicine do EMTs help give for a severe allergic reaction?', 'Epinephrine', ['Aspirin', 'Nitroglycerin', 'Activated charcoal'], 'Outer mid-thigh is the preferred site.'],
+    ['Pinpoint pupils and slow breathing suggest an overdose of what?', 'Opioids', ['Cocaine', 'Caffeine', 'Aspirin'], 'Support breathing and give naloxone per protocol.'],
+    ['When should oral glucose NOT be given?', 'When the patient cannot swallow', ['When they are sweaty', 'When they are hungry', 'When sugar is 50'], 'It could block the airway.'],
   ],
   'Pediatrics & Childbirth': [
     ['Pediatric assessment triangle', 'A quick look at a child\'s appearance, work of breathing, and skin circulation'],
@@ -44,6 +57,9 @@ export default {
     ['Eclampsia', 'Seizures in a pregnant patient with high blood pressure'],
     ['When is an Apgar score taken?', 'At 1 and 5 minutes after birth', ['At 10 and 30 minutes', 'Only at birth', 'At 1 and 24 hours'], 'It checks appearance, pulse, grimace, activity, and respiration.'],
     ['Croup', 'A viral infection in children that causes a barking cough'],
+    ['A newborn\'s heart rate is under 60 after ventilation. What next?', 'Start chest compressions', ['Give a bottle', 'Wait 5 minutes', 'Clamp nothing and leave'], 'Keep ventilating at a ratio of 3 to 1.'],
+    ['In a breech delivery, which part comes first?', 'Buttocks or feet', ['Head', 'Shoulder only', 'Placenta'], 'It needs rapid transport.'],
+    ['Febrile seizure', 'A convulsion in a young child caused by a quickly rising temperature'],
   ],
   'Environmental Emergencies': [
     ['How should frostbitten skin be handled?', 'Gently, without rubbing', ['Rubbed with snow', 'Massaged hard', 'Held over a flame'], 'Rubbing causes more damage.'],
@@ -55,5 +71,8 @@ export default {
     ['In START triage, what color is a patient who can walk?', 'Green', ['Red', 'Yellow', 'Black'], 'Red is immediate, yellow is delayed, black is deceased or expected to die.'],
     ['Implied consent', 'Permission assumed when a patient is unresponsive and needs lifesaving care'],
     ['Abandonment', 'Ending care without handing over to someone of equal or higher training'],
+    ['In START triage, what color means immediate treatment?', 'Red', ['Green', 'Yellow', 'Black'], 'Yellow can wait, green can walk, and black is dead or cannot be saved.'],
+    ['What must an EMT do first at a hazardous materials scene?', 'Stay uphill and upwind at a safe distance', ['Rush in for patients', 'Smell the substance', 'Park downwind'], 'You cannot help if you become a patient.'],
+    ['Expressed consent', 'Clear permission given by a competent adult, in words or by a nod'],
   ],
 }

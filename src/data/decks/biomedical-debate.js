@@ -34,6 +34,9 @@ export default {
     ['Stereotype embodiment', 'The theory that absorbed beliefs about growing old can affect a person\'s own health'],
     ['How can survival-based scoring worsen inequity?', 'Groups with poorer past access to care may score lower', ['It always favors older people', 'It ignores medical facts', 'It treats everyone identically'], 'Existing disadvantage gets counted twice.'],
     ['Disability discrimination', 'Unfairly denying care because of an impairment, barred by the ADA and Section 504'],
+    ['Structural inequity', 'Unfair differences built into policies and systems'],
+    ['Implicit bias', 'Unconscious attitudes that can affect judgment'],
+    ['Frailty', 'Reduced strength and reserve that makes recovery harder, whatever the person\'s age'],
   ],
   'Real-World Cases': [
     ['In early COVID-19 surges, which scarce resource raised the most triage debate?', 'Ventilators', ['Bandages', 'Aspirin', 'Wheelchairs'], 'Many states wrote or revised allocation plans.'],
@@ -41,6 +44,9 @@ export default {
     ['What did the Seattle dialysis committee of the 1960s become known for?', 'Judging patients by social worth', ['Inventing dialysis', 'Using a lottery', 'Treating everyone'], 'It is a classic warning about hidden bias.'],
     ['UNOS', 'The nonprofit that has long managed the US organ transplant waiting list'],
     ['The WHO 3 by 5 program aimed to do what?', 'Treat three million people with HIV by 2005', ['Vaccinate five million children', 'Build three hospitals', 'End malaria in five years'], 'Distribution between places and groups raised fairness questions.'],
+    ['Why did several states change their ventilator rules in 2020?', 'Complaints that they discriminated by disability or age', ['Too many ventilators', 'A court banned triage', 'Patients asked for lotteries'], 'Federal civil rights officials reviewed state plans.'],
+    ['MELD score', 'A lab-based number that ranks liver transplant patients by risk of dying soon'],
+    ['Which US program pays for dialysis at almost any age?', 'Medicare', ['Head Start', 'WIC', 'Peace Corps'], 'Coverage for kidney failure began in 1972.'],
   ],
   'Debate Skills': [
     ['Claim', 'The point you want judges to accept'],
@@ -51,5 +57,9 @@ export default {
     ['Concession', 'Admitting a limited point so your main argument looks more credible'],
     ['Affirmative best answers "this discriminates against the elderly" how?', 'We use medical prognosis, not age itself', ['Older people do not matter', 'Age is always irrelevant', 'We have no answer'], 'Then admit age can affect prognosis and explain your safeguards.'],
     ['Negative best answers "this saves the most life-years" how?', 'Predictions are uncertain and ignore need and fairness', ['Saving lives is wrong', 'Data never matters', 'Everyone will recover'], 'Offer an alternative, such as urgency plus a lottery.'],
+    ['Burden of proof', 'The duty to support a claim with enough evidence'],
+    ['Cross-examination', 'The part of a debate when teams question each other'],
+    ['Which evidence is strongest?', 'A recent peer-reviewed study with a clear method', ['An anonymous post', 'A celebrity quote', 'An old opinion column'], 'Be ready to say who wrote it and when.'],
+    ['Signposting', 'Telling judges which point you are on'],
   ],
 }

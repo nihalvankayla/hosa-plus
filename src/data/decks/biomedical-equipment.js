@@ -11,6 +11,8 @@ export default {
     ['Half-split method', 'Troubleshooting by testing the middle of a system to cut the search area in two'],
     ['After repairing a device, what must you do before returning it to use?', 'Test its safety and performance and document it', ['Clean it only', 'Hand it to the nurse', 'Reset the clock'], 'An untested repair is a patient risk.'],
     ['One infusion pump alarms but works fine with a new power cord. What was the likely fault?', 'The original power cord', ['The pump motor', 'The software', 'The nurse'], 'Swapping one part at a time isolates the fault.'],
+    ['A reading is steady but always 5 units too high. What is the likely fix?', 'Calibration', ['New battery', 'Cleaning the case', 'Longer cord'], 'It is precise but not accurate.'],
+    ['A problem comes and goes when the cord is moved. What is likely?', 'Broken wire or loose connection', ['Wrong software', 'Dirty screen', 'Expired warranty'], 'This is called an intermittent fault.'],
   ],
   'Medical Devices & Public Safety': [
     ['Incoming inspection', 'Testing new equipment for safety and function before it is first used on patients'],
@@ -24,6 +26,9 @@ export default {
     ['Electrocardiograph', 'A machine that records the electrical activity of the heart'],
     ['Transducer', 'A component that converts one form of energy to another, such as pressure into an electrical signal'],
     ['Autoclave', 'A device that sterilizes instruments using pressurized steam'],
+    ['FDA Class III device', 'The highest-risk category, such as a pacemaker or heart valve'],
+    ['Unique device identifier', 'A code on equipment that helps track it and find recalled items'],
+    ['Safe Medical Devices Act', 'The 1990 law requiring hospitals to report serious injuries linked to equipment'],
   ],
   'Healthcare Safety': [
     ['Leakage current', 'Small unintended electrical flow from a device\'s chassis or leads to ground'],
@@ -32,6 +37,10 @@ export default {
     ['What should be done with a device that may have hurt a patient?', 'Remove it from use, tag it, and preserve it as is', ['Repair it quickly', 'Clean and reuse it', 'Throw it away'], 'It is evidence for the investigation.'],
     ['What do you do before working on used medical equipment?', 'Make sure it is decontaminated and wear PPE', ['Open it right away', 'Plug it in', 'Take it home'], 'Equipment can carry infectious material.'],
     ['Biohazard symbol', 'The orange or red warning label that marks potentially infectious material'],
+    ['Who is most at risk from tiny leakage currents?', 'Patients with wires or catheters near the heart', ['Visitors', 'Office staff', 'People with dry skin'], 'This is called microshock.'],
+    ['Which outlet type protects against shock in wet areas?', 'GFCI', ['Two-prong', 'USB', 'Coaxial'], 'It shuts off when current leaks to ground.'],
+    ['What color marks emergency-power outlets in many hospitals?', 'Red', ['Blue', 'White', 'Yellow'], 'Life-support devices should be plugged into these.'],
+    ['What is the danger zone near an MRI scanner?', 'Metal can be pulled in with great force', ['Bright light', 'Loud music', 'Cold air'], 'The magnet is always on.'],
   ],
   'Electricity & Electronics': [
     ['Voltage', 'The electrical pressure that pushes charge through a circuit, measured in volts'],
@@ -43,6 +52,10 @@ export default {
     ['Oscilloscope', 'An instrument that displays how an electrical signal changes over time as a waveform'],
     ['Fuse', 'A protective part that melts and opens the circuit when too much current flows'],
     ['Electrostatic discharge', 'A sudden static spark that can damage sensitive electronic components'],
+    ['What is the power of a 120 V device drawing 2 A?', '240 W', ['60 W', '122 W', '118 W'], 'Power equals voltage times current.'],
+    ['Two 10 ohm resistors in series have what total?', '20 ohms', ['5 ohms', '10 ohms', '100 ohms'], 'Add them in series. In parallel it would be 5.'],
+    ['Capacitor', 'A part that stores electrical charge, used in defibrillators'],
+    ['Transformer', 'A part that raises or lowers AC voltage'],
   ],
   'Healthcare IT': [
     ['DICOM', 'The standard for storing and sharing medical images'],
@@ -52,6 +65,8 @@ export default {
     ['Firewall', 'Security that filters traffic entering or leaving a network'],
     ['Firmware', 'Software built into a device that controls its hardware'],
     ['Why are connected medical devices a security concern?', 'Attackers could reach patient data or change function', ['They use more power', 'They are heavier', 'They need no updates'], 'Patching and network separation help.'],
+    ['MAC address', 'A permanent hardware identifier on a network card'],
+    ['VLAN', 'A way to separate devices, such as pumps, onto their own part of a network'],
   ],
   'Anatomy & Physiology': [
     ['Proximal', 'Closer to the point of attachment'],
@@ -59,5 +74,7 @@ export default {
     ['Sinoatrial node', 'The heart\'s natural pacemaker'],
     ['What does the QRS complex show on an ECG?', 'Contraction signal of the ventricles', ['Relaxation of the ventricles', 'Contraction of the atria', 'Breathing rate'], 'The P wave is the atria; the T wave is ventricular recovery.'],
     ['Diaphragm', 'The main muscle of breathing'],
+    ['Which part of the ECG shows the atria contracting?', 'P wave', ['QRS complex', 'T wave', 'U wave'], 'The T wave shows the ventricles recovering.'],
+    ['What does a pulse oximeter measure?', 'Oxygen saturation and pulse', ['Blood sugar', 'Blood pressure', 'Carbon dioxide'], 'It shines red and infrared light through tissue.'],
   ],
 }

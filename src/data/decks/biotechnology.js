@@ -3,16 +3,23 @@ export default {
     ['Good laboratory practice', 'Quality standards for how nonclinical studies are planned, run, and recorded'],
     ['Standard operating procedure', 'Written step-by-step instructions that make sure a task is done the same way every time'],
     ['Research and development', 'The stage where companies discover and test new products'],
+    ['Quality control', 'Testing products to confirm they meet standards'],
+    ['Patent', 'A legal right that stops others from making an invention for a set time'],
   ],
   'Biotechnology in Health': [
     ['Recombinant insulin', 'A diabetes hormone made by bacteria or yeast that carry a human gene'],
     ['Gene therapy', 'Treating disease by adding, replacing, or correcting DNA in a patient\'s cells'],
     ['Biologic', 'A medicine made from living cells, such as a monoclonal antibody'],
+    ['Monoclonal antibody', 'A lab-made protein that binds one specific target'],
+    ['mRNA vaccine', 'A shot that gives cells instructions to make a harmless viral protein'],
+    ['CRISPR-Cas9', 'A tool that cuts DNA at a chosen spot, guided by RNA'],
   ],
   Regulation: [
     ['Which US agency approves new drugs and biologics?', 'FDA', ['EPA', 'OSHA', 'USDA'], 'The Food and Drug Administration reviews safety and effectiveness.'],
     ['Which US agency regulates genetically engineered crops as potential plant pests?', 'USDA', ['FDA', 'CDC', 'NIH'], 'The EPA covers pesticides in plants, and the FDA covers food safety.'],
     ['Biosafety level', 'A ranking from 1 to 4 of the containment needed to work with a microbe'],
+    ['Which agency regulates pesticides made by engineered plants?', 'EPA', ['FCC', 'OSHA', 'NASA'], 'The FDA covers food safety, and the USDA covers plant pests.'],
+    ['Which phase of clinical trials involves the most people before approval?', 'Phase III', ['Phase I', 'Phase II', 'Preclinical'], 'It compares the treatment with the standard or a placebo.'],
   ],
   'Basic Laboratory Skills': [
     ['Which micropipette is best for measuring 500 microliters?', 'P1000', ['P20', 'P200', 'P10'], 'A P1000 measures about 100 to 1,000 microliters.'],
@@ -31,6 +38,9 @@ export default {
     ['LB broth', 'A nutrient-rich liquid commonly used to grow E. coli'],
     ['What temperature is used to grow most E. coli cultures?', '37 degrees C', ['4 degrees C', '25 degrees C', '65 degrees C'], 'It matches human body temperature.'],
     ['Why are agar plates incubated upside down?', 'To keep condensation off the colonies', ['To feed the bacteria', 'To block light', 'To cool the agar'], 'Drips would smear colonies together.'],
+    ['Lag phase', 'The first part of bacterial growth, when cells adjust but do not multiply much'],
+    ['Log phase', 'The part of bacterial growth when cells double at a steady, fast rate'],
+    ['A culture doubles every 20 minutes. How many times larger is it after 1 hour?', '8 times', ['3 times', '6 times', '60 times'], 'Three doublings: 2 x 2 x 2.'],
   ],
   'DNA Structure & Analysis': [
     ['Restriction enzyme', 'A protein that cuts DNA at a specific sequence'],
@@ -40,6 +50,8 @@ export default {
     ['DNA size standard', 'A mix of fragments of known length used to estimate the size of unknown bands'],
     ['Which base pairs with adenine in DNA?', 'Thymine', ['Guanine', 'Cytosine', 'Uracil'], 'A pairs with T; G pairs with C.'],
     ['Loading buffer', 'A dense, colored liquid that makes samples sink into the wells and shows how far they have run'],
+    ['Which bond holds the two DNA strands together?', 'Hydrogen', ['Peptide', 'Ionic', 'Metallic'], 'G-C pairs have three and A-T pairs have two.'],
+    ['EcoRI cuts a circular plasmid once. How many pieces result?', '1', ['0', '2', '3'], 'One cut opens a circle into one line.'],
   ],
   'Bacterial Transformation': [
     ['Transformation', 'The uptake of foreign DNA by a cell'],
@@ -48,6 +60,8 @@ export default {
     ['Why is calcium chloride used in transformation?', 'It helps DNA approach and enter the cell', ['It feeds the bacteria', 'It kills contaminants', 'It makes cells glow'], 'Calcium ions neutralize the negative charges on DNA and the membrane.'],
     ['When do pGLO bacteria glow?', 'When arabinose is present', ['When ampicillin is absent', 'When glucose is present', 'At any time'], 'Arabinose turns on the GFP gene.'],
     ['How is transformation efficiency calculated?', 'Colonies divided by micrograms of DNA spread', ['Colonies times volume', 'DNA divided by colonies', 'Colonies divided by minutes'], 'The unit is colonies per microgram.'],
+    ['Why do only transformed cells grow on ampicillin plates?', 'The plasmid carries a resistance gene', ['They are larger', 'They are dead', 'They like sugar'], 'This is called selection.'],
+    ['Which plate shows the untreated bacteria are healthy?', 'LB without ampicillin, no plasmid', ['LB with ampicillin, no plasmid', 'Empty plate', 'Water plate'], 'It should have a full lawn of growth.'],
   ],
   PCR: [
     ['Polymerase chain reaction', 'A method that makes millions of copies of a DNA segment'],
@@ -57,6 +71,8 @@ export default {
     ['About what temperature separates DNA strands?', '94 to 95 degrees C', ['37 degrees C', '55 degrees C', '72 degrees C'], 'Heat breaks the hydrogen bonds.'],
     ['Starting with 1 DNA molecule, how many copies exist after 5 cycles?', '32', ['5', '10', '25'], 'Each cycle doubles the DNA: 2 to the 5th power.'],
     ['Thermal cycler', 'A machine that rapidly changes temperature for each stage of copying DNA'],
+    ['What happens during annealing?', 'Primers bind to the template', ['Strands separate', 'DNA is cut', 'Proteins fold'], 'It is usually around 50 to 65 °C.'],
+    ['What does a band in the no-template control mean?', 'Contamination', ['Success', 'Low voltage', 'Too much dye'], 'There should be no DNA to copy in that tube.'],
   ],
   Proteins: [
     ['Bradford assay', 'A test that uses a dye turning blue to measure how much protein is in a sample'],
@@ -65,6 +81,9 @@ export default {
     ['Which level of protein structure is the order of amino acids?', 'Primary', ['Secondary', 'Tertiary', 'Quaternary'], 'Helices and sheets are secondary structure.'],
     ['Denaturation', 'Loss of a protein\'s shape and function from heat, pH, or chemicals'],
     ['Standard curve', 'A graph of known concentrations used to find an unknown one'],
+    ['Which chromatography separates proteins by size?', 'Size exclusion', ['Affinity', 'Paper', 'Gas'], 'Large molecules come out first.'],
+    ['What charge does SDS give proteins?', 'Negative', ['Positive', 'Neutral', 'It varies'], 'So they separate by size, not by their own charge.'],
+    ['Enzyme', 'A biological catalyst that speeds up a reaction without being used up'],
   ],
   Immunology: [
     ['ELISA', 'A test that uses enzyme-linked antibodies and a color change to detect a target'],
@@ -72,5 +91,7 @@ export default {
     ['Why are ELISA wells washed between steps?', 'To remove unbound molecules', ['To feed the enzymes', 'To cool the plate', 'To add color'], 'Leftover antibody would cause false positives.'],
     ['Western blot', 'A method that finds a specific protein using antibodies after gel separation'],
     ['Positive control', 'A sample known to give a result, used to show that a test works'],
+    ['In a sandwich ELISA, what is trapped between two antibodies?', 'The antigen', ['The enzyme', 'The plate', 'The buffer'], 'One antibody captures and the other detects.'],
+    ['Herd immunity', 'Protection of unvaccinated people because most others are immune'],
   ],
 }

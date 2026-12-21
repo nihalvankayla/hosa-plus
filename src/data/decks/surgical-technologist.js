@@ -5,6 +5,8 @@ export default {
     ['Surgeon\'s preference card', 'A list of the supplies, instruments, and sutures a specific doctor wants'],
     ['Time-out', 'A pause before incision to confirm the patient, procedure, and site'],
     ['Aeger primo', 'The motto meaning the patient first'],
+    ['Who is part of the sterile team?', 'Surgeon, assistant, and scrub', ['Circulator and anesthesia provider', 'Visitors', 'Transport staff'], 'The circulator moves outside the sterile field.'],
+    ['Surgical conscience', 'Admitting and fixing a break in sterility even when no one saw it'],
   ],
   'Environment & Safety': [
     ['What airflow does an operating room use?', 'Positive pressure', ['Negative pressure', 'No airflow', 'Recirculated only'], 'Clean air flows out so hallway air stays out.'],
@@ -12,6 +14,9 @@ export default {
     ['What are the three parts of the fire triangle?', 'Oxygen, fuel, ignition source', ['Heat, water, smoke', 'Gas, light, metal', 'Drapes, lasers, air'], 'Electrosurgery units are a common ignition source.'],
     ['Neutral zone', 'An area where sharps are placed so two people never hold them at once'],
     ['Restricted area', 'The part of the surgical suite that requires a mask, cap, and scrubs'],
+    ['What humidity is usual for an operating room?', '20% to 60%', ['0% to 10%', '70% to 80%', '90% or more'], 'Too low causes static, and too high helps germs grow.'],
+    ['What must dry before draping to prevent fire?', 'Alcohol-based skin prep', ['Saline', 'The floor', 'Sterile water'], 'Trapped vapors can ignite.'],
+    ['Where is the grounding pad for electrosurgery placed?', 'On clean, dry skin over a large muscle', ['Over a bony area', 'Over a metal implant', 'On a scar'], 'Good contact prevents burns.'],
   ],
   'Asepsis & Sterility': [
     ['Sterile', 'Completely free of living microorganisms and spores'],
@@ -23,6 +28,9 @@ export default {
     ['Biological indicator', 'Spores used to prove that a sterilizer worked'],
     ['Closed gloving', 'Putting on gloves while the hands stay inside the gown cuffs'],
     ['What do you do if you are not sure an item is sterile?', 'Treat it as contaminated', ['Use it carefully', 'Wipe it with alcohol', 'Ask after surgery'], 'When in doubt, throw it out.'],
+    ['Which method sterilizes heat-sensitive items with gas?', 'Ethylene oxide', ['Steam autoclave', 'Boiling', 'Alcohol wipe'], 'Items need time to air out because the gas is toxic.'],
+    ['What is a typical gravity steam setting?', '250 °F at 15 psi', ['100 °F at 5 psi', '180 °F at 1 psi', '500 °F at 60 psi'], 'Time depends on the load.'],
+    ['Event-related sterility', 'The idea that a package stays sterile until something damages or opens it'],
   ],
   'Instruments & Supplies': [
     ['Which blade fits a No. 3 knife handle?', 'No. 10', ['No. 20', 'No. 22', 'No. 24'], 'No. 3 handles hold blades 10 to 15; No. 4 handles hold 20 to 25.'],
@@ -43,6 +51,12 @@ export default {
     ['Doyen clamp', 'A long, gentle clamp that closes off the intestine without crushing it'],
     ['Electrosurgical pencil', 'Uses current to cut tissue and stop bleeding'],
     ['When are counts of sponges, sharps, and instruments done?', 'Before the case, before closing, and at skin closure', ['Only at the start', 'Only if one is missing', 'After the patient leaves'], 'Counts prevent retained items.'],
+    ['Which blade is used for a small stab incision?', 'No. 11', ['No. 10', 'No. 20', 'No. 22'], 'It has a pointed tip.'],
+    ['Which blade is the standard for large skin incisions?', 'No. 10', ['No. 11', 'No. 12', 'No. 15'], 'It has a curved belly.'],
+    ['Weitlaner', 'A self-holding retractor with ratchet and prongs for shallow wounds'],
+    ['Balfour', 'A self-holding retractor for deep abdominal surgery'],
+    ['Yankauer', 'A rigid suction tip used in the mouth and abdomen'],
+    ['Which sponge is used deep in the abdomen?', 'Laparotomy sponge', ['Cotton ball', 'Gauze without a marker', 'Eye pad'], 'It has a strip that shows on X-ray.'],
   ],
   'Hemostasis & Wounds': [
     ['Absorbable suture', 'Stitches the body breaks down, such as Vicryl or gut'],
@@ -61,5 +75,8 @@ export default {
     ['Laparotomy', 'A surgical opening into the abdomen'],
     ['Trendelenburg position', 'Lying on the back with the head lower than the feet'],
     ['Lithotomy position', 'Lying on the back with the legs raised in stirrups'],
+    ['Appendectomy', 'Removal of the small pouch attached to the cecum'],
+    ['Which position is used for back surgery?', 'Prone', ['Supine', 'Lithotomy', 'Fowler\'s'], 'The patient lies face down with padding.'],
+    ['Which duct carries bile from the gallbladder?', 'Cystic duct', ['Pancreatic duct', 'Ureter', 'Thoracic duct'], 'It is clipped and cut during gallbladder removal.'],
   ],
 }
