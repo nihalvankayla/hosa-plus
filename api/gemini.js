@@ -1,7 +1,16 @@
 import { supabaseKey, supabaseUrl } from '../src/lib/supabaseConfig.js'
 
 const apiKey = process.env.OPENROUTER_API_KEY
-const model = process.env.OPENROUTER_MODEL || 'openrouter/free'
+// Free models can be slow. Give up before the server is cut off, so students see a clear message.
+export const config = { maxDuration: 60 }
+const AI_TIMEOUT_MS = 50000
+const MAX_CHARS = 40000
+
+// Tried in order until one answers. Picked for speed: other free models often took over 50 seconds.
+// Free models come and go, so if the AI stops working, check openrouter.ai/models for new ones.
+const FREE_MODELS = ['nvidia/nemotron-3.5-lightning:free', 'google/gemma-4-26b-a4b-it:free', 'google/gemma-4-31b-it:free']
+const chosen = process.env.OPENROUTER_MODEL
+const models = chosen && chosen !== 'openrouter/free' ? [chosen] : FREE_MODELS
 
 // Asks Supabase whether the caller's login token is genuine and current.
 // Returns 200 for a valid login, 401 for a bad one, 503 if it can't be checked.
@@ -45,6 +54,11 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Missing prompt' })
     }
 
+    const size = prompt.length + String(systemInstruction).length + JSON.stringify(history).length
+    if (size > MAX_CHARS) {
+      return res.status(413).json({ error: 'That is too much text for one question. Try something shorter.' })
+    }
+
     const messages = []
 
     if (systemInstruction) {
@@ -72,12 +86,17 @@ export default async function handler(req, res) {
         'X-OpenRouter-Title': 'HOSA Plus'
       },
       body: JSON.stringify({
-        model,
+        models,
+        reasoning: { enabled: false }, // long hidden reasoning is what made answers so slow
         messages
-      })
+      }),
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS)
     })
 
-    const data = await response.json().catch(() => ({}))
+    const data = await response.json().catch((error) => {
+      if (error.name === 'TimeoutError') throw error
+      return {}
+    })
 
     if (response.status === 429) {
       const isDailyLimit = /per-day/i.test(data?.error?.message || '')
@@ -97,6 +116,9 @@ export default async function handler(req, res) {
     const text = data?.choices?.[0]?.message?.content
     return res.status(200).json({ text: text || '' })
   } catch (error) {
+    if (error.name === 'TimeoutError') {
+      return res.status(504).json({ error: 'The AI took too long to answer. Please try again.' })
+    }
     console.error('Error in OpenRouter API route:', error)
     return res.status(500).json({ error: error.message || 'OpenRouter request failed' })
   }

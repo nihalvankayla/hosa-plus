@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import PracticeTest from '../components/study/PracticeTest.jsx'
 import { SkillList, SkillPractice } from '../components/study/SkillPractice.jsx'
 import StudySession from '../components/study/StudySession.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
+import { splitLink } from '../lib/studyPlan.js'
 import { buildQueue, cardLevel, pickTest, shuffle } from '../lib/studyEngine.js'
 
 const FULL_TEST = 50
@@ -13,7 +14,7 @@ const PRACTICE_SIZE = 15
 
 export default function Study() {
   const study = useStudy()
-  const { event, cards, skills, progress, plan, stats, ready, deckError, recordAnswer, recordTest, recordRun, saveChecks, flush } = study
+  const { event, cards, skills, progress, plan, stats, ready, status, deckError, recordAnswer, recordTest, recordRun, saveChecks, flush } = study
   const tabs = [['today', 'Today'], ['practice', 'Practice'], ...(skills.length ? [['round2', event.round2.tab]] : []), ['progress', 'Progress'], ['cards', 'Cards']]
   const [params, setParams] = useSearchParams()
   const [activity, setActivity] = useState(null)
@@ -26,6 +27,28 @@ export default function Study() {
     // Same pace as the real test: 50 questions in 60 (or 90) minutes.
     setActivity({ id: Date.now(), questions, seconds: timed ? Math.round((questions.length * event.minutes * 60) / FULL_TEST) : null })
   }
+  const testSize = Math.min(FULL_TEST, event.plan ? cards.filter((card) => event.plan.some(([topic]) => topic === card.topic)).length : cards.length)
+
+  // Links from My Planner and Study Plan open an activity directly, e.g. /study?start=skill:choking
+  const wanted = params.get('start')
+  const canStart = ready && status !== 'loading'
+  const open = useEffectEvent((link) => {
+    setParams({}, { replace: true })
+    const [type, name] = splitLink(link)
+    const skill = type === 'skill' && skills.find((item) => item.id === name)
+    const topicCards = type === 'topic' ? cards.filter((card) => card.topic === name) : []
+    if (type === 'session' && plan.due.length + plan.fresh.length) start("Today's session", plan)
+    if (type === 'test') startTest(10)
+    if (type === 'fulltest') startTest(testSize, true)
+    if (skill) setActivity({ id: Date.now(), skill })
+    if (topicCards.length) startPractice(name, topicCards)
+  })
+  useEffect(() => {
+    if (!wanted || !canStart) return undefined
+    const timer = setTimeout(() => open(wanted), 0)
+    return () => clearTimeout(timer)
+  }, [canStart, wanted])
+
   const exit = () => { flush(); setActivity(null) }
 
   if (deckError) {
@@ -58,7 +81,7 @@ export default function Study() {
       </div>
       {tab === 'today' && <Today event={event} plan={plan} stats={stats} total={cards.length} onStart={start} />}
       {tab === 'practice' && (
-        <Practice cards={cards} stats={stats} progress={progress} onPractice={startPractice} onTest={startTest} testSize={Math.min(FULL_TEST, event.plan ? cards.filter((card) => event.plan.some(([topic]) => topic === card.topic)).length : cards.length)} />
+        <Practice cards={cards} stats={stats} progress={progress} onPractice={startPractice} onTest={startTest} testSize={testSize} />
       )}
       {tab === 'round2' && <SkillList event={event} skills={skills} runs={stats.runs} checks={stats.checks} onOpen={(skill) => setActivity({ id: Date.now(), skill })} />}
       {tab === 'progress' && <Progress stats={stats} total={cards.length} />}

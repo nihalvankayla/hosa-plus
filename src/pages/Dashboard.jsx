@@ -1,10 +1,14 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { usePlanner } from '../contexts/PlannerContext.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
+import { columnOf } from '../lib/planner.js'
 import { COMPETITION, getCompetitionCountdown } from '../lib/competition.js'
 
 function Dashboard() {
   const { event, cards, plan, stats } = useStudy()
+  const { tasks, today } = usePlanner()
+  const openToday = tasks.filter((task) => !task.done && columnOf(task, today) === 'today').length
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const metrics = buildMetrics(stats, plan)
@@ -43,7 +47,7 @@ function Dashboard() {
           <button className="ai-ask-btn" type="button" onClick={handleAsk}>Ask</button>
         </div>
         <div className="ai-quick-chips">
-          {['Start today’s session', `Review ${firstFocus}`, 'Build a study plan'].map((chip) => <button key={chip} type="button" className="ai-qchip" onClick={() => navigate(chip.startsWith('Start') ? '/study' : chip.startsWith('Review') ? '/study?tab=practice' : '/study-plan')}>{chip}</button>)}
+          {['Start today’s session', `Review ${firstFocus}`, 'Build a study plan'].map((chip) => <button key={chip} type="button" className="ai-qchip" onClick={() => navigate(chip.startsWith('Start') ? '/study?start=session' : chip.startsWith('Review') ? '/study?tab=practice' : '/study-plan')}>{chip}</button>)}
         </div>
       </div>
 
@@ -58,9 +62,9 @@ function Dashboard() {
             <div className="card-hd situation-header" style={{ marginBottom: 10 }}>
               <div className="situation-title-group"><div className="card-title">Situation Report</div><span className="ctag">From your progress</span></div>
             </div>
-            <div className="ai-situation-bubble"><div className="ai-avatar">✦</div><div className="ai-situation-copy">{buildReport(event, metrics, stats)}<div className="situation-actions"><Link className="ai-action-chip" to="/study">Today's session</Link><Link className="ai-action-chip" to="/study?tab=practice">Practice</Link><Link className="ai-action-chip" to="/study-plan">Study plan</Link></div></div></div>
+            <div className="ai-situation-bubble"><div className="ai-avatar">✦</div><div className="ai-situation-copy">{buildReport(event, metrics, stats)}<div className="situation-actions"><Link className="ai-action-chip" to="/study?start=session">Today's session</Link><Link className="ai-action-chip" to="/study?tab=practice">Practice</Link><Link className="ai-action-chip" to="/planner">My Planner</Link></div></div></div>
             <div className="insight-label">NEXT STEPS</div>
-            <div className="insight-list">{buildInsights(metrics, stats).map(([label, text]) => <Insight key={label} label={label} text={text} />)}</div>
+            <div className="insight-list">{buildInsights(metrics, stats, openToday).map(([label, text]) => <Insight key={label} label={label} text={text} />)}</div>
           </div>
         </div>
 
@@ -90,10 +94,11 @@ function buildReport(event, metrics, stats) {
   return <>You’ve started <strong>{started}</strong> {event.name} cards and <strong>{stats.counts.strong}</strong> are strong. Mastery is <strong>{metrics.readiness}%</strong>, and you’ve answered <strong>{stats.accuracy}%</strong> right.{strongest.score > weakest.score && <><br /><br />Your best topic is <strong>{strongest.name}</strong> ({strongest.score}%). <strong className="situation-warning">{weakest.name}</strong> ({weakest.score}%) needs the most work.</>}</>
 }
 
-function buildInsights(metrics, stats) {
+function buildInsights(metrics, stats, openToday) {
   const lastTest = stats.tests.at(-1)
   return [
     ['Today', metrics.dueCount ? `${metrics.dueCount} cards are ready to study.` : 'You’re caught up. Come back tomorrow.'],
+    ['My Planner', openToday ? `${openToday} ${openToday === 1 ? 'task' : 'tasks'} left today.` : 'Nothing left for today.'],
     ['Weak cards', metrics.weakCount ? `${metrics.weakCount} to drill in the Practice tab.` : 'None right now.'],
     ['Practice test', lastTest ? `Your last score was ${Math.round((lastTest.score / lastTest.total) * 100)}%.` : 'Take a 10-question test to see where you stand.'],
   ]

@@ -189,6 +189,8 @@ export function StudyProvider({ user, event, children }) {
       ready: Boolean(deck),
       deckError,
       status,
+      today,
+      days: log.days || {},
       customCards: custom,
       plan: planToday(cards, progress, log, today),
       stats: getStats(cards, progress, log, today),

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext.jsx'
+import { PlannerProvider } from '../../contexts/PlannerContext.jsx'
 import { StudyProvider } from '../../contexts/StudyContext.jsx'
 import { getStudentEvent } from '../../lib/studentEvent.js'
 import ChooseEvent from '../../pages/ChooseEvent.jsx'
@@ -14,7 +15,9 @@ export default function AppLayout() {
 
   return (
     <StudyProvider key={`${user.id}:${event.id}`} user={user} event={event}>
-      <Shell />
+      <PlannerProvider user={user}>
+        <Shell />
+      </PlannerProvider>
     </StudyProvider>
   )
 }

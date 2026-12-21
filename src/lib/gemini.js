@@ -28,12 +28,13 @@ export async function askGemini(prompt, systemInstruction = '', history = []) {
     throw error
   }
 
+  if (!data.text?.trim()) throw Object.assign(new Error('The AI sent back an empty answer. Please try again.'), { status: 502 })
   return data.text
 }
 
-// Login, limit and outage messages from our server are written for students; hide anything else.
+// Messages from our server and our own checks are written for students; hide anything else.
 export function getAiErrorMessage(error) {
-  return [401, 429, 503].includes(error?.status)
+  return error?.readable || [401, 413, 429, 502, 503, 504].includes(error?.status)
     ? error.message
     : "The AI couldn't answer that one. Please try again in a minute."
 }

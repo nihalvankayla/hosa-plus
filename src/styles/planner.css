@@ -1,0 +1,52 @@
+/* My Planner */
+.pl-add { display: flex; gap: 8px; margin-bottom: 6px; }
+.pl-add input { flex: 1; min-width: 0; min-height: 46px; padding: 0 16px; border: 1.5px solid var(--navy-border); border-radius: var(--r-sm); background: white; color: var(--t1); font-size: 15px; }
+.pl-hero { padding: 18px 22px; }
+.pl-hero h2 { font-size: 18px; }
+.pl-hero .st-cta { flex-shrink: 0; margin-top: 0; }
+.pl-body { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 14px; align-items: start; }
+.pl-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.pl-filters button { min-height: 34px; padding: 0 14px; border: 1px solid var(--navy-border); border-radius: 99px; background: white; color: var(--t2); font-size: 13px; cursor: pointer; }
+.pl-filters button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: white; }
+.pl-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.pl-board > section { padding: 12px; border-radius: var(--r); background: rgba(9,87,134,.045); }
+.pl-board h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; }
+.pl-board h2 i { width: 9px; height: 9px; border-radius: 50%; }
+.pl-board h2 span { margin-left: auto; color: var(--t2); font: 12px var(--mono); }
+.pl-task { margin-bottom: 8px; padding: 11px 12px; border: 1px solid var(--ln2); border-left: 4px solid var(--navy); border-radius: var(--r-sm); background: white; }
+.pl-task.high { border-left-color: var(--maroon); }
+.pl-task.low { border-left-color: var(--beige3); }
+.pl-task.done { opacity: .6; }
+.pl-task.done label span { text-decoration: line-through; }
+.pl-task label { display: flex; gap: 9px; font-size: 14px; line-height: 1.4; cursor: pointer; overflow-wrap: anywhere; }
+.pl-task label input { flex: 0 0 18px; height: 18px; margin-top: 1px; accent-color: var(--navy); }
+.pl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; color: var(--t2); font-size: 12px; }
+.pl-meta .late { color: var(--maroon); font-weight: 600; }
+.pl-meta input[type="date"] { width: 26px; padding: 2px; border: 0; background: none; color: transparent; cursor: pointer; }
+.pl-meta input[type="date"]:focus-visible { outline: 2px solid var(--navy-l); }
+.pl-meta a, .pl-meta .st-link { font-size: 12px; }
+.pl-cal-head { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 8px; font-size: 14px; }
+.pl-cal-head button { width: 34px; height: 34px; border: 0; background: none; color: var(--navy); font-size: 20px; cursor: pointer; }
+.pl-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 8px; text-align: center; }
+.pl-cal-grid small { color: var(--t2); font-size: 11px; }
+.pl-cal-grid button { position: relative; aspect-ratio: 1; border: 0; border-radius: 8px; background: none; color: var(--t1); font-size: 12px; cursor: pointer; }
+.pl-cal-grid button:hover { background: var(--navy-tint); }
+.pl-cal-grid .today { font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--navy); }
+.pl-cal-grid .comp { background: #fbe9e9; color: var(--maroon); font-weight: 700; }
+.pl-cal-grid .selected { background: var(--navy); color: white; }
+.pl-cal-grid .has::after { content: ''; position: absolute; bottom: 4px; left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.pl-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--navy); }
+.pl-dot.comp { margin-left: 10px; background: var(--maroon); }
+.pl-focus { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px; background: rgba(4,45,71,.6); }
+.pl-focus > div { width: min(420px, 100%); text-align: center; }
+.pl-focus strong { display: block; margin: 16px 0; color: var(--navy); font: 600 56px var(--mono); }
+.pl-focus .st-actions { justify-content: center; }
+@media (max-width: 1100px) {
+  .pl-body { grid-template-columns: minmax(0, 1fr); }
+  .pl-body aside { order: 1; }
+}
+@media (max-width: 900px) {
+  .pl-board { grid-template-columns: 1fr; }
+  .pl-add input { font-size: 16px; }
+  .pl-hero { flex-direction: column; align-items: flex-start; }
+}

@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { describeEvent } from '../data/events.js'
-import { askGemini } from '../lib/gemini.js'
+import { cleanQuestions, parseList } from '../lib/aiJson.js'
+import { askGemini, getAiErrorMessage } from '../lib/gemini.js'
 
 const QUESTION_COUNT = 10
+const MIN_QUESTIONS = 6 // a slightly short test is better than wasting one of the day's AI questions
 
 function Testing() {
   const { user } = useAuth()
@@ -32,7 +34,7 @@ function Testing() {
   )
   const generatedToday = dailyRecord?.date === todayKey
   const selectedTodaysEvent = generatedToday && dailyRecord?.eventId === selectedEventId
-  const canUseSavedTest = selectedTodaysEvent && dailyRecord?.questions?.length === QUESTION_COUNT
+  const canUseSavedTest = selectedTodaysEvent && dailyRecord?.questions?.length >= MIN_QUESTIONS
 
   useEffect(() => {
     const record = readDailyRecord(storageKey)
@@ -84,9 +86,9 @@ function Testing() {
           'Each question must have exactly 4 answer options, one correct answer copied exactly from options, and a brief explanation.',
         ].join(' '),
       )
-      const nextQuestions = normalizeQuestions(parseQuestionJson(response))
-      if (nextQuestions.length !== QUESTION_COUNT) {
-        throw new Error('The AI response did not include exactly 10 valid questions.')
+      const nextQuestions = cleanQuestions(parseList(response), QUESTION_COUNT)
+      if (nextQuestions.length < MIN_QUESTIONS) {
+        throw Object.assign(new Error('The AI did not write enough usable questions. Please try again.'), { readable: true })
       }
 
       const record = {
@@ -99,7 +101,7 @@ function Testing() {
       setDailyRecord(record)
       beginTest(nextQuestions)
     } catch (generationError) {
-      setError(generationError.message || 'Could not generate a test right now. Try again later.')
+      setError(getAiErrorMessage(generationError))
     } finally {
       setIsGenerating(false)
     }
@@ -213,36 +215,6 @@ function buildQuestionPrompt(event) {
     'Return a JSON array only. Each item must be {"question":"...","options":["A","B","C","D"],"answer":"...","explanation":"..."}',
     'Keep each question under 35 words and each explanation under 18 words to reduce token usage.',
   ].join(' ')
-}
-
-function parseQuestionJson(text) {
-  const cleaned = text.trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim()
-  try {
-    return JSON.parse(cleaned)
-  } catch {
-    const start = cleaned.indexOf('[')
-    const end = cleaned.lastIndexOf(']')
-    if (start === -1 || end === -1) throw new Error('The AI response was not valid JSON.')
-    return JSON.parse(cleaned.slice(start, end + 1))
-  }
-}
-
-function normalizeQuestions(items) {
-  if (!Array.isArray(items)) return []
-
-  return items
-    .map((item, index) => {
-      const options = Array.isArray(item?.options) ? item.options.map(String).filter(Boolean).slice(0, 4) : []
-      const answer = String(item?.answer || '')
-      return {
-        question: String(item?.question || `Question ${index + 1}`).trim(),
-        options,
-        answer,
-        explanation: String(item?.explanation || 'Review the source material for this concept.').trim(),
-      }
-    })
-    .filter((item) => item.question && item.options.length === 4 && item.options.includes(item.answer))
-    .slice(0, QUESTION_COUNT)
 }
 
 function readDailyRecord(storageKey) {

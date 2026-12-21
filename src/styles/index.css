@@ -2,6 +2,8 @@
 @import 'tailwindcss';
 @import './reference-demo.css';
 @import './study.css';
+@import './planner.css';
+@import './aihub.css';
 
 body {
   margin: 0;
