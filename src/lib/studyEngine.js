@@ -205,6 +205,7 @@ export function getStats(cards, progress, log, today = dayKey()) {
     tests: log.tests || [],
     runs: log.runs || [],
     checks: log.checks || {},
+    drafts: log.drafts || {},
   }
 }
 
@@ -219,7 +220,7 @@ function getStreak(days, today) {
   return streak
 }
 
-/* ── Study log: { days: { '2027-01-05': { r: answered, c: correct, n: new cards } }, tests, runs, checks } ── */
+/* ── Study log: { days: { '2027-01-05': { r: answered, c: correct, n: new cards } }, tests, runs, checks, drafts } ── */
 // runs: round-two practice attempts. checks: saved checklists, { [skill]: { at, done: [step] } }
 export function logAnswer(log, { correct, isNew }, today = dayKey()) {
   const day = log.days?.[today] || { r: 0, c: 0, n: 0 }
@@ -234,15 +235,20 @@ export function mergeLogs(a = {}, b = {}) {
   Object.entries(b.days || {}).forEach(([key, day]) => {
     if (!days[key] || day.r > days[key].r) days[key] = day
   })
-  const checks = { ...a.checks }
-  Object.entries(b.checks || {}).forEach(([skill, saved]) => {
-    if (!checks[skill] || saved.at > checks[skill].at) checks[skill] = saved
-  })
+  // Checklists and drafts: the most recently edited copy wins.
+  const newest = (x, y) => {
+    const merged = { ...x }
+    Object.entries(y || {}).forEach(([key, saved]) => {
+      if (!merged[key] || saved.at > merged[key].at) merged[key] = saved
+    })
+    return merged
+  }
   const byTime = (x, y) => [...new Map([...(x || []), ...(y || [])].map((item) => [item.at, item])).values()].sort((p, q) => p.at.localeCompare(q.at))
   return {
     days: Object.fromEntries(Object.entries(days).sort().slice(-200)),
     tests: byTime(a.tests, b.tests).slice(-50),
     runs: byTime(a.runs, b.runs).slice(-150),
-    checks,
+    checks: newest(a.checks, b.checks),
+    drafts: newest(a.drafts, b.drafts),
   }
 }

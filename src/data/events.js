@@ -6,6 +6,9 @@
 const GUIDES = 'https://hosa.org/wp-content/uploads/2026/'
 const SKILLS = { tab: 'Skills', text: 'Top scorers perform one or more timed skills in front of judges. You need at least 70% on the skills to place.' }
 
+// Presentation events have no written test. `rounds` says how they are judged.
+const UPLOAD = 'Uploaded before competition as one PDF and judged first.'
+const project = (id, name, guide, rounds, details = {}) => ({ id, name, guide: GUIDES + guide, kind: 'project', rounds, minutes: 60, ...details })
 const event = (id, name, guide, details = {}) => ({ id, name, guide: GUIDES + guide, minutes: 60, ...details })
 
 export const SQT1_EVENTS = [
@@ -72,14 +75,28 @@ export const SQT1_EVENTS = [
   event('veterinary-science', 'Veterinary Science', '12/VS-26-27-Dec-9-V2.pdf', { round2: { ...SKILLS, text: `${SKILLS.text} You may also have to name equipment and dog and cat breeds, so study those cards and look at photos.` },
     plan: [['Anatomy & Physiology', 24], ['Disease & Prevention', 14], ['Emergency & First Aid', 12], ['Surgery', 12], ['Nutrients', 10], ['Clinical Practice', 10], ['Behavior', 6], ['Zoonoses', 6], ['Ethics, Law & Safety', 6]] }),
   event('world-health-disparities', 'World Health & Disparities', '08/WHD-26-27.pdf'),
+
+  project('community-awareness', 'Community Awareness', '12/CA-26-27-Dec-9.pdf', [`Portfolio of your campaign, up to 12 pages. ${UPLOAD}`, 'A 5-minute presentation with notecards only.'], { team: '2-6' }),
+  project('health-policy-writing', 'Extemporaneous Writing: Health Policy', '08/EWHP-26-27-FINAL-1.pdf', ['A letter to a policymaker on a secret topic, written on your own laptop in 60 minutes.']),
+  project('family-medicine-physician', 'Family Medicine Physician', '08/FMP-26-27-.pdf', ['Research, at least two interviews, and a live presentation to your peers. Upload the interview form on time or lose 15 points.', 'A 10-minute presentation to judges.']),
+  project('health-career-display', 'Health Career Display', '08/Health-Career-Display-26-27.pdf', [`Outline of up to 16 slides with a photo of your board. ${UPLOAD}`, 'Top teams give a 5-minute presentation with their display.'], { team: '2' }),
+  project('medical-innovation', 'Medical Innovation', '09/MI-26-27-9.25.pdf', [`Outline of up to 13 slides. ${UPLOAD}`, 'Top teams give a 5-minute presentation with their prototype and exhibit.'], { team: '2-4' }),
+  project('mental-health-promotion', 'Mental Health Promotion', '10/MHP-26-27-Update-Oct-2026.pdf', [`Social media campaign with public links and a consultant form. ${UPLOAD}`, 'A 5-minute presentation of the campaign.'], { team: '2-6' }),
+  project('mrc-partnership', 'MRC Partnership', '08/MRC-26-27.pdf', [`Portfolio of your work with a local Medical Reserve Corps unit, up to 16 pages. ${UPLOAD}`, 'A 5-minute presentation with notecards only.'], { team: '2-6' }),
+  project('prepared-speaking', 'Prepared Speaking', '08/Prepared-Speaking-26-27.pdf', ['A speech of up to 5 minutes with notecards only and no microphone.'], { topic: 'Redefine the Standard' }),
+  project('public-health', 'Public Health', '09/PH-26-27-9.5-FINAL.pdf', ['A 3-minute video trailer that makes judges want to see your full presentation.', 'Top teams give the full 10-minute presentation. Props and costumes are welcome.'], { team: '2-6', topic: 'Fact-Check Your Feed: Taking Down Health Myths Before They Spread' }),
+  project('public-service-announcement', 'Public Service Announcement', '10/PSA-26-27-10.6.pdf', ['A video of 30 seconds or less, with forms and Brain Health certificates, uploaded before competition.', 'A 5-minute presentation about how you made it.'], { team: '2-6', topic: 'Maintain My Brain: Practicing the Pillars of Brain Health' }),
+  project('research-poster', 'Research Poster', '08/Research-Poster-26-27.pdf', [`A research poster with data your team collected. ${UPLOAD}`, 'Top teams give a 5-minute presentation with the printed poster.'], { team: '2-4' }),
+  project('researched-persuasive-writing', 'Researched Persuasive Writing & Speaking', '08/RPWS-26-27.pdf', [`A 2-page paper for or against the topic. ${UPLOAD}`, 'A speech of up to 5 minutes with notecards only.'], { topic: 'Should Pharmaceutical Companies Advertise?' }),
 ]
 
 // A short description for the AI, so its help matches the student's event.
 export function describeEvent(event) {
   return [
     `HOSA event: ${event.name}.`,
-    event.topic && `This year's debate resolution: "${event.topic}"`,
+    event.topic && `This year's topic: "${event.topic}"`,
     event.plan && `Official test topics: ${event.plan.map(([topic, percent]) => `${topic} (${percent}%)`).join(', ')}.`,
+    event.rounds && `There is no written test. How it is judged: ${event.rounds.join(' Then: ')}`,
     event.round2?.text && `Round two: ${event.round2.text}`,
   ].filter(Boolean).join(' ')
 }

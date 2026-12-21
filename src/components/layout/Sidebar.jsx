@@ -59,7 +59,7 @@ function Sidebar({ open = false }) {
       </div>
 
       {sections.map((section) => (
-        <SidebarSection key={section.title} section={section} dueCount={dueCount} />
+        <SidebarSection key={section.title} section={event.kind === 'project' ? { ...section, links: section.links.filter((link) => link.path !== '/testing') } : section} dueCount={dueCount} />
       ))}
 
       <div className="sb-section">

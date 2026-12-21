@@ -4,9 +4,10 @@ import { SQT1_EVENTS } from '../data/events.js'
 import { chooseEvent } from '../lib/studentEvent.js'
 
 const GROUPS = [
-  ['Test only', (event) => !event.team && event.round2?.tab !== 'Skills'],
-  ['Test plus hands-on skills', (event) => !event.team && event.round2?.tab === 'Skills'],
-  ['Team events', (event) => event.team],
+  ['Presentation and project events', (event) => event.kind === 'project'],
+  ['Test only', (event) => event.kind !== 'project' && !event.team && event.round2?.tab !== 'Skills'],
+  ['Test plus hands-on skills', (event) => event.kind !== 'project' && !event.team && event.round2?.tab === 'Skills'],
+  ['Team events with a test', (event) => event.kind !== 'project' && event.team],
 ]
 
 // Shown once, before the rest of the app, until the student has an event.
@@ -46,7 +47,7 @@ export default function ChooseEvent({ status, user, reload }) {
         {status === 'ready' && step === 'choosing' && (
           <>
             <h1>Which event are you competing in?</h1>
-            <p className="st-muted">Your flashcards, tests, and study plan will all be for this event. <strong>You can only choose once.</strong></p>
+            <p className="st-muted">Everything in the app will be set up for this event. <strong>You can only choose once.</strong></p>
             {GROUPS.map(([title, belongs]) => (
               <section key={title}>
                 <h2>{title}</h2>
@@ -57,7 +58,7 @@ export default function ChooseEvent({ status, user, reload }) {
                 </div>
               </section>
             ))}
-            <p className="st-muted">Don&apos;t see your event? Presentation events are coming. Ask your advisor before you choose.</p>
+            <p className="st-muted">Don&apos;t see your event? Ask an officer before you choose, because this can&apos;t be changed later.</p>
           </>
         )}
 

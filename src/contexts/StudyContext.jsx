@@ -14,7 +14,7 @@ export function StudyProvider({ user, event, children }) {
   const userId = user.id
   const eventId = event.id
   const [deck, setDeck] = useState(null)
-  const [skills, setSkills] = useState([])
+  const [practice, setPractice] = useState({ activities: [] })
   const [custom, setCustom] = useState(() => readLocal(`cards:${userId}:${eventId}`, []))
   const [progress, setProgress] = useState(() => readLocal(`progress:${userId}:${eventId}`, {}))
   const [log, setLog] = useState(() => readLocal(`log:${userId}`, {}))
@@ -118,10 +118,10 @@ export function StudyProvider({ user, event, children }) {
 
   useEffect(() => {
     let alive = true
-    Promise.all([loadDeck(event), loadSkills(event.id)]).then(([cards, activities]) => {
+    Promise.all([loadDeck(event), loadSkills(event.id)]).then(([cards, found]) => {
       if (!alive) return
       setDeck(cards)
-      setSkills(activities)
+      setPractice(found)
     }).catch((error) => {
       console.error(error)
       if (alive) setDeckError(true)
@@ -167,6 +167,7 @@ export function StudyProvider({ user, event, children }) {
   }, [put, saveSoon])
   const recordTest = useCallback((score, total) => addToLog({ tests: [{ at: new Date().toISOString(), score, total }] }), [addToLog])
   const recordRun = useCallback((run) => addToLog({ runs: [{ at: new Date().toISOString(), ...run }] }), [addToLog])
+  const saveDraft = useCallback((id, text) => addToLog({ drafts: { [`${eventId}:${id}`]: { at: new Date().toISOString(), text } } }), [addToLog, eventId])
   const saveChecks = useCallback((skill, done) => addToLog({ checks: { [skill]: { at: new Date().toISOString(), done } } }), [addToLog])
 
   const saveCustomCards = useCallback((cards) => {
@@ -184,7 +185,9 @@ export function StudyProvider({ user, event, children }) {
     return {
       event,
       cards,
-      skills,
+      skills: practice.activities,
+      rubrics: practice.rubrics || [],
+      drafts: practice.drafts || [],
       progress,
       ready: Boolean(deck),
       deckError,
@@ -198,11 +201,12 @@ export function StudyProvider({ user, event, children }) {
       recordTest,
       recordRun,
       saveChecks,
+      saveDraft,
       saveCustomCards,
       flush,
       retry,
     }
-  }, [custom, deck, deckError, event, flush, log, progress, recordAnswer, recordRun, recordTest, retry, saveChecks, saveCustomCards, skills, status, today])
+  }, [custom, deck, deckError, event, flush, log, progress, recordAnswer, recordRun, recordTest, retry, saveChecks, saveCustomCards, saveDraft, practice, status, today])
 
   return <StudyContext.Provider value={value}>{children}</StudyContext.Provider>
 }

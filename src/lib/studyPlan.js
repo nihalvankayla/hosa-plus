@@ -4,6 +4,9 @@ import { weekdayOf } from './planner.js'
 
 /* Study tasks carry a link so they open the right activity and check themselves off:
    session | test | fulltest | topic:<name> | skill:<id> */
+export const stageDue = (stage) => addDays(COMPETITION.start, -7 * stage.weeks)
+export const isStageDone = (stage, checks) => (checks[stage.id]?.done.length || 0) >= stage.steps.length
+
 export const linkPath = (link) => `/study?start=${encodeURIComponent(link)}`
 
 // Week-by-week plan from today to competition, built from the student's real progress.
@@ -12,6 +15,8 @@ export function buildWeeks(today, { topics, runs, checks }, skills) {
   const count = Math.ceil(daysLeft / 7)
   const weakestFirst = [...topics].sort((a, b) => a.mastery - b.mastery)
   const practiced = (skill) => (skill.keep ? checks[skill.id]?.done.length || 0 : runs.filter((run) => run.skill === skill.id).length)
+  const stages = skills.filter((skill) => skill.weeks && practiced(skill) < skill.steps.length)
+  const isProject = skills.some((skill) => skill.weeks)
   const unfinished = skills.filter((skill) => !skill.keep || practiced(skill) < skill.steps.length)
   const byNeed = [...unfinished].sort((a, b) => practiced(a) - practiced(b))
 
@@ -21,7 +26,10 @@ export function buildWeeks(today, { topics, runs, checks }, skills) {
     const topic = weakestFirst[i % weakestFirst.length]?.name
     const isLast = i === count - 1
     const isLearning = i < Math.ceil(count * 0.6)
-    const picks = byNeed.length ? [...new Set([byNeed[(i * 2) % byNeed.length], byNeed[(i * 2 + 1) % byNeed.length]])] : []
+    const rehearsals = skills.filter((skill) => !skill.keep)
+    // Presentation events: work through the project stages in order, and rehearse in the second half.
+    const projectPicks = [stages[Math.min(stages.length - 1, Math.floor((i * stages.length) / count))], (i >= count / 2 || !stages.length) && rehearsals[i % rehearsals.length]].filter(Boolean)
+    const picks = isProject ? projectPicks : byNeed.length ? [...new Set([byNeed[(i * 2) % byNeed.length], byNeed[(i * 2 + 1) % byNeed.length]])] : []
 
     return {
       start,
@@ -30,9 +38,9 @@ export function buildWeeks(today, { topics, runs, checks }, skills) {
       tasks: [
         { title: 'Study session', link: 'session', daily: true, text: isLast ? "Do today's session every day. Every card comes back once this week." : "Do today's session at least 5 days this week." },
         topic && { title: `Practice topic: ${topic}`, link: `topic:${topic}`, on: 1 },
-        picks[0] && { title: `Practice: ${picks[0].name}`, link: `skill:${picks[0].id}`, on: 2 },
-        picks[1] && { title: `Practice: ${picks[1].name}`, link: `skill:${picks[1].id}`, on: 4 },
-        isLearning && !isLast
+        picks[0] && { title: `${picks[0].weeks ? 'Project' : 'Practice'}: ${picks[0].name}`, link: `skill:${picks[0].id}`, on: 2 },
+        picks[1] && { title: `${picks[1].weeks ? 'Project' : 'Practice'}: ${picks[1].name}`, link: `skill:${picks[1].id}`, on: 4 },
+        isProject || (isLearning && !isLast)
           ? { title: 'Take a 10-question practice test', link: 'test', on: 5 }
           : { title: 'Take a full timed test', link: 'fulltest', on: isLast ? 1 : 5 },
       ].filter(Boolean),

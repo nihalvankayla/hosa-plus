@@ -162,3 +162,23 @@
 .of-table small { display: block; color: var(--t2); font-size: 12px; }
 .of-table em { margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--navy-tint); color: var(--navy); font-size: 11px; font-style: normal; }
 .of-table td:last-child { white-space: nowrap; }
+
+/* Presentation events */
+.pj-stages { display: grid; gap: 10px; margin-bottom: 14px; list-style: none; }
+.pj-stages button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 12px 16px; border: 1px solid var(--navy-border); border-radius: var(--r-sm); background: white; color: var(--t1); text-align: left; cursor: pointer; }
+.pj-stages button:hover, .pj-stages .next button { border-color: var(--navy); }
+.pj-stages .next button { box-shadow: 0 0 0 2px var(--navy-tint); }
+.pj-stages b { flex: 0 0 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--navy-tint); color: var(--navy); font: 600 14px var(--mono); }
+.pj-stages .next b { background: var(--navy); color: white; }
+.pj-stages .done b { background: #059669; color: white; }
+.pj-stages strong { display: block; font-size: 15px; }
+.pj-stages small { color: var(--t2); font-size: 12.5px; }
+.pj-next { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 2px solid var(--navy); }
+.pj-next p { margin: 0; }
+.pj-score { margin-bottom: 16px; padding-bottom: 14px; border: 0; border-bottom: 1px solid var(--ln2); }
+.pj-score legend { color: var(--t1); font-size: 15px; font-weight: 600; }
+.pj-score p { margin: 2px 0 8px; color: var(--t2); font-size: 13px; }
+.pj-score > div { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.pj-score button { min-height: 44px; padding: 4px; border: 1px solid var(--navy-border); border-radius: 8px; background: white; color: var(--t2); font-size: 12px; cursor: pointer; }
+.pj-score button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: white; }
+.pj-draft { line-height: 1.7; resize: vertical; }
