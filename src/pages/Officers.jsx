@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import Board from '../components/officers/Board.jsx'
 import { useAccount } from '../contexts/AccountContext.jsx'
 import { SQT1_EVENTS } from '../data/events.js'
+import { dayKey } from '../lib/studyEngine.js'
+import { FILTERS, filterStudents, toCsv } from '../lib/roster.js'
 import { supabase } from '../lib/supabaseClient.js'
 
 const DAY = 86400000
@@ -89,17 +91,46 @@ function OfficerDashboard({ isLead }) {
 function Directory({ students, isLead, onRefresh, onReset, onOfficer }) {
   const { user } = useAccount()
   const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('all')
+  const [copied, setCopied] = useState('')
   if (!students) return <p className="st-muted">Loading students...</p>
 
   const query = search.trim().toLowerCase()
-  const shown = students.filter((student) => `${student.full_name} ${student.email} ${student.event_id ? eventName(student.event_id) : ''}`.toLowerCase().includes(query))
+  const shown = filterStudents(students, filter).filter((student) => `${student.full_name} ${student.email} ${student.event_id ? eventName(student.event_id) : ''}`.toLowerCase().includes(query))
+
+  const emails = shown.filter((student) => student.confirmed).map((student) => student.email)
+
+  async function copyEmails() {
+    try {
+      await navigator.clipboard.writeText(emails.join(', '))
+      setCopied(`Copied ${emails.length} ${emails.length === 1 ? 'email' : 'emails'}. Paste them in the BCC box so students don't see each other's addresses.`)
+    } catch {
+      setCopied('Your browser blocked copying. Download the list instead.')
+    }
+  }
+
+  function download() {
+    // The first character tells Excel the file uses UTF-8, so accented names show correctly.
+    const url = URL.createObjectURL(new Blob([`\uFEFF${toCsv(shown, eventName)}`], { type: 'text/csv' }))
+    Object.assign(document.createElement('a'), { href: url, download: `hosa-plus-students-${dayKey()}.csv` }).click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    setCopied('Downloaded. This file has student names and emails, so keep it private.')
+  }
 
   return (
     <section className="st-panel">
+      <div className="pl-filters" role="group" aria-label="Show">
+        {FILTERS.map(([id, label]) => <button type="button" key={id} aria-pressed={filter === id} onClick={() => { setFilter(id); setCopied('') }}>{label} ({filterStudents(students, id).length})</button>)}
+      </div>
       <div className="of-bar">
         <input className="st-input" type="search" aria-label="Search students" placeholder="Search by name, email, or event" value={search} onChange={(e) => setSearch(e.target.value)} />
         <button type="button" className="btn btn-o" onClick={onRefresh}>Refresh</button>
       </div>
+      <div className="st-actions">
+        <button type="button" className="btn btn-o" onClick={copyEmails} disabled={!emails.length}>Copy emails ({emails.length})</button>
+        <button type="button" className="btn btn-o" onClick={download} disabled={!shown.length}>Download list</button>
+      </div>
+      {copied && <p className="st-muted" role="status">{copied}</p>}
       <div className="of-table">
         <table>
           <thead><tr><th>Student</th><th>Event</th><th>Last active</th><th>Cards</th><th>Right</th><th>AI</th><th>Options</th></tr></thead>
@@ -121,7 +152,7 @@ function Directory({ students, isLead, onRefresh, onReset, onOfficer }) {
           </tbody>
         </table>
       </div>
-      {!shown.length && <p className="st-muted">{query ? 'No students match that search.' : 'No students yet.'}</p>}
+      {!shown.length && <p className="st-muted">{query || filter !== 'all' ? 'No students match.' : 'No students yet.'}</p>}
     </section>
   )
 }

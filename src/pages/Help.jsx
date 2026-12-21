@@ -22,6 +22,7 @@ const QUESTIONS = [
   ['Can I trust the AI?', 'It is usually helpful but can be wrong. Check important facts in your textbook or the official guidelines.'],
   ['Can the AI write my paper or speech?', 'No. HOSA requires your own work. The app only gives feedback on what you wrote.'],
   ['Does it work on my phone?', 'Yes. Log in with the same account and your progress follows you. PDFs you add to AI Hub stay on the device where you added them.'],
+  ['Can I put it on my home screen?', 'Yes. On iPhone, open the site in Safari, tap Share, then "Add to Home Screen". On Android, open it in Chrome, tap the three dots, then "Add to Home screen" or "Install app". You still need internet to use it.'],
   ['I forgot my password', 'Choose "Forgot password?" on the login page. If no email arrives, tell an officer.'],
 ]
 

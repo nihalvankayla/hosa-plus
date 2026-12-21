@@ -17,6 +17,8 @@ export function buildWeeks(today, { topics, runs, checks }, skills) {
   const practiced = (skill) => (skill.keep ? checks[skill.id]?.done.length || 0 : runs.filter((run) => run.skill === skill.id).length)
   const stages = skills.filter((skill) => skill.weeks && practiced(skill) < skill.steps.length)
   const isProject = skills.some((skill) => skill.weeks)
+  const late = stages.filter((stage) => stageDue(stage) < today)
+  const upcoming = stages.filter((stage) => stageDue(stage) >= today)
   const unfinished = skills.filter((skill) => !skill.keep || practiced(skill) < skill.steps.length)
   const byNeed = [...unfinished].sort((a, b) => practiced(a) - practiced(b))
 
@@ -27,8 +29,8 @@ export function buildWeeks(today, { topics, runs, checks }, skills) {
     const isLast = i === count - 1
     const isLearning = i < Math.ceil(count * 0.6)
     const rehearsals = skills.filter((skill) => !skill.keep)
-    // Presentation events: work through the project stages in order, and rehearse in the second half.
-    const projectPicks = [stages[Math.min(stages.length - 1, Math.floor((i * stages.length) / count))], (i >= count / 2 || !stages.length) && rehearsals[i % rehearsals.length]].filter(Boolean)
+    // Presentation events: catch up on late stages, then follow each stage's target date. Rehearse in the second half.
+    const projectPicks = [late[i] || upcoming.find((stage) => stageDue(stage) >= start) || stages.at(-1), (i >= count / 2 || !stages.length) && rehearsals[i % rehearsals.length]].filter(Boolean)
     const picks = isProject ? projectPicks : byNeed.length ? [...new Set([byNeed[(i * 2) % byNeed.length], byNeed[(i * 2 + 1) % byNeed.length]])] : []
 
     return {

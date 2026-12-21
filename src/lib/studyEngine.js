@@ -157,6 +157,18 @@ export function pickTest(cards, plan, count) {
   return shuffle(picked)
 }
 
+// The real test has 50 questions in 60 (or 90) minutes; timed tests here keep that pace.
+const FULL_TEST = 50
+export function testSize(cards, event) {
+  const tested = event.plan ? cards.filter((card) => event.plan.some(([topic]) => topic === card.topic)) : cards
+  return Math.min(FULL_TEST, tested.length)
+}
+
+export function makeTest(cards, event, count, timed) {
+  const questions = pickTest(cards, event.plan, count)
+  return { questions, seconds: timed ? Math.round((questions.length * event.minutes * 60) / FULL_TEST) : null }
+}
+
 export function shuffle(items) {
   const copy = [...items]
   for (let i = copy.length - 1; i > 0; i -= 1) {

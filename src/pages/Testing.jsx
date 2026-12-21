@@ -1,232 +1,148 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useAuth } from '../contexts/AuthContext.jsx'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import PracticeTest from '../components/study/PracticeTest.jsx'
+import { useAccount } from '../contexts/AccountContext.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { describeEvent } from '../data/events.js'
 import { cleanQuestions, parseList } from '../lib/aiJson.js'
 import { askGemini, getAiErrorMessage } from '../lib/gemini.js'
+import { dayKey, makeTest, testSize } from '../lib/studyEngine.js'
 
 const QUESTION_COUNT = 10
 const MIN_QUESTIONS = 6 // a slightly short test is better than wasting one of the day's AI questions
 
-function Testing() {
-  const { user } = useAuth()
-  const { event: selectedEvent } = useStudy()
-  const selectedEventId = selectedEvent.id
-  const [started, setStarted] = useState(false)
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [selected, setSelected] = useState(null)
-  const [correct, setCorrect] = useState(0)
-  const [questions, setQuestions] = useState([])
-  const [isGenerating, setIsGenerating] = useState(false)
+export default function Testing() {
+  const { user } = useAccount()
+  const { event, cards, stats, ready, deckError, today, recordAnswer, recordTest, flush } = useStudy()
+  const storageKey = `hosa-plus-ai-test-${user.id}`
+  const [test, setTest] = useState(null) // { id, questions, seconds, kind }
+  const [saved, setSaved] = useState(() => readDailyTest(storageKey))
+  const [writing, setWriting] = useState(false)
   const [error, setError] = useState('')
-  const [dailyRecord, setDailyRecord] = useState(null)
+  const size = testSize(cards, event)
+  const todaysAi = saved?.date === today && saved.eventId === event.id && saved.questions?.length >= MIN_QUESTIONS ? saved.questions : null
 
-  const storageKey = useMemo(() => {
-    const userKey = user?.id || user?.email || 'guest'
-    return `hosa-plus-ai-test-${userKey}`
-  }, [user])
+  const start = (count, timed) => setTest({ id: Date.now(), ...makeTest(cards, event, count, timed) })
+  const startAi = (questions) => setTest({ id: Date.now(), kind: 'ai', questions: questions.map(toCard), seconds: null })
 
-  const todayKey = getTodayKey()
-  const current = questions[currentIndex]
-  const progress = useMemo(
-    () => (questions.length ? ((currentIndex + (selected !== null ? 1 : 0)) / questions.length) * 100 : 0),
-    [currentIndex, questions.length, selected],
-  )
-  const generatedToday = dailyRecord?.date === todayKey
-  const selectedTodaysEvent = generatedToday && dailyRecord?.eventId === selectedEventId
-  const canUseSavedTest = selectedTodaysEvent && dailyRecord?.questions?.length >= MIN_QUESTIONS
-
-  useEffect(() => {
-    const record = readDailyRecord(storageKey)
-    setDailyRecord(record)
-    if (record?.date === todayKey && Array.isArray(record.questions)) {
-      setQuestions(record.questions)
-    }
-  }, [storageKey, todayKey])
-
-  function choose(option) {
-    if (selected !== null || !current) return
-    setSelected(option)
-    if (option === current.answer) setCorrect((value) => value + 1)
-  }
-
-  function next() {
-    if (currentIndex === questions.length - 1) {
-      setStarted(false)
-      setCurrentIndex(0)
-      setSelected(null)
-      return
-    }
-    setCurrentIndex((value) => value + 1)
-    setSelected(null)
-  }
-
-  async function generateTest() {
-    if (isGenerating) return
-
+  async function openAiTest() {
     setError('')
-
-    if (canUseSavedTest) {
-      beginTest(dailyRecord.questions)
-      return
-    }
-
-    if (generatedToday) {
-      setError('You have already generated your AI test for today. Come back tomorrow for a fresh set.')
-      return
-    }
-
-    setIsGenerating(true)
+    if (todaysAi) { startAi(todaysAi); return }
+    setWriting(true)
     try {
-      const response = await askGemini(
-        buildQuestionPrompt(selectedEvent),
-        [
-          'You write difficult HOSA SQT practice questions for high school competitors.',
-          'Keep output short to conserve API credits: return compact JSON only, no markdown, no explanations outside JSON.',
-          'Each question must have exactly 4 answer options, one correct answer copied exactly from options, and a brief explanation.',
-        ].join(' '),
-      )
-      const nextQuestions = cleanQuestions(parseList(response), QUESTION_COUNT)
-      if (nextQuestions.length < MIN_QUESTIONS) {
-        throw Object.assign(new Error('The AI did not write enough usable questions. Please try again.'), { readable: true })
+      const answer = await askGemini(buildQuestionPrompt(event), 'You write difficult HOSA practice questions for high school competitors. Return compact JSON only, with no other text. Each question has exactly 4 options, one correct answer copied exactly from the options, and a brief explanation.')
+      const questions = cleanQuestions(parseList(answer), QUESTION_COUNT)
+      if (questions.length < MIN_QUESTIONS) throw Object.assign(new Error('The AI did not write enough usable questions. Please try again.'), { readable: true })
+      const record = { date: dayKey(), eventId: event.id, questions }
+      setSaved(record)
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(record))
+      } catch {
+        // Storage is full or blocked: the test still works until the page closes.
       }
-
-      const record = {
-        date: todayKey,
-        eventId: selectedEvent.id,
-        eventName: selectedEvent.name,
-        questions: nextQuestions,
-      }
-      window.localStorage.setItem(storageKey, JSON.stringify(record))
-      setDailyRecord(record)
-      beginTest(nextQuestions)
-    } catch (generationError) {
-      setError(getAiErrorMessage(generationError))
+      startAi(questions)
+    } catch (problem) {
+      console.error(problem)
+      setError(getAiErrorMessage(problem))
     } finally {
-      setIsGenerating(false)
+      setWriting(false)
     }
   }
 
-  function beginTest(nextQuestions = questions) {
-    if (!nextQuestions.length) return
-    setQuestions(nextQuestions)
-    setStarted(true)
-    setCorrect(0)
-    setCurrentIndex(0)
-    setSelected(null)
+  if (test) {
+    return (
+      <Page event={event}>
+        <PracticeTest key={test.id} title={test.kind === 'ai' ? 'AI challenge test' : 'Practice test'} cards={test.questions} pool={cards} seconds={test.seconds}
+          // AI questions aren't cards in the deck, so they only count as a test score.
+          onAnswer={test.kind === 'ai' ? undefined : recordAnswer}
+          onFinish={(score, total) => recordTest(score, total, test.kind)}
+          onExit={() => { flush(); setTest(null) }} />
+      </Page>
+    )
   }
+
+  if (event.kind === 'project') {
+    return <Page event={event}><section className="st-panel"><h3>Your event has no written test</h3><p className="st-muted">You&apos;re judged on your project and presentation.</p><Link className="btn btn-p" to="/presentation">Open my project</Link></section></Page>
+  }
+  if (deckError) return <Page event={event}><p className="st-error" role="alert">Your questions didn&apos;t load. Check your connection, then refresh the page.</p></Page>
+  if (!ready) return <Page event={event}><p className="st-muted">Loading your questions...</p></Page>
 
   return (
-    <div id="v-quiz" className="view active">
-      <div className="ph">
-        <div>
-          <div className="ph-eye">SQT - Assessment</div>
-          <div className="ph-title">Testing</div>
-          <div className="ph-sub">Configure your test, then compete at your level</div>
-        </div>
+    <Page event={event}>
+      <div className="st-grid">
+        <section className="st-panel">
+          <h3>Quick test</h3>
+          <p className="st-muted">10 mixed questions. No time limit.</p>
+          <button type="button" className="btn btn-p" onClick={() => start(10)}>Start quick test</button>
+        </section>
+        <section className="st-panel">
+          <h3>Full timed test</h3>
+          <p className="st-muted">{size} questions at the same pace as the real test{event.plan ? ', with the same topic mix' : ''}.</p>
+          <button type="button" className="btn btn-p" onClick={() => start(size, true)}>Start full test</button>
+        </section>
+        <section className="st-panel">
+          <h3>AI challenge test</h3>
+          <p className="st-muted">{todaysAi ? 'Today\'s test is ready. You can take it again for free.' : '10 harder, brand-new questions once a day. Uses 1 of your 5 daily AI questions.'}</p>
+          <button type="button" className="btn btn-o" onClick={openAiTest} disabled={writing}>{writing ? 'Writing your test...' : todaysAi ? 'Take today\'s test' : 'Write my test'}</button>
+          {error && <p className="st-error" role="alert">{error}</p>}
+        </section>
       </div>
+      <Scores tests={stats.tests} />
+    </Page>
+  )
+}
 
-      {!started ? (
-        <div className="test-cfg">
-          <div className="test-cfg-eyebrow">AI Practice Engine</div>
-          <div className="test-cfg-title">Practice Testing</div>
-          <div className="test-cfg-sub">
-            Generate one hard 10-question AI test per day for your event. It uses 1 of your 5 daily AI questions. For unlimited practice tests, use Study Suite.
-          </div>
-
-          <div className="test-cfg-section">
-            <div className="test-cfg-label">Event</div>
-            <p className="side-copy" style={{ margin: 0 }}>{selectedEvent.name}</p>
-          </div>
-
-          <div className="test-cfg-section">
-            <div className="test-cfg-label">Question Count</div>
-            <div className="count-row">
-              <button className="count-opt active" type="button">10</button>
-            </div>
-          </div>
-
-          <div className="test-cfg-section">
-            <div className="test-cfg-label">Timer</div>
-            <div className="timer-row">
-              <button className="timer-opt active" type="button"><span>&gt;</span> Untimed</button>
-            </div>
-          </div>
-
-          {generatedToday && (
-            <p className="side-copy" style={{ margin: '0 0 12px' }}>
-              Today&apos;s AI test has already been generated{dailyRecord?.eventName ? ` for ${dailyRecord.eventName}` : ''}.
-              {selectedTodaysEvent ? ' You can retake it below.' : ' Pick that event again to retake it, or come back tomorrow for a new event.'}
-            </p>
-          )}
-
-          {error && (
-            <p className="side-copy" style={{ margin: '0 0 12px', color: 'var(--maroon)' }}>
-              {error}
-            </p>
-          )}
-
-          <button className="test-begin-btn" type="button" onClick={generateTest} disabled={isGenerating || (generatedToday && !canUseSavedTest)}>
-            {isGenerating ? 'Generating AI Test...' : canUseSavedTest ? 'Begin Today\'s Test ->' : `Generate ${selectedEvent.name} Test ->`}
-          </button>
-        </div>
-      ) : (
-        <div className="quiz5-wrap" style={{ position: 'relative' }}>
-          <div className="quiz5-session-saved">AI Generated</div>
-          <div className="quiz5-topbar">
-            <div className="quiz5-counter">Q {String(currentIndex + 1).padStart(2, '0')} / {questions.length}</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span style={{ fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--green)' }}>{correct} correct</span>
-              <div className="quiz5-timer-live">UNTIMED</div>
-            </div>
-          </div>
-          <div className="quiz5-progress"><div className="quiz5-prog-fill" style={{ width: `${progress}%` }} /></div>
-          <div className="quiz5-q">{current?.question}</div>
-          <div>
-            {current?.options.map((option) => {
-              const isCorrect = option === current.answer
-              const isSelected = option === selected
-              const stateClass = selected === null ? '' : isCorrect ? 'correct' : isSelected ? 'wrong' : ''
-              return (
-                <button key={option} className={`quiz5-opt ${stateClass}`} type="button" onClick={() => choose(option)}>
-                  <span>{option}</span>
-                </button>
-              )
-            })}
-          </div>
-          {selected !== null && (
-            <>
-              <div id="quiz5-explain" style={{ display: 'block' }}>{current.explanation}</div>
-              <button className="btn btn-p btn-sm" type="button" onClick={next} style={{ marginTop: 8 }}>
-                {currentIndex === questions.length - 1 ? 'Finish Test ->' : 'Next Question ->'}
-              </button>
-            </>
-          )}
-        </div>
-      )}
+function Page({ event, children }) {
+  return (
+    <div id="v-testing" className="view active st">
+      <div className="ph"><div><div className="ph-eye">Testing</div><h1 className="ph-title">{event.name}</h1></div></div>
+      {children}
     </div>
   )
 }
 
+const percent = (test) => Math.round((test.score / test.total) * 100)
+const typeOf = (test) => (test.kind === 'ai' ? 'AI challenge' : test.total > 10 ? 'Full test' : 'Quick test')
+
+function Scores({ tests }) {
+  if (!tests.length) return <section className="st-panel"><h3>Your scores</h3><p className="st-muted">Finish a test and your scores will show up here.</p></section>
+  const recent = tests.slice(-12)
+  const best = Math.max(...tests.map(percent))
+  const average = Math.round(recent.reduce((sum, test) => sum + percent(test), 0) / recent.length)
+  return (
+    <section className="st-panel">
+      <h3>Your scores</h3>
+      <p className="st-muted">Best {best}% · Average of your last {recent.length}: {average}%</p>
+      <div className="ts-chart" role="img" aria-label={`Recent scores: ${recent.map((test) => `${percent(test)}%`).join(', ')}`}>
+        {recent.map((test) => <div key={test.at}><small>{percent(test)}</small><span style={{ height: `${Math.max(3, percent(test))}%` }} /></div>)}
+      </div>
+      <ul className="st-tests">
+        {recent.slice(-6).reverse().map((test) => (
+          <li key={test.at}><span>{new Date(test.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · {typeOf(test)}</span><span>{test.score} of {test.total}</span><strong>{percent(test)}%</strong></li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+const toCard = (question, index) => ({
+  id: `ai-${index}`, kind: 'question', term: question.question, definition: question.answer,
+  wrong: question.options.filter((option) => option !== question.answer), why: question.explanation,
+})
+
 function buildQuestionPrompt(event) {
   return [
-    `Generate exactly ${QUESTION_COUNT} hard practice questions for this ${describeEvent(event)} Spread the questions across the test topics by weight.`,
+    `Write exactly ${QUESTION_COUNT} hard practice questions for this event. ${describeEvent(event)} Spread the questions across the test topics by weight.`,
     'Use realistic competition-level wording and avoid easy definition-only questions unless the term is unusually subtle.',
-    'Return a JSON array only. Each item must be {"question":"...","options":["A","B","C","D"],"answer":"...","explanation":"..."}',
-    'Keep each question under 35 words and each explanation under 18 words to reduce token usage.',
+    'Return a JSON array only. Each item must be {"question":"...","options":["...","...","...","..."],"answer":"...","explanation":"..."}',
+    'Keep each question under 35 words and each explanation under 18 words.',
   ].join(' ')
 }
 
-function readDailyRecord(storageKey) {
+function readDailyTest(key) {
   try {
-    return JSON.parse(window.localStorage.getItem(storageKey) || 'null')
+    return JSON.parse(localStorage.getItem(key))
   } catch {
     return null
   }
 }
-
-function getTodayKey() {
-  return new Date().toLocaleDateString('en-CA')
-}
-
-export default Testing

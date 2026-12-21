@@ -6,9 +6,8 @@ import { SkillList, SkillPractice } from '../components/study/SkillPractice.jsx'
 import StudySession from '../components/study/StudySession.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { isStageDone, splitLink, stageDue } from '../lib/studyPlan.js'
-import { buildQueue, cardLevel, pickTest, shuffle } from '../lib/studyEngine.js'
+import { buildQueue, cardLevel, makeTest, shuffle, testSize } from '../lib/studyEngine.js'
 
-const FULL_TEST = 50
 const LEVELS = { new: 'New', learning: 'Learning', strong: 'Strong' }
 const EXTRA_NEW = 5
 const PRACTICE_SIZE = 15
@@ -30,12 +29,8 @@ export default function Study({ suite = 'study' }) {
 
   const start = (title, set) => setActivity({ id: Date.now(), title, steps: buildQueue(set, progress) })
   const startPractice = (title, list) => start(title, { due: shuffle(list).slice(0, PRACTICE_SIZE) })
-  const startTest = (count, timed) => {
-    const questions = pickTest(cards, event.plan, count)
-    // Same pace as the real test: 50 questions in 60 (or 90) minutes.
-    setActivity({ id: Date.now(), questions, seconds: timed ? Math.round((questions.length * event.minutes * 60) / FULL_TEST) : null })
-  }
-  const testSize = Math.min(FULL_TEST, event.plan ? cards.filter((card) => event.plan.some(([topic]) => topic === card.topic)).length : cards.length)
+  const startTest = (count, timed) => setActivity({ id: Date.now(), ...makeTest(cards, event, count, timed) })
+  const fullSize = testSize(cards, event)
 
   // Links from My Planner and Study Plan open an activity directly, e.g. /study?start=skill:choking
   const wanted = params.get('start')
@@ -47,7 +42,7 @@ export default function Study({ suite = 'study' }) {
     const topicCards = type === 'topic' ? cards.filter((card) => card.topic === name) : []
     if (type === 'session' && plan.due.length + plan.fresh.length) start("Today's session", plan)
     if (type === 'test') startTest(10)
-    if (type === 'fulltest') startTest(testSize, true)
+    if (type === 'fulltest') startTest(fullSize, true)
     if (skill) setActivity({ id: Date.now(), skill })
     if (topicCards.length) startPractice(name, topicCards)
   })
@@ -93,7 +88,7 @@ export default function Study({ suite = 'study' }) {
       </div>
       {tab === 'today' && <Today event={event} plan={plan} stats={stats} total={cards.length} onStart={start} next={stages.find((stage) => !isStageDone(stage, stats.checks))} today={today} onOpen={(skill) => setActivity({ id: Date.now(), skill })} />}
       {tab === 'practice' && (
-        <Practice cards={cards} stats={stats} progress={progress} onPractice={startPractice} onTest={startTest} testSize={testSize} />
+        <Practice cards={cards} stats={stats} progress={progress} onPractice={startPractice} onTest={startTest} fullSize={fullSize} />
       )}
       {tab === 'project' && <ProjectPlan event={event} stages={stages} checks={stats.checks} today={today} onOpen={(skill) => setActivity({ id: Date.now(), skill })} />}
       {tab === 'rehearse' && (
@@ -235,7 +230,7 @@ function Stat({ value, label }) {
 }
 
 /* ── Practice ── */
-function Practice({ cards, stats, progress, onPractice, onTest, testSize }) {
+function Practice({ cards, stats, progress, onPractice, onTest, fullSize }) {
   const seen = cards.filter((card) => progress[card.id])
   return (
     <>
@@ -250,7 +245,7 @@ function Practice({ cards, stats, progress, onPractice, onTest, testSize }) {
           <p className="st-muted">Mixed questions, with answers shown at the end.</p>
           <div className="st-actions">
             <button type="button" className="btn btn-p" onClick={() => onTest(10)}>10 questions</button>
-            <button type="button" className="btn btn-o" onClick={() => onTest(testSize, true)}>Full timed test ({testSize})</button>
+            <button type="button" className="btn btn-o" onClick={() => onTest(fullSize, true)}>Full timed test ({fullSize})</button>
           </div>
         </section>
         <section className="st-panel">

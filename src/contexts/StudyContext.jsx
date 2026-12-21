@@ -165,7 +165,7 @@ export function StudyProvider({ user, event, children }) {
     unsaved.current.log = true
     saveSoon()
   }, [put, saveSoon])
-  const recordTest = useCallback((score, total) => addToLog({ tests: [{ at: new Date().toISOString(), score, total }] }), [addToLog])
+  const recordTest = useCallback((score, total, kind) => addToLog({ tests: [{ at: new Date().toISOString(), score, total, ...(kind && { kind }) }] }), [addToLog])
   const recordRun = useCallback((run) => addToLog({ runs: [{ at: new Date().toISOString(), ...run }] }), [addToLog])
   const saveDraft = useCallback((id, text) => addToLog({ drafts: { [`${eventId}:${id}`]: { at: new Date().toISOString(), text } } }), [addToLog, eventId])
   const saveChecks = useCallback((skill, done) => addToLog({ checks: { [skill]: { at: new Date().toISOString(), done } } }), [addToLog])
