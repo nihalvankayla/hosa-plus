@@ -7,7 +7,6 @@ import { isStageDone, stageDue } from '../../lib/studyPlan.js'
 import Markdown from '../Markdown.jsx'
 
 const WORDS_PER_MINUTE = 135
-const LEVELS = ['Missing', 'Needs work', 'Okay', 'Good', 'Excellent']
 
 /* ── Project plan: stages with target dates ── */
 export function ProjectPlan({ event, stages, checks, today, onOpen }) {
@@ -37,45 +36,6 @@ export function ProjectPlan({ event, stages, checks, today, onOpen }) {
       </ol>
       <p className="st-muted">These steps are a study summary. Check the <a href={event.guide} target="_blank" rel="noreferrer">official guidelines</a> for exact rules and points.</p>
     </>
-  )
-}
-
-/* ── Score yourself against what judges look for ── */
-export function SelfScore({ title, items, onFinish, onExit }) {
-  const [scores, setScores] = useState({})
-  const [saved, setSaved] = useState(false)
-  const rated = Object.keys(scores).length
-  const sum = Object.values(scores).reduce((total, score) => total + score, 0)
-  const percent = Math.round((sum / (items.length * 4)) * 100)
-  const weakest = items.filter((_, i) => scores[i] !== undefined).sort((a, b) => scores[items.indexOf(a)] - scores[items.indexOf(b)]).slice(0, 2)
-
-  if (saved) {
-    return (
-      <div className="st-panel st-session">
-        <div className="ph-eye">{title}</div>
-        <h1>{percent}%</h1>
-        <p className="st-big">Work on these first:</p>
-        <ul className="st-list">{weakest.map(([name, look]) => <li key={name}><strong>{name}</strong><span>{look}</span></li>)}</ul>
-        <div className="st-actions"><button type="button" className="btn btn-p" onClick={onExit}>Done</button></div>
-      </div>
-    )
-  }
-  return (
-    <div className="st-panel st-session">
-      <div className="st-session-top"><div className="ph-eye">Score yourself</div><button type="button" className="st-link" onClick={onExit}>Exit</button></div>
-      <h2>{title}</h2>
-      <p className="st-muted">Watch a recording, or ask a teammate or teacher to be the judge. This is a practice scale, not HOSA&apos;s official points.</p>
-      {items.map(([name, look], index) => (
-        <fieldset className="pj-score" key={name}>
-          <legend>{name}</legend>
-          <p>{look}</p>
-          <div>{LEVELS.map((level, value) => <button type="button" key={level} aria-pressed={scores[index] === value} onClick={() => setScores((current) => ({ ...current, [index]: value }))}>{level}</button>)}</div>
-        </fieldset>
-      ))}
-      <button type="button" className="btn btn-p" disabled={rated < items.length} onClick={() => { onFinish(sum, items.length * 4); setSaved(true) }}>
-        {rated < items.length ? `${items.length - rated} left to score` : 'Save score'}
-      </button>
-    </div>
   )
 }
 

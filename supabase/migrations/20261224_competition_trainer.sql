@@ -239,7 +239,7 @@ begin
   return coalesce((select jsonb_agg(jsonb_build_object('id', m.id, 'title', m.title, 'day', m.day, 'notes', m.notes, 'slots', (
       select jsonb_agg(jsonb_build_object('id', s.id, 'at', to_char(s.starts, 'HH24:MI'), 'room', s.room, 'taken', s.performer is not null, 'mine', s.performer = me, 'judging', s.judge = me,
         'judge', case when s.judge is not null then private.short_name(s.judge) end, 'done', j.done_at is not null)
-        || case when boss or s.performer = me or s.judge = me then jsonb_build_object('performer', case when boss then private.full_name(s.performer) else private.short_name(s.performer) end, 'event_id', s.event_id, 'sheet_id', s.sheet_id) else '{}'::jsonb end
+        || case when s.performer is not null and (boss or s.performer = me or s.judge = me) then jsonb_build_object('performer', case when boss then private.full_name(s.performer) else private.short_name(s.performer) end, 'event_id', s.event_id, 'sheet_id', s.sheet_id) else '{}'::jsonb end
         || case when boss or s.performer = me then jsonb_build_object('total', j.total, 'possible', j.possible) else '{}'::jsonb end
         order by s.starts, s.room)
       from private.mock_slots s left join private.judgings j on j.slot_id = s.id where s.mock_id = m.id)) order by m.day desc)

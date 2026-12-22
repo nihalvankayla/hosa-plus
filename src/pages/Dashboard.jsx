@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import CoachHero from '../components/dashboard/CoachHero.jsx'
 import { usePlanner } from '../contexts/PlannerContext.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { dateLabel, loadPosts, sortEvents } from '../lib/chapter.js'
@@ -53,6 +54,8 @@ function Dashboard() {
         </div>
       </div>
 
+      <CoachHero />
+
       <div className="dash5-ai-wrap">
         <div className="ai-command-bar">
           <div className="command-wave" aria-hidden="true">✦</div>
@@ -84,7 +87,7 @@ function Dashboard() {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 9, overflow: 'hidden' }}>
           <div className="cd2" style={{ flexShrink: 0 }}><div className="cd2-eyebrow">States Competition</div><div className="cd2-num-row"><div className="cd2-num">{countdown.value}</div><div className="cd2-unit">{countdown.unit}</div></div><div className="cd2-event">{COMPETITION.dateLabel}</div><CertificationTrack /></div>
-          <div className="card" style={{ flex: 1, overflow: 'auto' }}><div className="card-hd"><div className="card-title">Study Modes</div><div className="quick-launch-label">Quick Launch</div></div><div className="quick-launch-stack"><QuickLaunch to="/study" label="Study Session" sub={`${metrics.dueCount} cards today`} icon="▣" /><QuickLaunch to={event.kind === 'project' ? '/presentation' : '/testing'} label={event.kind === 'project' ? 'My project' : 'Testing'} sub={event.kind === 'project' ? 'Plan, rehearse, drafts' : 'Daily AI test'} icon="◇" tone="maroon" /><QuickLaunch to="/scenarios" label="Scenario Lab" sub="SOAP · Clinical" icon="◆" /><QuickLaunch to="/study?tab=practice" label="Weak Cards" sub={`${metrics.weakCount} to drill`} icon="◐" tone="maroon" /></div></div>
+          <div className="card" style={{ flex: 1, overflow: 'auto' }}><div className="card-hd"><div className="card-title">Study Modes</div><div className="quick-launch-label">Quick Launch</div></div><div className="quick-launch-stack"><QuickLaunch to="/study" label="Study Session" sub={`${metrics.dueCount} cards today`} icon="▣" /><QuickLaunch to={event.kind === 'project' ? '/warroom' : '/patients'} label={event.kind === 'project' ? 'War Room' : 'Virtual Patients'} sub={event.kind === 'project' ? 'Evidence, charts, portfolio' : 'Save them in time'} icon="◇" tone="maroon" /><QuickLaunch to="/lab" label="Event Lab" sub="Trainers for your event" icon="◆" /><QuickLaunch to="/judge" label="Judge Mode" sub="Real score sheets" icon="◐" tone="maroon" /><QuickLaunch to="/arena" label="Live Arena" sub="Race your chapter" icon="⚡" /></div></div>
         </div>
       </div>
 

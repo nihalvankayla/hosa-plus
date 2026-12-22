@@ -6,7 +6,7 @@
 .pf-cardtop { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 .pf-last { color: var(--navy); font: 600 22px var(--mono); text-align: right; }
 .pf-last small { display: block; color: var(--t2); font: 400 11px 'DM Sans', sans-serif; }
-.btn.pf-light { flex: none; min-width: 92px; background: white; color: var(--navy-d); border: 0; }
+.btn.pf-light { flex: none; min-width: 92px; padding: 0 14px; justify-content: center; text-align: center; white-space: nowrap; background: white; color: var(--navy-d); border: 0; }
 
 .pf-sheet { max-width: 760px; margin: 0 auto; }
 .pf-judgebar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: var(--r); color: white; background: linear-gradient(135deg, #042d47, #095786); box-shadow: 0 6px 20px rgba(4, 45, 71, .25); }

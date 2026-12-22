@@ -43,7 +43,7 @@ export default function PlannerPage() {
       <div className="ph"><div>
         <div className="ph-eye">Organize</div>
         <h1 className="ph-title">My Planner</h1>
-        <div className="ph-sub">Study tasks check themselves off when you finish them in Study Suite.</div>
+        <div className="ph-sub">Linked tasks check themselves off when you finish them.</div>
       </div></div>
 
       <form className="pl-add" onSubmit={add}>
@@ -110,18 +110,18 @@ function TaskCard({ task, today, onToggle, onDate, onFocus, onRemove }) {
   return (
     <article className={`pl-task ${task.pri}${task.done ? ' done' : ''}`}>
       <label>
-        <input type="checkbox" checked={task.done} onChange={onToggle} />
-        <span>{task.title}</span>
+        <input type="checkbox" checked={task.done} disabled={task.mission && task.done} onChange={onToggle} />
+        <span>{task.title}{task.mission && <em className="pl-mission">Chapter mission</em>}</span>
       </label>
       <div className="pl-meta">
-        <span className={isLate ? 'late' : ''}>{task.auto ? 'Done in Study Suite' : task.done ? 'Done' : dueLabel(task.due, today)}</span>
+        <span className={isLate ? 'late' : ''}>{task.auto ? 'Done for you' : task.done ? 'Done' : dueLabel(task.due, today)}</span>
         {!task.done && (
           <>
-            <input type="date" aria-label={`Change date for ${task.title}`} value={task.due || ''} onChange={(e) => onDate(e.target.value)} />
+            {!task.mission && <input type="date" aria-label={`Change date for ${task.title}`} value={task.due || ''} onChange={(e) => onDate(e.target.value)} />}
             {task.link ? <Link to={linkPath(task.link)}>Start</Link> : <button type="button" className="st-link" onClick={onFocus}>Focus</button>}
           </>
         )}
-        <button type="button" className="st-link" onClick={onRemove} aria-label={`Delete ${task.title}`}>Delete</button>
+        {!task.mission && <button type="button" className="st-link" onClick={onRemove} aria-label={`Delete ${task.title}`}>Delete</button>}
       </div>
     </article>
   )

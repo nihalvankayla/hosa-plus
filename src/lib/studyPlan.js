@@ -3,11 +3,17 @@ import { addDays, dayKey, daysBetween } from './studyEngine.js'
 import { weekdayOf } from './planner.js'
 
 /* Study tasks carry a link so they open the right activity and check themselves off:
-   session | test | fulltest | topic:<name> | skill:<id> */
+   session | test | fulltest | topic:<name> | skill:<id>, or a page: lab:<id> | patients | daily | judge | speech */
 export const stageDue = (stage) => addDays(COMPETITION.start, -7 * stage.weeks)
 export const isStageDone = (stage, checks) => (checks[stage.id]?.done.length || 0) >= stage.steps.length
 
-export const linkPath = (link) => `/study?start=${encodeURIComponent(link)}`
+// Links outside Study Suite, such as lab:cpr or judge.
+const PAGES = { lab: (id) => `/lab?t=${id}`, patients: '/patients', daily: '/daily', judge: '/judge', speech: '/speech', warroom: '/warroom', placement: '/placement', mock: '/mock' }
+export function linkPath(link) {
+  const [type, name] = splitLink(link)
+  const page = PAGES[type]
+  return typeof page === 'function' ? page(name) : page || `/study?start=${encodeURIComponent(link)}`
+}
 
 // Week-by-week plan from today to competition, built from the student's real progress.
 export function buildWeeks(today, { topics, runs, checks }, skills) {
@@ -64,7 +70,8 @@ export function weekToTasks(week) {
 
 // The day a linked task was finished in Study Suite, or null if it hasn't been.
 export function linkDoneOn(task, { stats, days, cards, progress, sessionCleared, today }) {
-  const [type, name] = splitLink(task.link)
+  const { link } = task
+  const [type, name] = splitLink(link)
   const after = (item) => item.at > task.createdAt
   if (type === 'session') {
     const answered = days[task.due]?.r || 0
@@ -74,6 +81,12 @@ export function linkDoneOn(task, { stats, days, cards, progress, sessionCleared,
     const test = stats.tests.find((item) => after(item) && (type === 'test' || item.total > 10))
     return test ? dayKey(new Date(test.at)) : null
   }
+  const ran = (match) => { const run = stats.runs.find((item) => match(item.skill) && after(item)); return run ? dayKey(new Date(run.at)) : null }
+  if (type === 'lab') return ran((skill) => skill === link)
+  if (type === 'patients') return ran((skill) => skill.startsWith('patient:'))
+  if (type === 'judge') return ran((skill) => skill.startsWith('sheet:'))
+  if (type === 'speech') return ran((skill) => skill === 'speech')
+  if (type === 'daily' || type === 'placement') { const saved = stats.checks[type]; return saved && after(saved) ? dayKey(new Date(saved.at)) : null }
   if (type === 'skill') {
     const run = stats.runs.find((item) => item.skill === name && after(item))
     const check = stats.checks[name]

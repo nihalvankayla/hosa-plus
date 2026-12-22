@@ -8,6 +8,7 @@
 @import './labs.css';
 @import './warroom.css';
 @import './arena.css';
+@import './coach.css';
 
 body {
   margin: 0;

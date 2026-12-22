@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { call, isNotReady } from '../lib/chapterApi.js'
 import { normalizeTask, normalizeTasks } from '../lib/planner.js'
 import { buildWeeks, linkDoneOn, weekToTasks } from '../lib/studyPlan.js'
 import { readProfileData, saveUserDataToAccount } from '../lib/userDataSync.js'
+import { useChapter } from './ChapterContext.jsx'
 import { useStudy } from './StudyContext.jsx'
 
 const PlannerContext = createContext(null)
@@ -13,6 +15,8 @@ export function PlannerProvider({ user, children }) {
   const { stats, days, cards, progress, plan, skills, today } = useStudy()
   const [tasks, setTasks] = useState(() => readTasks(storageKey))
   const [loaded, setLoaded] = useState(false)
+  const { isMember } = useChapter()
+  const [missions, setMissions] = useState([]) // set by officers, so they aren't saved with the student's own tasks
   const latest = useRef(tasks)
   const changed = useRef(false)
   const timer = useRef(null)
@@ -58,6 +62,25 @@ export function PlannerProvider({ user, children }) {
     return [...current, ...items.filter((item) => !has(item)).map((item) => normalizeTask(item))]
   }), [update])
 
+  useEffect(() => {
+    if (!isMember) return
+    call('my_missions').then(setMissions).catch((error) => { if (!isNotReady(error)) console.error('Could not load missions:', error) })
+  }, [isMember])
+  const finishMission = useCallback((id) => {
+    setMissions((current) => current.map((mission) => (mission.id === id ? { ...mission, done: true, doneNow: true } : mission)))
+    call('finish_mission', { mission: id }).catch((error) => {
+      console.error('Could not finish the mission:', error)
+      setMissions((current) => current.map((mission) => (mission.id === id ? { ...mission, done: false, doneNow: false } : mission)))
+    })
+  }, [])
+  // Finishing the activity finishes the mission. An activity link finishes only once it's done after the mission was set.
+  const doneByWork = missions.find((mission) => !mission.done && linkDoneOn({ link: mission.link, due: today, createdAt: new Date(mission.created_at).toISOString() }, { stats, days, cards, progress, today, sessionCleared: plan.due.length + plan.fresh.length === 0 }))?.id
+  useEffect(() => {
+    if (!doneByWork) return undefined
+    const timer = setTimeout(() => finishMission(doneByWork), 0)
+    return () => clearTimeout(timer)
+  }, [doneByWork, finishMission])
+
   const value = useMemo(() => {
     const context = { stats, days, cards, progress, today, sessionCleared: plan.due.length + plan.fresh.length === 0 }
     const live = tasks
@@ -68,19 +91,22 @@ export function PlannerProvider({ user, children }) {
       // A missed daily session isn't a debt: today's session already includes what's due.
       .filter((task) => task.done || task.link !== 'session' || task.due >= today)
     const week = buildWeeks(today, stats, skills)[0]
+    const assigned = missions.map((mission) => ({ id: `mission:${mission.id}`, title: mission.title, link: mission.link, due: mission.due, cat: 'chapter', pri: 'high', mission: true, done: mission.done, doneOn: mission.done ? (mission.doneNow ? today : '2000-01-01') : null }))
+    const missionOf = (id) => (String(id).startsWith('mission:') ? id.slice(8) : null)
 
     return {
-      tasks: live,
+      tasks: [...assigned, ...live],
+      missions,
       loaded,
       today,
       week,
       isWeekPlanned: Boolean(week) && live.some((task) => task.link && !task.done && task.due > today),
       planWeek: () => addTasks(weekToTasks(week)),
       addTask: (task) => addTasks([task]),
-      editTask: (id, fields) => update((current) => current.map((task) => (task.id === id ? { ...task, ...fields } : task))),
+      editTask: (id, fields) => (missionOf(id) ? fields.done && finishMission(missionOf(id)) : update((current) => current.map((task) => (task.id === id ? { ...task, ...fields } : task)))),
       removeTask: (id) => update((current) => current.filter((task) => task.id !== id)),
     }
-  }, [addTasks, cards, days, loaded, plan, progress, skills, stats, tasks, today, update])
+  }, [addTasks, cards, days, finishMission, loaded, missions, plan, progress, skills, stats, tasks, today, update])
 
   return <PlannerContext.Provider value={value}>{children}</PlannerContext.Provider>
 }

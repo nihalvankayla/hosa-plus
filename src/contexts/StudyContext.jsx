@@ -149,11 +149,12 @@ export function StudyProvider({ user, event, children }) {
     }
   }, [flush, retry])
 
-  const recordAnswer = useCallback((card, result) => {
+  // Cards seen in the placement test don't use up the day's new cards.
+  const recordAnswer = useCallback((card, result, { placement = false } = {}) => {
     const previous = live.current.progress[card.id]
     const row = applyAnswer(previous, result, { userId, eventId, cardId: card.id })
     put('progress', { ...live.current.progress, [card.id]: row })
-    put('log', logAnswer(live.current.log, { correct: result === 'correct', isNew: !previous }))
+    put('log', logAnswer(live.current.log, { correct: result === 'correct', isNew: !previous && !placement }))
     unsaved.current.cards.add(card.id)
     unsaved.current.log = true
     setToday(dayKey())

@@ -5,9 +5,10 @@ import { useStudy } from '../contexts/StudyContext.jsx'
 import { SQT1_EVENTS } from '../data/events.js'
 import { loadSheets } from '../data/sheets.js'
 import { call, chapterError } from '../lib/chapterApi.js'
+import { openTicket } from '../lib/judging.js'
 import { percentOf } from '../lib/scores.js'
 import { dayKey } from '../lib/studyEngine.js'
-import { LiveSheet, openTicket } from './JudgeMode.jsx'
+import { LiveSheet } from './JudgeMode.jsx'
 
 const eventName = (id) => SQT1_EVENTS.find((event) => event.id === id)?.name || id
 const time = (text) => {

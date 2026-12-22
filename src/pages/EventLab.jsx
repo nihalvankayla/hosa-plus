@@ -11,28 +11,12 @@ import { DebateFloor, ProblemRoom, Spelldown } from '../components/labs/Rooms.js
 import VitalsTrainer from '../components/labs/VitalsTrainer.jsx'
 import WordForge from '../components/labs/WordForge.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
+import { TRAINERS } from '../data/trainers.js'
 
-const NURSING = ['clinical-nursing', 'nursing-assisting']
-const RESCUE = ['cpr-first-aid', 'emergency-medical-technician']
-// Every trainer is open to everyone. `events` decides which ones a student sees first.
-const TRAINERS = [
-  ['codeblue', 'Code Blue', 'Answer fast to keep the heart beating', '♥', CodeBlue, 'all'],
-  ['linkup', 'Link Up', 'Sort 16 terms into 4 hidden groups', '⧉', LinkUp, 'all'],
-  ['bench', 'Biotech Bench', 'Read gels and dial micropipettes', '⚗', BiotechBench, ['biotechnology', 'clinical-laboratory-science', 'forensic-science']],
-  ['math', 'Endless Math', 'New dosage and lab problems every time', '∑', MathLab, ['medical-math', 'pharmacology', 'pharmacy-science', 'biotechnology', 'clinical-laboratory-science', ...NURSING]],
-  ['cpr', 'CPR Rhythm Trainer', 'Your phone feels your compressions', '⚡', CprTrainer, [...RESCUE, 'sports-medicine', ...NURSING]],
-  ['vitals', 'Vitals Trainer', 'Hear a blood pressure and read the gauge', '◴', VitalsTrainer, [...NURSING, 'emergency-medical-technician', 'sports-medicine', 'occupational-therapy', 'phlebotomy']],
-  ['words', 'Word Forge', 'Build and decode medical words', '⌘', WordForge, ['medical-terminology', 'medical-spelling', 'medical-reading', 'dental-terminology', 'pathophysiology', 'human-growth-development', 'surgical-technologist']],
-  ['evidence', 'Evidence Room', 'Solve three murder cases', '⌕', EvidenceRoom, ['forensic-science']],
-  ['spatter', 'Spatter Angles', 'Calculate the angle of impact', '◭', Spatter, ['forensic-science']],
-  ['debate', 'Debate Floor', 'Coin toss, six speeches, argument map', '⚔', DebateFloor, ['biomedical-debate', 'medical-law-ethics', 'health-policy-writing', 'researched-persuasive-writing']],
-  ['problem', 'Problem Room', 'Secret problem, 15 minutes to solve it', '✉', ProblemRoom, ['creative-problem-solving', 'medical-innovation']],
-  ['draw', 'Order of Draw', 'Fill tubes in the right order', '▮', OrderOfDraw, ['phlebotomy', 'clinical-laboratory-science', 'clinical-nursing']],
-  ['triage', 'Triage Rush', '15 seconds to tag each patient', '⚑', Triage, [...RESCUE]],
-  ['angles', 'Joint Angles', 'Read joints like a goniometer', '∠', JointAngles, ['sports-medicine', 'occupational-therapy']],
-  ['spelldown', 'Spelldown', 'Hear it, spell it, two minutes a word', '✎', Spelldown, ['medical-spelling', 'medical-terminology']],
-  ['pictures', 'Picture ID', 'Name real equipment from photos', '▣', PictureId, ['clinical-laboratory-science', 'pharmacy-science', 'surgical-technologist', 'veterinary-science', 'biomedical-equipment', 'biotechnology']],
-]
+const SCREENS = {
+  codeblue: CodeBlue, linkup: LinkUp, bench: BiotechBench, math: MathLab, cpr: CprTrainer, vitals: VitalsTrainer, words: WordForge, evidence: EvidenceRoom, spatter: Spatter,
+  debate: DebateFloor, problem: ProblemRoom, draw: OrderOfDraw, triage: Triage, angles: JointAngles, spelldown: Spelldown, pictures: PictureId,
+}
 
 export default function EventLab() {
   const { event, stats, ready, recordRun, flush } = useStudy()
@@ -42,10 +26,10 @@ export default function EventLab() {
   const finish = useCallback((done, total, seconds) => { recordRun({ skill: `lab:${openId}`, done, total, seconds }); flush() }, [flush, openId, recordRun])
 
   if (open) {
-    const Trainer = open[4]
+    const Trainer = SCREENS[openId]
     return <Page>{ready ? <Trainer key={openId} onFinish={finish} onExit={() => setParams({})} /> : <p className="st-muted">Loading...</p>}</Page>
   }
-  const mine = TRAINERS.filter(([, , , , , events]) => events === 'all' || events.includes(event.id))
+  const mine = TRAINERS.filter(([, , , , events]) => events === 'all' || events.includes(event.id))
   const others = TRAINERS.filter((trainer) => !mine.includes(trainer))
   const card = ([id, name, text, icon]) => {
     const runs = stats.runs.filter((run) => run.skill === `lab:${id}`)

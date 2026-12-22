@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import Board from '../components/officers/Board.jsx'
+import { Meetings, Missions, Readiness } from '../components/officers/Mission.jsx'
 import Reports from '../components/officers/Reports.jsx'
 import { useAccount } from '../contexts/AccountContext.jsx'
 import { SQT1_EVENTS } from '../data/events.js'
@@ -8,7 +9,7 @@ import { FILTERS, filterStudents, toCsv } from '../lib/roster.js'
 import { supabase } from '../lib/supabaseClient.js'
 
 const DAY = 86400000
-const TABS = [['directory', 'Students'], ['stats', 'Chapter stats'], ['notes', 'Notes'], ['events', 'Upcoming events'], ['reports', 'Reported cards']]
+const TABS = [['ready', 'Readiness'], ['missions', 'Missions'], ['meetings', 'Meetings'], ['directory', 'Students'], ['stats', 'Chapter stats'], ['notes', 'Notes'], ['events', 'Upcoming events'], ['reports', 'Reported cards']]
 
 const eventName = (id) => SQT1_EVENTS.find((event) => event.id === id)?.name || id
 const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0)
@@ -31,7 +32,7 @@ export default function Officers() {
 }
 
 function OfficerDashboard({ isLead }) {
-  const [tab, setTab] = useState('directory')
+  const [tab, setTab] = useState('ready')
   const [students, setStudents] = useState(null)
   const [message, setMessage] = useState(null) // { text, bad }
 
@@ -75,12 +76,15 @@ function OfficerDashboard({ isLead }) {
       <div className="ph"><div>
         <div className="ph-eye">Officers</div>
         <h1 className="ph-title">Officer dashboard</h1>
-        <div className="ph-sub">You can see progress, but never what students write in AI Hub, My Planner, drafts, or team tasks.</div>
+        <div className="ph-sub">You can see progress and scores, but never what students write in AI Hub, My Planner, drafts, or the War Room.</div>
       </div></div>
       {message && <p className={message.bad ? 'st-error' : 'st-muted'} role="status">{message.text}</p>}
       <div className="st-tabs" role="tablist" aria-label="Officer dashboard">
         {TABS.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{label}</button>)}
       </div>
+      {tab === 'ready' && <Readiness />}
+      {tab === 'missions' && <Missions />}
+      {tab === 'meetings' && <Meetings />}
       {tab === 'directory' && <Directory students={students} isLead={isLead} onRefresh={load} onReset={resetEvent} onOfficer={setOfficer} />}
       {tab === 'stats' && <ChapterStats students={students} />}
       {tab === 'notes' && <Board key="note" kind="note" />}

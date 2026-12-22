@@ -16,6 +16,7 @@ const Patients = lazyPage(() => import('./pages/Patients.jsx'))
 const WarRoom = lazyPage(() => import('./pages/WarRoom.jsx'))
 const Arena = lazyPage(() => import('./pages/Arena.jsx'))
 const DailyDiagnosis = lazyPage(() => import('./pages/DailyDiagnosis.jsx'))
+const Placement = lazyPage(() => import('./pages/Placement.jsx'))
 const JudgeMode = lazyPage(() => import('./pages/JudgeMode.jsx'))
 const MockStates = lazyPage(() => import('./pages/MockStates.jsx'))
 const SpeechCoach = lazyPage(() => import('./pages/SpeechCoach.jsx'))
@@ -82,12 +83,14 @@ function App() {
         <Route path="/warroom" element={<WarRoom />} />
         <Route path="/arena" element={<Arena />} />
         <Route path="/daily" element={<DailyDiagnosis />} />
+        <Route path="/placement" element={<Placement />} />
         <Route path="/judge" element={<JudgeMode />} />
         <Route path="/mock" element={<MockStates />} />
         <Route path="/speech" element={<SpeechCoach />} />
         <Route path="/account" element={<Account />} />
         <Route path="/help" element={<Help />} />
         <Route path="/officers" element={<Officers />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route>
     </Routes>
   )

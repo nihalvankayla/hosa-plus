@@ -190,12 +190,6 @@
 .pj-stages small { color: var(--t2); font-size: 12.5px; }
 .pj-next { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 2px solid var(--navy); }
 .pj-next p { margin: 0; }
-.pj-score { margin-bottom: 16px; padding-bottom: 14px; border: 0; border-bottom: 1px solid var(--ln2); }
-.pj-score legend { color: var(--t1); font-size: 15px; font-weight: 600; }
-.pj-score p { margin: 2px 0 8px; color: var(--t2); font-size: 13px; }
-.pj-score > div { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-.pj-score button { min-height: 44px; padding: 4px; border: 1px solid var(--navy-border); border-radius: 8px; background: white; color: var(--t2); font-size: 12px; cursor: pointer; }
-.pj-score button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: white; }
 .pj-draft { line-height: 1.7; resize: vertical; }
 .pj-guide { border-bottom: 1px solid var(--ln2); }
 .pj-guide summary { min-height: 44px; padding: 11px 0; font-weight: 600; cursor: pointer; }

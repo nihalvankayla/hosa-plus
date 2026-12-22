@@ -1,17 +1,26 @@
 import { useCallback, useEffect, useState } from 'react'
+import CheckIn from '../components/CheckIn.jsx'
+import { JoinChapter } from '../components/MembersOnly.jsx'
 import { usePlanner } from '../contexts/PlannerContext.jsx'
 import { useAccount } from '../contexts/AccountContext.jsx'
+import { useChapter } from '../contexts/ChapterContext.jsx'
 import { EVENT_TYPES, loadPosts, loadTeam, sortEvents, sortNotes, teamAction, teamError } from '../lib/chapter.js'
 import { dueLabel } from '../lib/planner.js'
 import { dayKey } from '../lib/studyEngine.js'
 
 export default function Collaborators() {
   const { event } = useAccount()
+  const { status } = useChapter()
   return (
     <div id="v-collaborators" className="view active st">
       <div className="ph"><div><div className="ph-eye">Collaborators</div><h1 className="ph-title">Your chapter{event.team ? ' and team' : ''}</h1></div></div>
-      {event.team && <Team event={event} />}
-      <ChapterBoard />
+      {status === 'visitor' ? <JoinChapter what="chapter news, dates, teams, and meeting check-in" /> : (
+        <>
+          <CheckIn />
+          {event.team && <Team event={event} />}
+          <ChapterBoard />
+        </>
+      )}
     </div>
   )
 }

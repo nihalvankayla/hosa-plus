@@ -98,11 +98,24 @@ function Choice({ card, pool, isRetry, onAnswer, onNext }) {
   const [question] = useState(() => makeQuestion(card, pool))
   const [label] = useState(isRetry ? 'Try again' : card.topic)
   const [picked, setPicked] = useState(null)
+  const report = useRef({ owed: false, onAnswer })
+  useEffect(() => { report.current.onAnswer = onAnswer })
+  // Leaving before pressing Next still counts a right answer.
+  useEffect(() => {
+    const last = report.current
+    return () => { if (last.owed) last.onAnswer('correct') }
+  }, [])
 
   function pick(option) {
     if (picked !== null) return
     setPicked(option)
-    onAnswer(option === question.answer ? 'correct' : 'wrong')
+    // A right answer waits for Next, in case it was a guess.
+    if (option === question.answer) report.current.owed = true
+    else onAnswer('wrong')
+  }
+  function settle(result) {
+    if (report.current.owed) { report.current.owed = false; onAnswer(result) }
+    onNext()
   }
 
   useKeys((key) => {
@@ -115,7 +128,7 @@ function Choice({ card, pool, isRetry, onAnswer, onNext }) {
       <span className="st-tag">{label}</span>
       <h2 className="st-question">{question.prompt}</h2>
       <Options question={question} picked={picked} onPick={pick} />
-      {picked !== null && <Feedback card={card} correct={picked === question.answer} onNext={onNext} />}
+      {picked !== null && <Feedback card={card} correct={picked === question.answer} onNext={() => settle('correct')} onGuess={() => settle('almost')} />}
     </>
   )
 }
@@ -200,26 +213,26 @@ function Spell({ card, onAnswer, onNext }) {
   )
 }
 
-function Feedback({ card, correct, onNext }) {
+function Feedback({ card, correct, onNext, onGuess }) {
   return (
     <div className={`st-feedback ${correct ? 'right' : 'wrong'}`} role="status">
       <strong>{correct ? 'Correct' : "Not quite. You'll see this one again shortly."}</strong>
       <p><b>{card.term}</b>{card.term.endsWith('?') || card.term.endsWith('.') ? ' ' : ': '}{card.definition}</p>
       {card.why && <p>{card.why}</p>}
-      <NextButton onClick={onNext}>Next</NextButton>
+      <NextButton onClick={onNext} extra={correct && onGuess && <button type="button" className="btn btn-o" onClick={onGuess}>I was guessing</button>}>Next</NextButton>
       <ReportCard card={card} />
     </div>
   )
 }
 
-function NextButton({ onClick, children }) {
+function NextButton({ onClick, extra, children }) {
   const ref = useRef(null)
   // Focus it so Enter moves on, and scroll it into view on small screens.
   useEffect(() => {
     ref.current?.focus({ preventScroll: true })
     ref.current?.scrollIntoView({ block: 'nearest' })
   }, [])
-  return <div className="st-actions"><button type="button" ref={ref} className="btn btn-p" onClick={onClick}>{children}</button></div>
+  return <div className="st-actions"><button type="button" ref={ref} className="btn btn-p" onClick={onClick}>{children}</button>{extra}</div>
 }
 
 function useKeys(handler) {

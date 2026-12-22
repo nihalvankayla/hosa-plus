@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import EventInfo from '../components/study/EventInfo.jsx'
 import PracticeTest from '../components/study/PracticeTest.jsx'
-import { Drafts, ProjectPlan, SelfScore } from '../components/study/ProjectPanels.jsx'
+import { Drafts, ProjectPlan } from '../components/study/ProjectPanels.jsx'
 import { SkillList, SkillPractice } from '../components/study/SkillPractice.jsx'
 import StudySession from '../components/study/StudySession.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
@@ -23,7 +23,6 @@ export default function Study({ suite = 'study' }) {
     ? [['project', 'Project'], ['rehearse', 'Rehearse'], ['drafts', 'Drafts']]
     : [['today', 'Today'], ['practice', isProject ? 'Quiz' : 'Practice'], ...(!isProject && skills.length ? [['round2', event.round2.tab]] : []), ['progress', 'Progress'], ['cards', 'Cards']]
   const [firstTab] = tabs[0]
-  const scoreName = (rubric) => `score:${event.id}:${rubric[0]}`
   const [params, setParams] = useSearchParams()
   const [activity, setActivity] = useState(null)
   const tab = tabs.some(([id]) => id === params.get('tab')) ? params.get('tab') : firstTab
@@ -67,7 +66,6 @@ export default function Study({ suite = 'study' }) {
     return (
       <Page event={event} suite={suite}>
         {activity.skill && ((activity.skill.keep && waiting) || <SkillPractice key={activity.id} skill={activity.skill} checks={stats.checks} onFinish={recordRun} onCheck={saveChecks} onExit={exit} />)}
-        {activity.rubric && <SelfScore key={activity.id} title={activity.rubric[0]} items={activity.rubric[1]} onFinish={(done, total) => recordRun({ skill: scoreName(activity.rubric), done, total, seconds: 0 })} onExit={exit} />}
         {activity.questions && <PracticeTest key={activity.id} cards={activity.questions} pool={cards} seconds={activity.seconds} onAnswer={recordAnswer} onFinish={recordTest} onExit={exit} />}
         {activity.steps && (
             <StudySession key={activity.id} title={activity.title} steps={activity.steps} pool={cards} onAnswer={recordAnswer} onExit={exit}>
@@ -96,13 +94,10 @@ export default function Study({ suite = 'study' }) {
         <>
           <SkillList event={event} skills={skills.filter((skill) => !skill.keep)} runs={stats.runs} checks={stats.checks} onOpen={(skill) => setActivity({ id: Date.now(), skill })} />
           <section className="st-panel">
-            <h3>Score yourself like a judge</h3>
-            <div className="st-topics">
-              {rubrics.map((rubric) => {
-                const last = stats.runs.findLast((run) => run.skill === scoreName(rubric))
-                return <button type="button" key={rubric[0]} onClick={() => setActivity({ id: Date.now(), rubric })}><span>{rubric[0]}</span><small>{last ? `Last score ${Math.round((last.done / last.total) * 100)}%` : `${rubric[1].length} things judges look for`}</small></button>
-              })}
-            </div>
+            <h3>Get judged</h3>
+            <p className="st-muted">Present to a partner while they score you with HOSA&apos;s point values, or check your timing and filler words by yourself.</p>
+            <div className="st-actions"><Link className="btn btn-p" to="/judge">Open Judge Mode</Link><Link className="btn btn-o" to="/speech">Open Speech Coach</Link></div>
+            {rubrics.map(([name, items]) => <details className="pj-guide" key={name}><summary>What judges look for: {name}</summary><ul>{items.map(([item, look]) => <li key={item}><strong>{item}:</strong> {look}</li>)}</ul></details>)}
           </section>
         </>
       )}

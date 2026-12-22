@@ -7,6 +7,7 @@ import { useChapter } from '../contexts/ChapterContext.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { loadSheets, possible } from '../data/sheets.js'
 import { call, chapterError, isNotReady } from '../lib/chapterApi.js'
+import { openTicket } from '../lib/judging.js'
 import { attemptsAt, percentOf } from '../lib/scores.js'
 
 const shown = (error) => Object.assign(error, { shown: chapterError(error) })
@@ -56,9 +57,14 @@ export default function JudgeMode() {
     }
   }
 
+  const finished = useCallback((judging) => {
+    recordRun({ skill: `sheet:${judging.sheet_id}`, done: judging.total, total: judging.possible, seconds: judging.seconds || 0 })
+    setView({ name: 'result', judging })
+  }, [recordRun])
+
   const home = () => { setView({ name: 'home' }); setError('') }
   if (view.name === 'self') return <Page><ScoreSheet key={view.sheet.id} sheet={view.sheet} onExit={home} onSubmit={(...args) => saveSelf(view.sheet, ...args)} /></Page>
-  if (view.name === 'waiting') return <Page><Waiting {...view} load={load} onDone={(judging) => setView({ name: 'result', judging })} onExit={home} /></Page>
+  if (view.name === 'waiting') return <Page><Waiting {...view} load={load} onDone={finished} onExit={home} /></Page>
   if (view.name === 'result') {
     return (
       <Page>
@@ -164,14 +170,6 @@ export function JudgeSomeone() {
       <button type="submit" className="btn btn-p" disabled={code.replace(/[^a-z0-9]/gi, '').length !== 6}>Start judging</button>
     </form>
   )
-}
-
-// A ticket is what the judge gets back: whose performance, and which sheet to load.
-export async function openTicket(name, args) {
-  const ticket = await call(name, args)
-  const sheet = (await loadSheets(ticket.event_id)).find((item) => item.id === ticket.sheet_id)
-  if (!sheet) throw Object.assign(new Error('missing sheet'), { shown: 'That score sheet could not be found. Refresh the page and try again.' })
-  return { ...ticket, sheet }
 }
 
 export function LiveSheet({ ticket, onDone, onExit }) {
