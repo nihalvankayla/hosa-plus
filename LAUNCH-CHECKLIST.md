@@ -2,14 +2,9 @@
 
 For the January launch. Do these in order. Nothing here needs coding.
 
-## 0. Finish the database update (2 minutes)
+## 0. Database update
 
-The team features stay on "Almost ready" until this is done. Everything else already works.
-
-1. In Supabase, open your project, then **SQL Editor > New query**.
-2. Paste everything from `supabase/migrations/20261224_competition_trainer.sql` and press **Run**. It should say "Success".
-3. Start another new query, paste everything from `supabase/migrations/20261225_members_only.sql`, and press **Run**.
-
+- [x] Done December 21, 2026. Team features are on.
 - [ ] Open **Officers > Readiness**. You should see your **chapter code**. Officers are members automatically.
 
 ## 1. Check it yourself (10 minutes)
