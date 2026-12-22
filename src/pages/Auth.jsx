@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import { authErrorMessage } from '../lib/authErrors.js'
+import { isSchoolEmail, SCHOOL_EMAIL_MESSAGE } from '../lib/schoolEmail.js'
 import { supabase } from '../lib/supabaseClient.js'
 
 function Auth() {
@@ -20,6 +21,7 @@ function Auth() {
 
   const isSignup = mode === 'signup'
   const isReset = mode === 'forgot' || mode === 'code'
+  const usesSchool = isSignup && isSchoolEmail(email)
   const labels = { signin: 'Log in', signup: 'Create account', forgot: 'Email me a code', code: 'Continue' }
 
   function switchTo(next) {
@@ -29,7 +31,7 @@ function Auth() {
   }
 
   function request() {
-    if (mode === 'signup') return supabase.auth.signUp({ email, password, options: { data: { full_name: fullName } } })
+    if (mode === 'signup') return supabase.auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo: window.location.origin } })
     if (mode === 'forgot') return supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })
     // A correct code logs the student in and opens the new-password screen (see AuthContext).
     if (mode === 'code') return supabase.auth.verifyOtp({ email, token: code, type: 'recovery' })
@@ -38,15 +40,18 @@ function Auth() {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    // The note under the email box already says why.
+    if (usesSchool) { setStatus(''); event.currentTarget.querySelector('input[type=email]').focus(); return }
     setSubmitting(true)
     setStatus('')
 
-    const { error } = await request()
+    const { data, error } = await request()
 
     setSubmitting(false)
 
     if (error) {
-      setStatus(authErrorMessage(error))
+      const stuck = error.code === 'email_not_confirmed' && isSchoolEmail(email)
+      setStatus(stuck ? 'Your school probably blocked our email, so this account can\'t be used. Tap Sign up and make a new one with a personal email.' : authErrorMessage(error))
       return
     }
 
@@ -55,7 +60,8 @@ function Auth() {
       setStatus('If that email has an account, a code is on its way. It can take a few minutes, so check spam too.')
       return
     }
-    setStatus(isSignup ? 'Account created.' : 'Signed in.')
+    // Without a session, the student still has to open the link we emailed.
+    setStatus(!isSignup ? 'Signed in.' : data.session ? 'Account created.' : `Almost done! We sent an email to ${email}. Open it and tap the link, then come back and log in. Check spam if you don't see it.`)
   }
 
   return (
@@ -122,9 +128,16 @@ function Auth() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 className="w-full rounded-md border border-[#d9d3c6] bg-white px-3 py-3 text-base outline-none focus:border-[#095786]"
-                placeholder="student@school.org"
+                placeholder="yourname@gmail.com"
+                aria-invalid={usesSchool}
+                aria-describedby={isSignup ? 'email-note' : undefined}
                 required
               />
+              {isSignup && (
+                <span id="email-note" role={usesSchool ? 'alert' : undefined} className={`mt-2 block rounded-md border px-3 py-2 text-sm leading-6 ${usesSchool ? 'border-[#ae0000] bg-[#fef2f2] text-[#8a0505]' : 'border-[#e5c264] bg-[#fff8e1] text-[#5c4303]'}`}>
+                  {usesSchool ? SCHOOL_EMAIL_MESSAGE : <><strong>Use your personal email, not your school email.</strong> Schools often block the email you need to finish signing up.</>}
+                </span>
+              )}
             </label>
           )}
 
