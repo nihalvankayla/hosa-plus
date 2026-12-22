@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import Board from '../components/officers/Board.jsx'
+import ChangeMyEvent from '../components/officers/ChangeMyEvent.jsx'
 import EventTools from '../components/officers/EventTools.jsx'
 import { Meetings, Missions, Readiness } from '../components/officers/Mission.jsx'
 import Reports from '../components/officers/Reports.jsx'
@@ -152,7 +153,7 @@ function Directory({ students, isLead, onRefresh, onReset, onOfficer }) {
                 <td>{student.answers ? `${percent(student.answers_right, student.answers)}%` : '–'}</td>
                 <td>{student.ai_questions}</td>
                 <td>
-                  {student.event_id && <button type="button" className="st-link" onClick={() => onReset(student)}>Reset event</button>}
+                  {student.event_id && (student.id === user.id ? <ChangeMyEvent /> : <button type="button" className="st-link" onClick={() => onReset(student)}>Reset event</button>)}
                   {isLead && student.id !== user.id && student.confirmed && <button type="button" className="st-link" onClick={() => onOfficer(student, !student.is_officer)}>{student.is_officer ? 'Remove officer' : 'Make officer'}</button>}
                 </td>
               </tr>

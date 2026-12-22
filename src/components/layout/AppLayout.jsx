@@ -36,7 +36,7 @@ function Account({ user }) {
   }, [])
   const preview = account?.officer ? SQT1_EVENTS.find((item) => item.id === previewId && item.id !== account.event?.id) : null
   const event = account?.event && (preview || account.event)
-  const value = useMemo(() => ({ user, event, officer: account?.officer || null, isPreview: Boolean(preview), ownEvent: account?.event, setPreview }), [account, event, preview, setPreview, user])
+  const value = useMemo(() => ({ user, event, officer: account?.officer || null, isPreview: Boolean(preview), ownEvent: account?.event, setPreview, reload: load }), [account, event, load, preview, setPreview, user])
   if (!event) return <ChooseEvent status={failed ? 'error' : account ? 'ready' : 'loading'} user={user} reload={load} />
 
   return (

@@ -1,19 +1,20 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import ChangeMyEvent from '../components/officers/ChangeMyEvent.jsx'
 import { useAccount } from '../contexts/AccountContext.jsx'
 import { authErrorMessage } from '../lib/authErrors.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { updateProfileData } from '../lib/userDataSync.js'
 
 export default function Account() {
-  const { user, event, officer } = useAccount()
+  const { user, ownEvent, officer } = useAccount()
   return (
     <div id="v-account" className="view active st">
       <div className="ph"><div><div className="ph-eye">My account</div><h1 className="ph-title">{user.user_metadata?.full_name || 'Your account'}</h1></div></div>
       <section className="st-panel">
         <ul className="st-facts">
           <li><strong>Email:</strong> {user.email}</li>
-          <li><strong>Event:</strong> {event.name}. Only an officer can change this.</li>
+          <li><strong>Event:</strong> {ownEvent.name}. {officer ? <ChangeMyEvent /> : 'Only an officer can change this.'}</li>
           {officer && <li><strong>Role:</strong> {officer.is_lead ? 'Lead officer' : 'Officer'}</li>}
         </ul>
         <p className="st-muted">See <Link to="/help">who can see what</Link> on the Help page.</p>
