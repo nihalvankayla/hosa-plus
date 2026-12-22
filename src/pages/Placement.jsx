@@ -83,7 +83,7 @@ function Result({ study, questions, answers }) {
         <div className="st-weights">{topics.map(([name, topic]) => <div key={name}><span>{name}</span><div className="st-bar"><span style={{ width: `${(topic.right / topic.count) * 100}%` }} /></div><strong>{topic.right}/{topic.count}</strong></div>)}</div>
         {unaware > 0 && <p><strong>Watch these:</strong> you were sure about {unaware} {unaware === 1 ? 'answer that was' : 'answers that were'} wrong. Those hurt most on test day because you won&apos;t double-check them. They&apos;re now first in your reviews.</p>}
         <p className="st-muted">This is an estimate from a short test. It gets more accurate as you study.</p>
-        <div className="st-actions">{!isWeekPlanned && <button type="button" className="btn btn-p" disabled={!loaded} onClick={planWeek}>Plan my week</button>}<Link className="btn btn-o" to="/">Back to home</Link></div>
+        <div className="st-actions">{!isWeekPlanned && <button type="button" className="btn btn-p" disabled={!loaded} onClick={planWeek}>Plan my week</button>}<Link className="btn btn-o" to="/coach">See my next step</Link></div>
       </section>
     </>
   )

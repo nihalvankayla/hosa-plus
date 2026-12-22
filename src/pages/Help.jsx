@@ -30,7 +30,7 @@ export default function Help() {
       <div className="ph"><div><div className="ph-eye">Help</div><h1 className="ph-title">How HOSA+ works</h1></div></div>
       <section className="st-panel">
         <h3>Your tools for {event.name}</h3>
-        <p className="st-muted">Not sure where to start? Your home screen always shows the most useful next step.</p>
+        <p className="st-muted">Not sure where to start? My Coach always shows the most useful next step.</p>
         <ul className="hp-tools">{tools.map((tool) => <li key={tool.path}><Link to={tool.path}><strong>{tool.name}</strong><span>{tool.text}</span></Link></li>)}</ul>
         <p className="st-muted">The <a href={event.guide} target="_blank" rel="noreferrer">official {event.name} guidelines</a> always come first. If the app and the guidelines disagree, follow the guidelines and tell an officer. If a card looks wrong, use "Report a mistake" under it.</p>
       </section>

@@ -23,7 +23,7 @@ test('students only see tools that fit their event', () => {
     const mine = paths(item.id)
     assert.equal(mine.includes('/project'), item.kind === 'project', item.id)
     assert.equal(mine.includes('/testing'), item.kind !== 'project', item.id)
-    assert.ok(mine.length <= 15, `${item.id} has ${mine.length} menu items`)
+    assert.ok(mine.length <= 16, `${item.id} has ${mine.length} menu items`)
     assert.ok(mainTool(item).name && mainTool(item).path.startsWith('/'))
     toolsFor(item).forEach((tool) => assert.ok(typeof tool.name === 'string' && typeof tool.text === 'string'))
   })

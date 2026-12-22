@@ -1,4 +1,4 @@
-// Which event gets which tool. The menu, home screen, missions, and Help all read this, so a
+// Which event gets which tool. The menu, home screen, My Coach, missions, and Help all read this, so a
 // student only ever sees tools made for what their event tests.
 import { PROJECTS } from './projects.js'
 import { trainersFor } from './trainers.js'
@@ -17,7 +17,8 @@ export const hasTeam = (event) => Boolean(event.team)
 
 // [path, name, icon, menu section, who gets it, what it does]
 const TOOLS = [
-  ['/dashboard', 'Command Center', '▦', 'Home', () => true, 'Your score, your next step, and your countdown'],
+  ['/dashboard', 'Command Center', '▦', 'Home', () => true, 'Your progress, chapter dates, and countdown'],
+  ['/coach', 'My Coach', '➤', 'Home', () => true, 'What to do next and where you stand'],
   ['/planner', 'My Planner', '⌗', 'Home', () => true, 'Tasks and dates'],
   ['/project', (event) => PROJECTS[event.id].name, '⬢', 'Build', isProject, (event) => PROJECTS[event.id].line],
   ['/study', (event) => (isProject(event) ? 'Topic Cards' : 'Study Suite'), '▧', 'Learn', () => true, 'Cards that come back right before you forget them'],
@@ -43,7 +44,7 @@ export const toolsFor = (event, officer = null) => TOOLS
   .map(([path, name, icon, section, , text]) => ({ path, name: read(name, event), icon, section, text: read(text, event) }))
 export const hasTool = (event, path) => toolsFor(event).some((tool) => tool.path === path)
 
-// The one tool made most specifically for an event, shown on the home screen.
+// The one tool made most specifically for an event, shown on My Coach.
 export function mainTool(event) {
   const tools = toolsFor(event)
   const pick = ['/project', '/books', '/patients', '/lab', '/scenarios', '/testing'].map((path) => tools.find((tool) => tool.path === path)).find(Boolean)

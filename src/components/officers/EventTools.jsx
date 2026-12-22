@@ -3,7 +3,7 @@ import { SQT1_EVENTS } from '../../data/events.js'
 import { toolsFor } from '../../data/tools.js'
 import { trainersFor } from '../../data/trainers.js'
 
-const SAME = ['/dashboard', '/planner', '/study', '/testing', '/study-plan', '/analytics', '/arena', '/help', '/collaborators', '/mock'] // everyone's basics
+const SAME = ['/dashboard', '/coach', '/planner', '/study', '/testing', '/study-plan', '/analytics', '/arena', '/help', '/collaborators', '/mock'] // everyone's basics
 
 // What each event gets, so officers can answer "what does the app do for me?" and try it themselves.
 export default function EventTools() {

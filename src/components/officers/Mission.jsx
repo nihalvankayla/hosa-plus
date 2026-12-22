@@ -77,7 +77,7 @@ export function Meetings() {
         {open.map((meeting) => (
           <div className="mc-live" key={meeting.id}>
             <span>{meeting.title} check-in</span><strong>{meeting.code}</strong>
-            <span>{meeting.names.length} checked in. Members type this on their home screen.</span>
+            <span>{meeting.names.length} checked in. Members type this in My Coach, under "At a meeting?".</span>
             <button type="button" className="st-link" onClick={() => run('officer_close_meeting', { meeting: meeting.id })}>Close check-in</button>
             <ul className="mc-names">{meeting.names.map((name, index) => <li key={name + index}>{name}</li>)}</ul>
           </div>
@@ -134,7 +134,7 @@ export function Missions() {
     <div className="st-grid two">
       <section className="st-panel">
         <div className="st-session-top"><h3>This week&apos;s missions</h3><button type="button" className="st-link" onClick={load}>Refresh</button></div>
-        {current.length ? <ul className="bd-tasks">{current.map(row)}</ul> : <p className="st-muted">None yet. Missions show up on each member&apos;s home screen and planner, and check themselves off when the work is done.</p>}
+        {current.length ? <ul className="bd-tasks">{current.map(row)}</ul> : <p className="st-muted">None yet. Missions show up in each member&apos;s My Coach and My Planner, and check themselves off when the work is done.</p>}
         {events.length > 0 && <button type="button" className="btn btn-p" disabled={Boolean(filling)} onClick={fill}>{filling || `Fill in ${events.length} ${events.length === 1 ? 'event' : 'events'} for me`}</button>}
         {old.length > 0 && <details className="pj-guide"><summary>Past missions</summary><ul className="bd-tasks">{old.map(row)}</ul></details>}
       </section>

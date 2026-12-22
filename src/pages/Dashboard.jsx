@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import CoachHero from '../components/dashboard/CoachHero.jsx'
 import { toolsFor } from '../data/tools.js'
 import { usePlanner } from '../contexts/PlannerContext.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { dateLabel, loadPosts, sortEvents } from '../lib/chapter.js'
 import { columnOf } from '../lib/planner.js'
 import { COMPETITION, getCompetitionCountdown } from '../lib/competition.js'
+import { useCoach } from '../lib/useCoach.js'
 
 function Dashboard() {
   const { event, cards, plan, stats } = useStudy()
   const { tasks, today } = usePlanner()
+  useCoach() // keeps the officers' readiness board current, since every member opens this page
   const openToday = tasks.filter((task) => !task.done && columnOf(task, today) === 'today').length
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
@@ -53,8 +54,6 @@ function Dashboard() {
           <DashboardStat value={stats.streak} label="Day Streak" detail={`${stats.studiedToday} answers today`} />
         </div>
       </div>
-
-      <CoachHero />
 
       <div className="dash5-ai-wrap">
         <div className="ai-command-bar">

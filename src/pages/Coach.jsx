@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useStudy } from '../../contexts/StudyContext.jsx'
-import { mainTool } from '../../data/tools.js'
-import { loadTeam } from '../../lib/chapter.js'
-import { COMPETITION } from '../../lib/competition.js'
-import { daysBetween } from '../../lib/studyEngine.js'
-import { useCoach } from '../../lib/useCoach.js'
-import CheckIn from '../CheckIn.jsx'
+import { useStudy } from '../contexts/StudyContext.jsx'
+import { mainTool } from '../data/tools.js'
+import { loadTeam } from '../lib/chapter.js'
+import { COMPETITION } from '../lib/competition.js'
+import { daysBetween } from '../lib/studyEngine.js'
+import { useCoach } from '../lib/useCoach.js'
+import CheckIn from '../components/CheckIn.jsx'
 
-export default function CoachHero() {
+export default function Coach() {
   const { event, today } = useStudy()
   const coach = useCoach()
   const left = daysBetween(today, COMPETITION.start)
@@ -18,26 +18,29 @@ export default function CoachHero() {
   const isProject = event.kind === 'project'
 
   return (
-    <section className="co-hero" aria-label="Your coach">
-      <div className="co-now">
-        {!coach.settled ? <><small>Your coach</small><h2>Looking at your progress...</h2></>
-          : first ? (
-            <>
-              <small>Do this now · about {first.minutes} min</small>
-              <h2>{first.title}</h2>
-              <p>{first.why}</p>
-              <Link className="co-go" to={first.to}>Start</Link>
-              {rest.length > 0 && <div className="co-then"><span>Then</span>{rest.slice(0, 3).map((step) => <Link key={step.id} to={step.to}>{step.title}</Link>)}</div>}
-            </>
-          ) : <><small>Your coach</small><h2>You&apos;re done for today</h2><p>Everything that matters is finished. Rest, or play a round for fun.</p><Link className="co-go" to={tool.path}>{tool.name}</Link></>}
-      </div>
-      <div className="co-score">{isProject ? <ProjectScore coach={coach} /> : <TestScore coach={coach} left={left} />}</div>
-      <div className="co-side">
-        <Link className="co-daily" to={tool.path}><small>Made for {event.name}</small><strong>{tool.name}</strong><span>{tool.text}</span></Link>
-        {alone && <Link className="co-in join" to="/collaborators"><strong>Add your teammates</strong><span>Trade codes once, and you share your work.</span></Link>}
-        <CheckIn />
-      </div>
-    </section>
+    <div id="v-coach" className="view active st">
+      <div className="ph"><div><div className="ph-eye">{event.name}</div><h1 className="ph-title">My Coach</h1></div></div>
+      <section className="co-hero" aria-label="Your next step">
+        <div className="co-now">
+          {!coach.settled ? <><small>Your coach</small><h2>Looking at your progress...</h2></>
+            : first ? (
+              <>
+                <small>Do this now · about {first.minutes} min</small>
+                <h2>{first.title}</h2>
+                <p>{first.why}</p>
+                <Link className="co-go" to={first.to}>Start</Link>
+                {rest.length > 0 && <div className="co-then"><span>Then</span>{rest.slice(0, 3).map((step) => <Link key={step.id} to={step.to}>{step.title}</Link>)}</div>}
+              </>
+            ) : <><small>Your coach</small><h2>You&apos;re done for today</h2><p>Everything that matters is finished. Rest, or play a round for fun.</p><Link className="co-go" to={tool.path}>{tool.name}</Link></>}
+        </div>
+        <div className="co-score">{isProject ? <ProjectScore coach={coach} /> : <TestScore coach={coach} left={left} />}</div>
+        <div className="co-side">
+          <Link className="co-daily" to={tool.path}><small>Made for {event.name}</small><strong>{tool.name}</strong><span>{tool.text}</span></Link>
+          {alone && <Link className="co-in join" to="/collaborators"><strong>Add your teammates</strong><span>Trade codes once, and you share your work.</span></Link>}
+          <CheckIn />
+        </div>
+      </section>
+    </div>
   )
 }
 

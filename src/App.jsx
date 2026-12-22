@@ -17,6 +17,7 @@ const Arena = lazyPage(() => import('./pages/Arena.jsx'))
 const Placement = lazyPage(() => import('./pages/Placement.jsx'))
 const Project = lazyPage(() => import('./pages/Project.jsx'))
 const Books = lazyPage(() => import('./pages/Books.jsx'))
+const Coach = lazyPage(() => import('./pages/Coach.jsx'))
 const JudgeMode = lazyPage(() => import('./pages/JudgeMode.jsx'))
 const MockStates = lazyPage(() => import('./pages/MockStates.jsx'))
 const SpeechCoach = lazyPage(() => import('./pages/SpeechCoach.jsx'))
@@ -82,6 +83,7 @@ function App() {
         <Route path="/placement" element={<Placement />} />
         <Route path="/project" element={<Project />} />
         <Route path="/books" element={<Books />} />
+        <Route path="/coach" element={<Coach />} />
         <Route path="/judge" element={<JudgeMode />} />
         <Route path="/mock" element={<MockStates />} />
         <Route path="/speech" element={<SpeechCoach />} />

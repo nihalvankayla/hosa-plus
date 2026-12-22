@@ -11,7 +11,7 @@ import { measureArial } from './portfolioCheck.js'
 import { projectState } from './project.js'
 import { readingState } from './reading.js'
 
-// Everything the home screen's coach needs, from the student's real progress.
+// Everything My Coach needs, from the student's real progress.
 export function useCoach() {
   const study = useStudy()
   const { event, cards, progress, stats, days, today, plan, ready, status } = study
