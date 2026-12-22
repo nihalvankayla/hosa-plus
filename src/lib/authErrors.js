@@ -5,7 +5,7 @@ export function authErrorMessage(error) {
     case 'invalid_credentials': return "That email and password don't match. Check both, or use Forgot password."
     case 'user_already_exists':
     case 'email_exists': return 'That email already has an account. Log in, or use Forgot password.'
-    case 'email_not_confirmed': return 'Open the email we sent when you signed up and tap the link, then log in. Check spam if you don\'t see it.'
+    case 'email_not_confirmed': return 'This account was never confirmed. Ask your lead officer for a reset code, then tap Forgot password.'
     case 'otp_expired': return 'That code is wrong or has expired. Check it, or send a new one.'
     case 'same_password': return 'That is your old password. Choose a different one.'
     case 'weak_password': return 'That password is too easy to guess. Try a longer one.'

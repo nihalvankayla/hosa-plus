@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabaseClient.js'
 
 function Auth() {
   const { user, loading } = useAuth()
-  const [mode, setMode] = useState('signin') // signin | signup | forgot | code
+  const [mode, setMode] = useState('signin') // signin | signup | code
   const [code, setCode] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -20,9 +20,9 @@ function Auth() {
   }
 
   const isSignup = mode === 'signup'
-  const isReset = mode === 'forgot' || mode === 'code'
+  const isReset = mode === 'code'
   const usesSchool = isSignup && isSchoolEmail(email)
-  const labels = { signin: 'Log in', signup: 'Create account', forgot: 'Email me a code', code: 'Continue' }
+  const labels = { signin: 'Log in', signup: 'Create account', code: 'Save new password' }
 
   function switchTo(next) {
     setMode(next)
@@ -32,10 +32,15 @@ function Auth() {
 
   function request() {
     if (mode === 'signup') return supabase.auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo: window.location.origin } })
-    if (mode === 'forgot') return supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })
-    // A correct code logs the student in and opens the new-password screen (see AuthContext).
-    if (mode === 'code') return supabase.auth.verifyOtp({ email, token: code, type: 'recovery' })
     return supabase.auth.signInWithPassword({ email, password })
+  }
+
+  // A code from the lead officer sets a new password without any email.
+  async function redeemCode() {
+    const { data, error } = await supabase.rpc('use_reset_code', { account_email: email, reset_code: code, new_password: password })
+    if (error) { console.error(error); return 'That did not work. Check your connection and try again.' }
+    if (data.ok) return ''
+    return data.reason === 'password' ? 'Choose a password with 6 to 72 characters.' : "That email and code don't match, or the code expired. Check both, or ask for a new code."
   }
 
   async function handleSubmit(event) {
@@ -45,21 +50,21 @@ function Auth() {
     setSubmitting(true)
     setStatus('')
 
+    if (mode === 'code') {
+      const problem = await redeemCode()
+      if (problem) { setSubmitting(false); setStatus(problem); return }
+    }
+
+    // After a reset, this logs in with the new password.
     const { data, error } = await request()
 
     setSubmitting(false)
 
     if (error) {
-      const stuck = error.code === 'email_not_confirmed' && isSchoolEmail(email)
-      setStatus(stuck ? 'Your school probably blocked our email, so this account can\'t be used. Tap Sign up and make a new one with a personal email.' : authErrorMessage(error))
+      setStatus(authErrorMessage(error))
       return
     }
 
-    if (mode === 'forgot') {
-      setMode('code')
-      setStatus('If that email has an account, a code is on its way. It can take a few minutes, so check spam too.')
-      return
-    }
     // Without a session, the student still has to open the link we emailed.
     setStatus(!isSignup ? 'Signed in.' : data.session ? 'Account created.' : `Almost done! We sent an email to ${email}. Open it and tap the link, then come back and log in. Check spam if you don't see it.`)
   }
@@ -85,7 +90,7 @@ function Auth() {
             <div className="mb-5">
               <h2 className="text-xl font-bold">Reset your password</h2>
               <p className="mt-2 break-words text-sm leading-6 text-[#5e6872]" style={{ overflowWrap: 'anywhere' }}>
-                {mode === 'forgot' ? 'Enter the email you signed up with and we will send you a code.' : `Enter the code we sent to ${email}.`}
+                Ask your lead officer for a reset code. It works once and lasts an hour. Then pick a new password here. Your progress is safe.
               </p>
             </div>
           )}
@@ -119,7 +124,6 @@ function Auth() {
             </label>
           )}
 
-          {mode !== 'code' && (
             <label className="mb-4 block">
               <span className="mb-1 block text-xs font-semibold uppercase tracking-[0.12em] text-[#66717c]">Email</span>
               <input
@@ -135,35 +139,32 @@ function Auth() {
               />
               {isSignup && (
                 <span id="email-note" role={usesSchool ? 'alert' : undefined} className={`mt-2 block rounded-md border px-3 py-2 text-sm leading-6 ${usesSchool ? 'border-[#ae0000] bg-[#fef2f2] text-[#8a0505]' : 'border-[#e5c264] bg-[#fff8e1] text-[#5c4303]'}`}>
-                  {usesSchool ? SCHOOL_EMAIL_MESSAGE : <><strong>Use your personal email, not your school email.</strong> Schools often block the email you need to finish signing up.</>}
+                  {usesSchool ? SCHOOL_EMAIL_MESSAGE : <><strong>Use your personal email, not your school email.</strong></>}
                 </span>
               )}
             </label>
-          )}
 
           {mode === 'code' && (
             <label className="mb-5 block">
               <span className="mb-1 block text-xs font-semibold uppercase tracking-[0.12em] text-[#66717c]">Code</span>
               <input
-                inputMode="numeric"
                 autoComplete="one-time-code"
+                autoCapitalize="characters"
                 value={code}
-                onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+                onChange={(event) => setCode(event.target.value)}
                 className="w-full rounded-md border border-[#d9d3c6] bg-white px-3 py-3 text-lg tracking-[0.3em] outline-none focus:border-[#095786]"
-                minLength={6}
+                minLength={8}
                 maxLength={10}
                 required
-                autoFocus
               />
             </label>
           )}
 
-          {!isReset && (
             <label className="mb-5 block">
-              <span className="mb-1 block text-xs font-semibold uppercase tracking-[0.12em] text-[#66717c]">Password</span>
+              <span className="mb-1 block text-xs font-semibold uppercase tracking-[0.12em] text-[#66717c]">{isReset ? 'New password' : 'Password'}</span>
               <input
                 type="password"
-                autoComplete={isSignup ? 'new-password' : 'current-password'}
+                autoComplete={isSignup || isReset ? 'new-password' : 'current-password'}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 className="w-full rounded-md border border-[#d9d3c6] bg-white px-3 py-3 text-base outline-none focus:border-[#095786]"
@@ -172,7 +173,6 @@ function Auth() {
                 required
               />
             </label>
-          )}
 
           <button
             type="submit"
@@ -185,8 +185,7 @@ function Auth() {
           {status && <p role="status" className="mt-4 text-sm leading-6 text-[#5e6872]">{status}</p>}
 
           <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-[#095786]">
-            {mode === 'signin' && <button type="button" className="py-2 underline" onClick={() => switchTo('forgot')}>Forgot password?</button>}
-            {mode === 'code' && <button type="button" className="py-2 underline" onClick={() => switchTo('forgot')}>Send a new code</button>}
+            {mode === 'signin' && <button type="button" className="py-2 underline" onClick={() => switchTo('code')}>Forgot password?</button>}
             {isReset && <button type="button" className="py-2 underline" onClick={() => switchTo('signin')}>Back to log in</button>}
           </div>
         </form>

@@ -60,3 +60,4 @@ a.co-cta { display: inline-grid; place-items: center; text-decoration: none; }
 /* Pages style plain links blue and underlined. These are buttons and tiles. */
 #v-coach .co-go, #v-coach .co-then a, #v-coach .co-daily, #v-coach .co-in.join { text-decoration: none; }
 #v-coach .co-go { color: #8a0505; } #v-coach .co-then a, #v-coach .co-daily { color: white; } #v-coach .co-in.join { color: var(--t1); }
+.of-code { display: block; margin-bottom: 4px; color: var(--navy); font: 700 34px/1.3 var(--mono); letter-spacing: .06em; }

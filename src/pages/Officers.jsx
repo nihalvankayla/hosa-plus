@@ -66,6 +66,15 @@ function OfficerDashboard({ isLead }) {
     }
   }
 
+  async function resetPassword(student) {
+    if (!window.confirm(`Make a password reset code for ${student.full_name} (${student.email})? Give it only to them, in person or by phone. Anyone with the code can open their account.`)) return
+    const { data, error } = await supabase.rpc('officer_reset_code', { student: student.id })
+    if (error) { console.error(error); setMessage({ text: 'No code was made. Please try again.', bad: true }); return }
+    setMessage({ code: `${data.slice(0, 4)}-${data.slice(4)}`, text: `Reset code for ${student.full_name}. They tap "Forgot password?" on the login page and enter ${student.email}, this code, and a new password. It works once and lasts an hour.` })
+    window.scrollTo(0, 0)
+    document.getElementById('main')?.scrollTo(0, 0)
+  }
+
   function setOfficer(student, make) {
     const question = make
       ? `Make ${student.full_name} (${student.email}) an officer? They will see every student's name, email, and progress.`
@@ -80,7 +89,7 @@ function OfficerDashboard({ isLead }) {
         <h1 className="ph-title">Officer dashboard</h1>
         <div className="ph-sub">You can see progress and scores, but never what students write in AI Hub, My Planner, scripts, or project files.</div>
       </div></div>
-      {message && <p className={message.bad ? 'st-error' : 'st-muted'} role="status">{message.text}</p>}
+      {message && <p className={message.bad ? 'st-error' : 'st-muted'} role="status">{message.code && <strong className="of-code">{message.code}</strong>}{message.text}</p>}
       <div className="st-tabs" role="tablist" aria-label="Officer dashboard">
         {TABS.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{label}</button>)}
       </div>
@@ -88,7 +97,7 @@ function OfficerDashboard({ isLead }) {
       {tab === 'missions' && <Missions />}
       {tab === 'meetings' && <Meetings />}
       {tab === 'tools' && <EventTools />}
-      {tab === 'directory' && <Directory students={students} isLead={isLead} onRefresh={load} onReset={resetEvent} onOfficer={setOfficer} />}
+      {tab === 'directory' && <Directory students={students} isLead={isLead} onRefresh={load} onReset={resetEvent} onOfficer={setOfficer} onPassword={resetPassword} />}
       {tab === 'stats' && <ChapterStats students={students} />}
       {tab === 'notes' && <Board key="note" kind="note" />}
       {tab === 'reports' && <Reports />}
@@ -97,7 +106,7 @@ function OfficerDashboard({ isLead }) {
   )
 }
 
-function Directory({ students, isLead, onRefresh, onReset, onOfficer }) {
+function Directory({ students, isLead, onRefresh, onReset, onOfficer, onPassword }) {
   const { user } = useAccount()
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
@@ -154,6 +163,7 @@ function Directory({ students, isLead, onRefresh, onReset, onOfficer }) {
                 <td>{student.ai_questions}</td>
                 <td>
                   {student.event_id && (student.id === user.id ? <ChangeMyEvent /> : <button type="button" className="st-link" onClick={() => onReset(student)}>Reset event</button>)}
+                  {isLead && student.id !== user.id && <button type="button" className="st-link" onClick={() => onPassword(student)}>Reset password</button>}
                   {isLead && student.id !== user.id && student.confirmed && <button type="button" className="st-link" onClick={() => onOfficer(student, !student.is_officer)}>{student.is_officer ? 'Remove officer' : 'Make officer'}</button>}
                 </td>
               </tr>

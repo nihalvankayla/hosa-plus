@@ -23,38 +23,19 @@ Then:
 - [ ] **Scenario Lab:** finish one case and check the score stays after you refresh.
 - [ ] Open the site on your phone.
 
-## 2. Turn on emails (20 minutes, do this before anyone else signs up)
+## 2. Sign up without email (2 minutes, do this before anyone else signs up)
 
-The app emails every new member a link to finish signing up, and a code if they forget their password. Supabase's built-in email is only for testing: it can send to just the people on your Supabase team, a few an hour. Without this step, most of the chapter may not be able to get in.
+The app doesn't send emails. Members get in right after signing up, and you handle forgotten passwords.
 
-Already done? In Supabase, open **Authentication > Emails > SMTP Settings**. If custom SMTP is on, skip to the checkboxes below.
+- [ ] In Supabase, open **Authentication > Sign In / Providers > Email**, turn off **Confirm email**, and save.
+- [ ] Have a friend make an account. They should land on the event picker right away.
+- [ ] Practice a reset: **Officers > Students > Reset password** gives you a code. Your friend taps "Forgot password?", types it, and picks a new password.
 
-Use a chapter email account, not your personal one.
-
-1. In that Google account, turn on 2-Step Verification, then search the account settings for "App passwords" and create one called HOSA+. School accounts sometimes block this. If so, use a chapter Gmail account.
-2. In Supabase, open your project, then **Authentication > Emails > SMTP Settings**, and turn on custom SMTP.
-3. Fill in:
-   - Sender email: the chapter email
-   - Sender name: HOSA+
-   - Host: `smtp.gmail.com`
-   - Port: `465`
-   - Username: the chapter email
-   - Password: the app password from step 1. Type it only into Supabase. Never put it in a chat or a file.
-4. In **Emails > Templates > Reset password**, use this message so students get a code:
-
-   ```
-   <h2>Your HOSA+ code</h2>
-   <p>Enter this code in the app: <strong>{{ .Token }}</strong></p>
-   <p>If you didn't ask for this, you can ignore it.</p>
-   ```
-
-- [ ] In **Authentication > Rate Limits**, raise emails per hour from 30 to 100, so a whole meeting can sign up at once.
-- [ ] Test sign-up: have a friend who isn't on your Supabase team make an account with a **personal** email and tap the link they get.
-- [ ] Test reset: log out, choose "Forgot password?", and use your own email. Check spam too.
+Only the lead officer can make reset codes. Check who's asking first, because the code opens that person's account. If you ever forget your own password, reset it in Supabase under **Authentication > Users**.
 
 ## 3. Ask your advisor to look it over
 
-- [ ] Is it OK for students to use this with their personal email? (The app doesn't accept school emails, because schools often block the sign-up message.)
+- [ ] Is it OK for students to use this with their personal email? (The app doesn't accept school emails.)
 - [ ] Are the study cards, patient cases, and project steps right for your events? The official HOSA guidelines are linked in the app and always win.
 - [ ] What are your state's upload deadlines for presentation events? Add them in **Officers > Upcoming events** and show them to students.
 
