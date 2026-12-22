@@ -454,6 +454,7 @@ begin
 end $$;
 
 -- One person edits a section at a time. The lock lasts 3 minutes and renews with each save.
+-- Only the last person to open a section can save it, so nobody overwrites newer work.
 create function public.project_open_section(section text) returns text
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); team uuid := private.my_team_id(); s private.project_sections;
@@ -471,7 +472,7 @@ declare me uuid := auth.uid(); team uuid := private.my_team_id();
 begin
   update private.project_sections x set body = content, updated_at = now(), updated_by = private.short_name(me), editor = me,
       locked_until = case when finished then null else now() + interval '3 minutes' end
-    where x.key = section and (x.team_id = team or (team is null and x.user_id = me)) and (x.editor = me or x.editor is null or x.locked_until is null or x.locked_until <= now());
+    where x.key = section and (x.team_id = team or (team is null and x.user_id = me)) and x.editor = me;
   if not found then raise exception 'busy'; end if;
 end $$;
 
