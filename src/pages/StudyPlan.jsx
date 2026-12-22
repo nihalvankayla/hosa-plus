@@ -18,7 +18,7 @@ export default function StudyPlan() {
         <div className="ph-sub">{daysLeft > 0 ? `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} until competition on ${COMPETITION.dateLabel}. Weakest topics come first.` : 'Competition has started. Good luck!'}</div>
       </div></div>
       {!ready && <p className="st-muted">Loading your plan...</p>}
-      {ready && buildWeeks(today, stats, skills).map((week, index) => (
+      {ready && buildWeeks(today, stats, skills, null, event.id === 'medical-reading').map((week, index) => (
         <section className={`st-panel st-week${index === 0 ? ' now' : ''}`} key={week.start}>
           <div className="st-week-head">
             <h2>{index === 0 ? 'This week' : `Week ${index + 1}`}</h2>

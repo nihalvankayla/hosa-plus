@@ -1,9 +1,5 @@
-import { delivery, FINAL, questions, stage, talk } from './project.js'
+import { delivery, questions, talk } from './project.js'
 export default [
-  stage('interviews', 'Set up your interviews', 8, ['Ask your advisor, family doctor, or local clinic for a family physician.', 'No luck? Use the AAFP request form in the guidelines. Allow at least 4 weeks.', 'Book one interview with a family medicine physician.', 'Book a second with another family physician or an interested medical student.', 'Fill in the Interview Verification Form.', 'Write 10 open questions, most of them about WHY.', 'Ask permission to record or take photos.']),
-  stage('research', 'Research and interview', 5, ['Demand: why are more family physicians needed now?', 'Training: medical school, residency, fellowships, and dual degrees.', 'Work settings and special interests.', 'Lifestyle, pay, cost of school, scholarships, and loan forgiveness.', 'Primary care, prevention, and health equity.', 'Complete both interviews and write down the best quotes.', 'Decide: is family medicine right for me, and why?', 'Send thank-you notes.']),
-  stage('present', 'Build and give the presentation', 2, ['Open with your physician\'s story.', 'Cover all six learning objectives.', 'Use visuals that support you, not slides full of text.', 'Present live to a group of peers.', 'Ask for feedback and write down how many attended.', 'Upload the Interview Verification Form as one PDF. Missing it costs 15 points.']),
-  FINAL(['Fully charge your presentation device. Notecards must be on paper or a different device.']),
   talk('Present family medicine', 10, ['Tell the physician\'s WHY as a story.', 'Explain the demand for family physicians.', 'Explain the training path and options.', 'Explain work, lifestyle, and money honestly.', 'Explain primary care, prevention, and equity.', 'Say whether it is right for you and why.', 'Describe your peer presentation.'], { team: false }),
   questions([
     ['What did your physician say that surprised you?', 'Use a short quote, then what it changed in your thinking.'],
@@ -19,7 +15,5 @@ export const rubrics = [
   delivery(false),
 ]
 export const drafts = [
-  { id: 'questions', label: 'Interview questions', hint: 'What made you choose family medicine? Tell me about a patient you will never forget. What surprised you?', words: 200 },
-  { id: 'story', label: 'The physician\'s story', hint: 'Beginning, turning point, and what drives them today.', words: 250 },
   { id: 'script', label: 'Presentation script', hint: 'Story, demand, training, lifestyle, impact, is it for me?', minutes: 10 },
 ]

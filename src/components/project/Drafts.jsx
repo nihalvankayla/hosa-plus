@@ -1,43 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { describeEvent } from '../../data/events.js'
-import { COMPETITION } from '../../lib/competition.js'
 import { askGemini, getAiErrorMessage } from '../../lib/gemini.js'
-import { dueLabel } from '../../lib/planner.js'
-import { isStageDone, stageDue } from '../../lib/studyPlan.js'
 import Markdown from '../Markdown.jsx'
 
 const WORDS_PER_MINUTE = 135
-
-/* ── Project plan: stages with target dates ── */
-export function ProjectPlan({ event, stages, checks, today, onOpen }) {
-  const total = stages.reduce((sum, stage) => sum + stage.steps.length, 0)
-  const done = stages.reduce((sum, stage) => sum + (checks[stage.id]?.done.length || 0), 0)
-  const next = stages.find((stage) => !isStageDone(stage, checks))
-  return (
-    <>
-      <section className="st-panel">
-        <div className="st-topic-row"><div><span>Project progress</span><span>{done} of {total} steps</span></div><div className="st-bar"><span style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div></div>
-        <p className="st-muted">Target dates count back from {COMPETITION.dateLabel}. {event.team && 'Agree with your team on who does what. '}Your state may have an earlier upload deadline, so ask your advisor.</p>
-      </section>
-      <ol className="pj-stages">
-        {stages.map((stage, index) => {
-          const count = checks[stage.id]?.done.length || 0
-          const finished = isStageDone(stage, checks)
-          const due = stageDue(stage)
-          return (
-            <li key={stage.id} className={finished ? 'done' : stage === next ? 'next' : ''}>
-              <button type="button" onClick={() => onOpen(stage)}>
-                <b aria-hidden="true">{finished ? '✓' : index + 1}</b>
-                <span><strong>{stage.name}</strong><small>{count} of {stage.steps.length} steps · {finished ? 'Finished' : due < today ? 'Catch up on this soon' : `Aim to finish by ${dueLabel(due, today)}`}</small></span>
-              </button>
-            </li>
-          )
-        })}
-      </ol>
-      <p className="st-muted">These steps are a study summary. Check the <a href={event.guide} target="_blank" rel="noreferrer">official guidelines</a> for exact rules and points.</p>
-    </>
-  )
-}
 
 /* ── Drafts, saved to the student's account ── */
 export function Drafts({ event, drafts, rubrics, saved, onSave }) {
@@ -45,7 +11,7 @@ export function Drafts({ event, drafts, rubrics, saved, onSave }) {
   const draft = drafts.find((item) => item.id === openId)
   return (
     <>
-      <div className="pl-filters" role="group" aria-label="Drafts">
+      <div className="pl-filters" role="group" aria-label="Drafts" hidden={drafts.length < 2}>
         {drafts.map((item) => <button type="button" key={item.id} aria-pressed={item.id === openId} onClick={() => setOpenId(item.id)}>{item.label}</button>)}
       </div>
       <DraftEditor key={openId} event={event} draft={draft} rubrics={rubrics} initial={saved[openId]?.text || ''} onSave={(text) => onSave(openId, text)} />

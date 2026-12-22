@@ -58,7 +58,7 @@ export default function PlannerPage() {
         <section className="st-hero pl-hero">
           <div>
             <h2>Plan this week for me</h2>
-            <p>Adds a daily study session, your weakest topic{week.tasks.some((task) => task.link.startsWith('skill:')) ? (myEvent.kind === 'project' ? ', a project step,' : ', round two practice,') : ''} and a practice test, spread over the week.</p>
+            <p>{myEvent.kind === 'project' ? 'Adds this week\'s building, rehearsing, and judging, spread over the week.' : `Adds a daily study session, your weakest topic${week.tasks.some((task) => task.link.startsWith('skill:')) ? ', round two practice,' : ''} and a practice test, spread over the week.`}</p>
           </div>
           <button type="button" className="st-cta" onClick={planWeek} disabled={!loaded}>Plan my week</button>
         </section>

@@ -1,26 +1,24 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import CheckIn from '../components/CheckIn.jsx'
-import { JoinChapter } from '../components/MembersOnly.jsx'
+import MyCode from '../components/MyCode.jsx'
 import { usePlanner } from '../contexts/PlannerContext.jsx'
 import { useAccount } from '../contexts/AccountContext.jsx'
-import { useChapter } from '../contexts/ChapterContext.jsx'
+import { PROJECTS } from '../data/projects.js'
+import { JUDGED_EVENTS } from '../data/tools.js'
+import { call, chapterError } from '../lib/chapterApi.js'
 import { EVENT_TYPES, loadPosts, loadTeam, sortEvents, sortNotes, teamAction, teamError } from '../lib/chapter.js'
 import { dueLabel } from '../lib/planner.js'
 import { dayKey } from '../lib/studyEngine.js'
 
 export default function Collaborators() {
   const { event } = useAccount()
-  const { status } = useChapter()
   return (
     <div id="v-collaborators" className="view active st">
-      <div className="ph"><div><div className="ph-eye">Collaborators</div><h1 className="ph-title">Your chapter{event.team ? ' and team' : ''}</h1></div></div>
-      {status === 'visitor' ? <JoinChapter what="chapter news, dates, teams, and meeting check-in" /> : (
-        <>
-          <CheckIn />
-          {event.team && <Team event={event} />}
-          <ChapterBoard />
-        </>
-      )}
+      <div className="ph"><div><div className="ph-eye">{event.name}</div><h1 className="ph-title">{event.team ? 'My Team' : 'Chapter News'}</h1></div></div>
+      {event.team && <Team event={event} />}
+      <ChapterBoard />
+      <CheckIn />
     </div>
   )
 }
@@ -61,6 +59,7 @@ function Team({ event }) {
   const [team, setTeam] = useState(undefined) // undefined while loading, null when not on a team
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState({}) // { text } or { bad }
 
   const load = useCallback(() => loadTeam().then((found) => { setTeam(found); setMessage('') })
     .catch((error) => { console.error(error); setMessage("Your team didn't load. Check your connection and refresh the page.") }), [])
@@ -91,57 +90,75 @@ function Team({ event }) {
     <>
       {message && <p className="st-error" role="alert">{message}</p>}
       {team === undefined && !message && <p className="st-muted">Loading your team...</p>}
-      {team === null && <StartTeam event={event} busy={busy} act={act} />}
-      {team && <TeamSpace team={team} busy={busy} act={act} reload={load} />}
+      {note.bad && <p className="st-error" role="alert">{note.bad}</p>}
+      {note.text && <p className="pf-pass" role="status">{note.text}</p>}
+      {team === null && <StartTeam event={event} busy={busy} setBusy={setBusy} reload={load} setNote={setNote} />}
+      {team && <TeamSpace event={event} team={team} busy={busy} act={act} reload={load} adding={{ busy, setBusy, reload: load, setNote }} />}
     </>
   )
 }
 
-function StartTeam({ event, busy, act }) {
-  const [name, setName] = useState('')
+const sizeOf = (event) => Number(String(event.team).split('-').at(-1)) || null
+
+// What teammates get, in words that match their event.
+function shared(event) {
+  if (event.kind === 'project') {
+    const project = PROJECTS[event.id]
+    return [`Your ${project.name} becomes one shared file. Anyone can add to ${project.tabs.slice(0, 2).map(([, name]) => name.toLowerCase()).join(' and ')}, and everyone sees it.`, 'You get one to-do list, with names and dates.', 'You can judge each other with one tap.']
+  }
+  return ['You can judge each other with one tap, on the real score sheet.', 'You get one to-do list, with names and dates.']
+}
+
+function AddTeammate({ busy, setBusy, reload, setNote }) {
   const [code, setCode] = useState('')
+  async function add(event) {
+    event.preventDefault()
+    setBusy(true)
+    setNote({})
+    try {
+      const result = await call('team_up', { person_code: code })
+      if (result.ok) { setCode(''); await reload(); setNote({ text: `You and ${result.name} are on the same team now.` }) } else setNote({ bad: chapterError({ message: result.reason }) })
+    } catch (error) {
+      console.error(error)
+      setNote({ bad: chapterError(error) })
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <form className="st-panel" onSubmit={add}>
+      <h3>Add a teammate</h3>
+      <p className="st-muted">Type the code from their My Team page. Only one of you has to do it.</p>
+      <label className="st-label" htmlFor="mate-code">Your teammate&apos;s code</label>
+      <input id="mate-code" className="st-input bd-code" maxLength={8} autoCapitalize="characters" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} />
+      <button type="submit" className="btn btn-p" disabled={busy || code.replace(/[^a-z0-9]/gi, '').length !== 6}>Team up</button>
+    </form>
+  )
+}
+
+function StartTeam({ event, ...adding }) {
   return (
     <>
-      <div className="st-grid two">
-        <form className="st-panel" onSubmit={(e) => { e.preventDefault(); act('create_team', { team_name: name.trim() }) }}>
-          <h3>Start a team</h3>
-          <p className="st-muted">One person starts it, then shares the code. {event.team !== true && `${event.name} teams have ${event.team} members.`}</p>
-          <label className="st-label" htmlFor="team-name">Team name</label>
-          <input id="team-name" className="st-input" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
-          <button type="submit" className="btn btn-p" disabled={busy || !name.trim()}>Start team</button>
-        </form>
-        <form className="st-panel" onSubmit={(e) => { e.preventDefault(); act('join_team', { team_code: code }) }}>
-          <h3>Join a team</h3>
-          <p className="st-muted">Ask your teammate for the 8-character code.</p>
-          <label className="st-label" htmlFor="team-code">Team code</label>
-          <input id="team-code" className="st-input bd-code" maxLength={12} autoCapitalize="characters" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} />
-          <button type="submit" className="btn btn-p" disabled={busy || code.replace(/[^a-z0-9]/gi, '').length !== 8}>Join team</button>
-        </form>
-      </div>
-      <p className="st-muted">Teammates see your name and the team&apos;s task list. They can&apos;t see your scores, drafts, or AI chats.</p>
+      <div className="st-grid two mt-start"><MyCode><p className="st-muted">Give it to your teammates. Whoever types it joins up with you.</p></MyCode><AddTeammate {...adding} /></div>
+      <section className="st-panel"><h3>Once you team up</h3><ul className="st-facts">{shared(event).map((text) => <li key={text}>{text}</li>)}<li>Teammates never see your scores, private script, or AI chats.</li></ul></section>
     </>
   )
 }
 
-function TeamSpace({ team, busy, act, reload }) {
+function TeamSpace({ event: mine, team, busy, act, reload, adding }) {
   const { user } = useAccount()
   const [title, setTitle] = useState('')
   const [who, setWho] = useState('')
   const [due, setDue] = useState('')
-  const [copied, setCopied] = useState(false)
   const today = dayKey()
   const names = Object.fromEntries(team.members.map((member) => [member.id, member.id === user.id ? 'You' : member.name]))
   const done = team.tasks.filter((task) => task.done).length
+  const limit = sizeOf(mine)
 
   async function add(event) {
     event.preventDefault()
     if (!title.trim()) return
     if (await act('add_team_task', { task_title: title.trim(), task_assignee: who || null, task_due: due || null })) { setTitle(''); setDue('') }
-  }
-
-  async function copy() {
-    await navigator.clipboard.writeText(team.code)
-    setCopied(true)
   }
 
   return (
@@ -168,22 +185,23 @@ function TeamSpace({ team, busy, act, reload }) {
           <button type="submit" className="btn btn-p" disabled={busy || !title.trim()}>Add task</button>
         </form>
       </section>
-      <section className="st-panel">
-        <h3>{team.name}</h3>
-        <ul className="bd-tasks">
-          {team.members.map((member) => (
-            <li key={member.id}><span>{member.name}{member.id === user.id && ' (you)'}</span>
-              {team.is_owner && member.id !== user.id && <button type="button" className="st-link" disabled={busy} onClick={() => window.confirm(`Remove ${member.name} from the team?`) && act('remove_teammate', { member: member.id })}>Remove</button>}</li>
-          ))}
-        </ul>
-        <p className="st-label">Team code</p>
-        <p className="bd-code">{team.code.slice(0, 4)}-{team.code.slice(4)}</p>
-        <p className="st-muted">Share this only with your teammates.</p>
-        <div className="st-actions">
-          <button type="button" className="btn btn-o" onClick={copy}>{copied ? 'Copied' : 'Copy code'}</button>
-          <button type="button" className="btn btn-o" disabled={busy} onClick={() => window.confirm(team.members.length === 1 ? 'Leave this team? You are the only member, so the team and its tasks will be deleted.' : 'Leave this team?') && act('leave_team')}>Leave team</button>
-        </div>
-      </section>
+      <div>
+        <section className="st-panel">
+          <h3>{team.name}</h3>
+          <ul className="bd-tasks">
+            {team.members.map((member) => (
+              <li key={member.id}><span>{member.name}{member.id === user.id && ' (you)'}</span>
+                {member.id !== user.id && JUDGED_EVENTS.includes(mine.id) && <Link className="st-link" to={`/judge?tab=judge&code=${member.code}`}>Judge {member.name.split(' ')[0]}</Link>}
+                {team.is_owner && member.id !== user.id && <button type="button" className="st-link" disabled={busy} onClick={() => window.confirm(`Remove ${member.name} from the team?`) && act('remove_teammate', { member: member.id })}>Remove</button>}</li>
+            ))}
+          </ul>
+          {limit && team.members.length > limit && <p className="st-error">HOSA allows {limit} members in {mine.name}. You have {team.members.length}.</p>}
+          {mine.kind === 'project' && <Link className="btn btn-p mt-open" to="/project">Open our {PROJECTS[mine.id].name}</Link>}
+          <button type="button" className="st-link" disabled={busy} onClick={() => window.confirm(team.members.length === 1 ? 'Leave this team? You are the only member, so the to-do list will be deleted. Your project work stays with you.' : 'Leave this team? The project work stays with your teammates.') && act('leave_team')}>Leave team</button>
+        </section>
+        {(!limit || team.members.length < limit) && <AddTeammate {...adding} />}
+        <MyCode><p className="st-muted">Teammates type it to join. A judge types it to score you.</p></MyCode>
+      </div>
     </div>
   )
 }

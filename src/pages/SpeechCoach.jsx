@@ -81,7 +81,7 @@ export default function SpeechCoach() {
           </label>
         </div>
         {sourceId === 'own' && <textarea className="st-input" rows={5} maxLength={14000} aria-label="Your script" placeholder="Paste your speech here" value={own} onChange={(e) => setOwn(e.target.value)} />}
-        {source && !script && <p className="st-muted">You haven&apos;t written this yet. <Link to="/presentation?tab=drafts">Write it in Drafts</Link>, or record without a script.</p>}
+        {source && !script && <p className="st-muted">You haven&apos;t written this yet. <Link to="/project?tab=talk">Write it on your talk tab</Link>, or record without a script.</p>}
         <label className="bd-share"><input type="checkbox" checked={camera} onChange={(e) => setCamera(e.target.checked)} /> <span>Use the camera</span></label>
         {Recognition && <label className="bd-share"><input type="checkbox" checked={listen} onChange={(e) => setListen(e.target.checked)} /> <span>Also check my words (your browser may send the sound to Google or Apple to do this)</span></label>}
         <button type="button" className="btn btn-p" disabled={!CAN_RECORD} onClick={() => { setError(''); setOpenId(null); setRecording(true) }}>Start recording</button>

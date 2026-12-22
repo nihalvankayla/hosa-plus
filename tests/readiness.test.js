@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { TRAINERS } from '../src/data/trainers.js'
 import { SQT1_EVENTS } from '../src/data/events.js'
-import { concern, groupReadiness, MISSION_KINDS, projectTarget, weeklyMissions } from '../src/lib/readiness.js'
+import { concern, groupReadiness, missionsFor, projectTarget, weeklyMissions } from '../src/lib/readiness.js'
 import { linkPath } from '../src/lib/studyPlan.js'
 
 const today = '2027-01-20'
@@ -26,10 +25,9 @@ test('events that need the most help come first', () => {
 })
 test('weekly missions fit every event and always open a page', () => {
   const ids = SQT1_EVENTS.map((event) => event.id)
-  const known = new Set([...MISSION_KINDS.map(([id]) => id), ...TRAINERS.map(([id]) => `lab:${id}`)])
   for (let week = 0; week < 10; week += 1) {
     const plan = weeklyMissions(ids, `2027-01-${String(week + 5).padStart(2, '0')}`)
     assert.equal(plan.length, ids.length)
-    plan.forEach((mission) => { assert.ok(known.has(mission.link), mission.link); assert.ok(linkPath(mission.link).startsWith('/')); assert.ok(mission.title.length <= 120) })
+    plan.forEach((mission) => { assert.ok(missionsFor(mission.event_id).some(([link]) => link === mission.link), `${mission.event_id} ${mission.link}`); assert.ok(linkPath(mission.link).startsWith('/')); assert.ok(mission.title.length <= 120) })
   }
 })

@@ -1,13 +1,13 @@
-// What each presentation event turns in, from HOSA's 2026-27 guidelines. Check every fall.
+// The builder each presentation event gets, from HOSA's 2026-27 guidelines. Check every fall.
 //
-// format: 'pages'  typed pages with a running header   (limit counts the title page to be safe)
-//         'slides' an outline made of slides           (a line with --- starts a new slide)
-//         'poster' a 48 x 36 inch research poster      (max counts words)
-//         'notes'  no document is judged, so this is a planning space
-// Section: [key, title, hint, { max, kind }]. kind: 'title' fill-in form · 'refs' sources · 'log' offers the activity list ·
-// 'outside' pages added later, such as signed forms.
-// confirm: rules the app can't check by itself.
-
+// name, line    what the page is called and what it's for
+// tabs          the tools on it, in the order students need them (see src/pages/Project.jsx)
+// talk          minutes allowed for the live presentation, if there is one
+// format        what is uploaded: 'pages' typed pages with a running header (limit counts the title page to be safe),
+//               'slides' an outline (a line with --- starts a new slide), 'poster' 48 x 36 inches (max counts words)
+// sections      [key, title, hint, { max, kind }]. kind: 'title' fill-in form, 'refs' sources, 'log' offers the
+//               activity list, 'outside' pages added later, such as signed forms
+// confirm       rules the app can't check by itself
 const TITLE = ['Event name', 'Team member names', 'HOSA division', 'HOSA chapter number', 'School name', 'Chartered association (state)']
 const title = (...more) => ['title', 'Title page', 'Judges check that every item is here.', { kind: 'title', fields: [...TITLE, ...more, 'Last names for the page header'], max: 1 }]
 const refs = (hint = 'List every source, one per line. Clean and easy to read earns the points.') => ['references', 'References', hint, { kind: 'refs' }]
@@ -18,8 +18,12 @@ const OWN = 'Every sentence is our own work, and copied words have credit.'
 const DRESS = 'Everyone has a photo ID and business attire or the HOSA uniform.'
 const CARDS = 'We practiced with notecards only.'
 
-export const PORTFOLIOS = {
+export const PROJECTS = {
   'community-awareness': {
+    name: 'Portfolio Builder', line: 'Log what you do. It turns into your timeline, your totals, and your 12 pages.',
+    tabs: [['log', 'Activity log'], ['build', 'Your 12 pages'], ['talk', 'Your talk'], ['check', 'Before you upload']],
+    talk: 5,
+    log: { types: ['Event or booth', 'Presentation', 'Social media', 'Publicity', 'Survey', 'Partner meeting', 'Planning'], hours: true, example: 'Booth at the winter health fair', proof: 'Where the photos are, who can confirm it, how you counted', why: 'Judges score your activities, publicity, proof, and people reached. Log each one the day it happens.' },
     format: 'pages', limit: 12,
     sections: [
       title('Title of campaign', 'Target audience'),
@@ -32,6 +36,10 @@ export const PORTFOLIOS = {
     confirm: [PDF, LINKS, 'Photos are dated and have a short explanation.', 'We will not show the portfolio during the presentation.', CARDS, OWN, STATE, DRESS],
   },
   'mrc-partnership': {
+    name: 'Portfolio Builder', line: 'Log each activity with its impact category. It turns into your 16 pages.',
+    tabs: [['log', 'Activity log'], ['build', 'Your 16 pages'], ['talk', 'Your talk'], ['check', 'Before you upload']],
+    talk: 5,
+    log: { types: ['Strengthen public health', 'Serve a vulnerable population', 'Support a non-emergency community event', 'Develop or strengthen the HOSA/MRC partnership', 'Improve community preparedness or resilience', 'Train or exercise to improve community response capability', 'Support an emergency response'], typeName: 'Impact category', hours: true, example: 'Packed 72-hour emergency kits', proof: 'What HOSA did, what the MRC did, and where the photos are', why: 'Judges want three things for each activity: what it was, its official impact category, and how you worked with the MRC.' },
     format: 'pages', limit: 16,
     sections: [
       title(),
@@ -44,6 +52,9 @@ export const PORTFOLIOS = {
     confirm: ['The MRC leader and our chapter representative signed the Partnership Verification Form.', 'The MRC leader signed at the start and again after reviewing the finished portfolio.', "The MRC leader's full mailing address is included.", PDF, CARDS, OWN, STATE, DRESS],
   },
   'researched-persuasive-writing': {
+    name: 'Paper Builder', line: 'Test both sides, write two exact pages, then turn them into a speech.',
+    tabs: [['sides', 'Both sides'], ['build', 'Your paper'], ['talk', 'Your speech'], ['check', 'Before you upload']],
+    talk: 5,
     format: 'pages', limit: 3,
     sections: [
       ['title', 'Title page', 'Judges check that every item is here.', { kind: 'title', max: 1, fields: ['Event name', 'Your name', 'HOSA division', 'HOSA chapter number', 'School name', 'Chartered association (state)', 'Title of paper, with your stance', 'Last name for the page header'] }],
@@ -53,6 +64,9 @@ export const PORTFOLIOS = {
     confirm: [PDF, 'My stance is clear in the title and the first paragraph.', 'I can defend the other side too.', CARDS, OWN, STATE, DRESS],
   },
   'health-career-display': {
+    name: 'Display Builder', line: 'Compare salaries, fill your 16 slides, and practice your talk.',
+    tabs: [['pay', 'Salary chart'], ['build', 'Your 16 slides'], ['talk', 'Your talk'], ['check', 'Before you upload']],
+    talk: 5,
     format: 'slides', limit: 16,
     sections: [
       title(),
@@ -69,6 +83,9 @@ export const PORTFOLIOS = {
     confirm: ['The photo shows our finished display board.', 'Artwork is ours or used with permission.', PDF, OWN, STATE, DRESS],
   },
   'medical-innovation': {
+    name: 'Pitch Builder', line: 'Work out what your idea saves, fill your 13 slides, and practice your pitch.',
+    tabs: [['savings', 'Cost savings'], ['build', 'Your 13 slides'], ['talk', 'Your pitch'], ['check', 'Before you upload']],
+    talk: 5,
     format: 'slides', limit: 13,
     sections: [
       title(),
@@ -82,6 +99,9 @@ export const PORTFOLIOS = {
     confirm: ['The outline matches the exhibit we will bring.', 'Artwork is ours or used with permission.', PDF, OWN, STATE, DRESS],
   },
   'research-poster': {
+    name: 'Poster Builder', line: 'Turn survey answers into charts and lay out your poster at true size.',
+    tabs: [['charts', 'Survey charts'], ['build', 'Your poster'], ['talk', 'Your talk'], ['check', 'Before you upload']],
+    talk: 5,
     format: 'poster',
     sections: [
       ['heading', 'Title and team', 'A title that grabs attention, then names, division, chapter number, school, and state.', { max: 100 }],
@@ -95,56 +115,40 @@ export const PORTFOLIOS = {
     confirm: ['The poster is 48 x 36 inches, landscape, saved as a PDF.', 'It has 2 to 5 images, such as charts and photos.', 'Everyone in our study agreed to take part.', 'All research happened between July 1, 2026 and May 15, 2027.', 'We collected this data ourselves.', OWN, STATE, DRESS],
   },
   'mental-health-promotion': {
-    format: 'notes',
-    sections: [
-      ['topic', 'Topic and factors', 'The risk or protective factors you chose, and why your school needs this.'],
-      ['consultant', 'Consultant notes', 'Who you met, when, and what they advised.'],
-      ['campaign', 'Posts and links', 'Each post, its platform, and its public link.', { kind: 'log' }],
-      ['impact', 'Impact', 'Views, comments, and what changed.'],
-      refs(),
-    ],
+    name: 'Campaign Builder', line: 'Track every post and make sure judges can see it all in 7 minutes.',
+    tabs: [['posts', 'Your posts'], ['talk', 'Your talk'], ['check', 'Before you upload']],
+    talk: 5,
     confirm: [`${LINKS} One private link can make the whole project score zero.`, 'We used chapter or campaign accounts, not personal ones.', 'The Mental Health Consultant form is complete and in the PDF.', 'Judges can see everything in 7 minutes.', PDF, OWN, STATE, DRESS],
   },
   'public-service-announcement': {
-    format: 'notes',
-    sections: [
-      ['concept', 'Concept and audience', 'The one message, who needs it, and the style.'],
-      ['shots', 'Shot list', 'Each shot with its seconds. The total must be 30 or less, counting title and credits.'],
-      ['airing', 'Where it aired', 'Dates, places, and how many people saw it.', { kind: 'log' }],
-      ['impact', 'Impact', 'Numbers and comments from viewers.'],
-      refs(),
-    ],
+    name: 'PSA Studio', line: 'Plan your 30 seconds shot by shot, then watch it play before you film.',
+    tabs: [['spot', 'Storyboard'], ['log', 'Where it aired'], ['talk', 'Your talk'], ['check', 'Before you upload']],
+    talk: 5,
+    log: { types: ['School announcements', 'Class or assembly', 'Community event', 'Social media', 'Local TV or radio'], typeName: 'Where', hours: false, example: 'Played before the winter pep rally', proof: 'Who can sign the Air Date form, and what viewers said', why: 'Judges need dates, places, and how many people saw it. This list has everything the Air Date form asks for.' },
     confirm: ['The video is 30 seconds or less from the first picture or sound to the last.', 'The Air Date form is signed by a school or community leader.', 'The Copyright form is complete.', 'Every member has a Brain Health certificate in the PDF.', 'Our team did all of the filming and editing.', LINKS, PDF, OWN, STATE, DRESS],
   },
   'public-health': {
-    format: 'notes',
-    sections: [
-      ['trailer', 'Trailer plan (3 minutes)', 'The moments that will make judges want to see more.'],
-      ['show', 'Full presentation plan (10 minutes)', 'Scenes, props, costumes, and who does what.'],
-      ['community', 'Community presentation', 'Who you presented to, when, and how they reacted.', { kind: 'log' }],
-      refs(),
-    ],
+    name: 'Show Builder', line: 'Plan your 3-minute trailer and your 10-minute show, and watch both play.',
+    tabs: [['trailer', 'Trailer'], ['show', 'Full show'], ['log', 'Audiences'], ['check', 'Before you upload']],
+    talk: 10,
+    log: { types: ['Class', 'Assembly', 'Library or community center', 'Club or youth group', 'Community event'], typeName: 'Audience', hours: false, example: 'Myth-busting show for 6th graders', proof: 'Quiz results before and after, comments, who filmed it', why: 'You must give the show to a real community audience, and judges ask how it went.' },
     confirm: ['The trailer is 3 minutes or less.', LINKS, 'We gave the full presentation to a live community audience.', 'The full presentation is 10 minutes or less.', 'Our devices run on battery power.', 'We finished the pre-survey.', OWN, STATE, DRESS],
   },
   'family-medicine-physician': {
-    format: 'notes',
-    sections: [
-      ['physician', 'Interview 1: family physician', 'Date, name, and answers. Dig into WHY they chose family medicine.'],
-      ['second', 'Interview 2', 'A medical student interested in family medicine, or another family physician.'],
-      ['fit', 'Is it right for me?', 'What you learned about yourself. Saying no is fine if you explain it.'],
-      ['peers', 'Peer presentation', 'When, where, and who came. You tell the judges this at the start.', { kind: 'log' }],
-      refs(),
-    ],
+    name: 'Interview Builder', line: 'Plan your interviews, take notes during them, and see what you still need to ask.',
+    tabs: [['interviews', 'Interviews'], ['talk', 'Your talk'], ['check', 'Before you upload']],
+    talk: 10,
     confirm: ['One interview was with a family medicine physician.', 'The Interview Verification Form is uploaded. Missing it costs 15 points.', 'I presented live to my peers.', 'The presentation is 10 minutes or less.', 'I start by saying who I interviewed, when, and where I presented.', OWN, STATE, DRESS],
   },
   'prepared-speaking': {
-    format: 'notes',
-    sections: [['stories', 'Stories and examples', 'Real moments you could use. One strong story beats five facts.'], refs('Any facts you quote, one per line.')],
+    name: 'Speech Builder', line: 'Build your 5 minutes card by card and rehearse to time.',
+    tabs: [['talk', 'Your speech'], ['check', 'Before you compete']],
+    talk: 5,
     confirm: ['The speech is 5 minutes or less.', 'I can be heard at the back of a room without a microphone.', 'I use notecards only, with no props.', OWN, STATE, DRESS],
   },
   'health-policy-writing': {
-    format: 'notes',
-    sections: [['facts', 'Facts I know by heart', 'You can\'t look anything up during the event, so collect strong facts and memorize them.'], ['stories', 'Personal stories', 'Times a health policy affected you, your family, or your town.']],
+    name: 'Letter Lab', line: 'Draw a secret topic, write for 60 minutes, and see which parts of the letter you missed.',
+    tabs: [['letter', 'Write a letter'], ['check', 'Before you compete']],
     confirm: ['I know the letter parts by heart: address, greeting, subject, my contact details, position, three points, why it matters, conclusion asking for a reply.', 'My laptop holds a charge for over an hour. No outlets are allowed.', 'I can finish a letter in 60 minutes.', 'My device is not blocked by a school firewall.', STATE, DRESS],
   },
 }

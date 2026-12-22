@@ -1,27 +1,22 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import EventInfo from '../components/study/EventInfo.jsx'
 import PracticeTest from '../components/study/PracticeTest.jsx'
-import { Drafts, ProjectPlan } from '../components/study/ProjectPanels.jsx'
 import { SkillList, SkillPractice } from '../components/study/SkillPractice.jsx'
 import StudySession from '../components/study/StudySession.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
-import { isStageDone, splitLink, stageDue } from '../lib/studyPlan.js'
+import { splitLink } from '../lib/studyPlan.js'
 import { buildQueue, cardLevel, makeTest, shuffle, testSize } from '../lib/studyEngine.js'
 
 const LEVELS = { new: 'New', learning: 'Learning', strong: 'Strong' }
 const EXTRA_NEW = 5
 const PRACTICE_SIZE = 15
-const SUITES = { study: 'Study Suite', presentation: 'Presentation Suite' }
 
-export default function Study({ suite = 'study' }) {
+export default function Study() {
   const study = useStudy()
-  const { event, cards, skills, rubrics, drafts, today, saveDraft, progress, plan, stats, ready, status, deckError, recordAnswer, recordTest, recordRun, saveChecks, flush } = study
+  const { event, cards, skills, progress, plan, stats, ready, status, deckError, recordAnswer, recordTest, recordRun, saveChecks, flush } = study
   const isProject = event.kind === 'project'
-  const stages = skills.filter((skill) => skill.weeks)
-  const tabs = suite === 'presentation'
-    ? [['project', 'Project'], ['rehearse', 'Rehearse'], ['drafts', 'Drafts']]
-    : [['today', 'Today'], ['practice', isProject ? 'Quiz' : 'Practice'], ...(!isProject && skills.length ? [['round2', event.round2.tab]] : []), ['progress', 'Progress'], ['cards', 'Cards']]
+  const tabs = [['today', 'Today'], ['practice', isProject ? 'Quiz' : 'Practice'], ...(!isProject && skills.length ? [['round2', event.round2.tab]] : []), ['progress', 'Progress'], ['cards', 'Cards']]
   const [firstTab] = tabs[0]
   const [params, setParams] = useSearchParams()
   const [activity, setActivity] = useState(null)
@@ -55,16 +50,16 @@ export default function Study({ suite = 'study' }) {
   const exit = () => { flush(); setActivity(null) }
 
   if (deckError) {
-    return <Page event={event} suite={suite}><div className="st-panel" role="alert"><h2>Your cards didn&apos;t load</h2><p className="st-muted">Check your connection, then refresh the page.</p></div></Page>
+    return <Page event={event}><div className="st-panel" role="alert"><h2>Your cards didn&apos;t load</h2><p className="st-muted">Check your connection, then refresh the page.</p></div></Page>
   }
-  if (!ready) return <Page event={event} suite={suite}><p className="st-muted">Loading your cards...</p></Page>
+  if (!ready) return <Page event={event}><p className="st-muted">Loading your cards...</p></Page>
 
   // Typing or checking boxes before the saved copy arrives could overwrite it.
   const waiting = status === 'loading' && <p className="st-muted">Loading your saved work...</p>
 
   if (activity) {
     return (
-      <Page event={event} suite={suite}>
+      <Page event={event}>
         {activity.skill && ((activity.skill.keep && waiting) || <SkillPractice key={activity.id} skill={activity.skill} checks={stats.checks} onFinish={recordRun} onCheck={saveChecks} onExit={exit} />)}
         {activity.questions && <PracticeTest key={activity.id} cards={activity.questions} pool={cards} seconds={activity.seconds} onAnswer={recordAnswer} onFinish={recordTest} onExit={exit} />}
         {activity.steps && (
@@ -77,31 +72,18 @@ export default function Study({ suite = 'study' }) {
   }
 
   return (
-    <Page event={event} suite={suite}>
+    <Page event={event}>
       <SaveStatus />
-      <div className="st-tabs" role="tablist" aria-label={SUITES[suite]}>
+      <div className="st-tabs" role="tablist" aria-label="Study Suite">
         {tabs.map(([id, label]) => (
           <button type="button" role="tab" key={id} aria-selected={tab === id} className={tab === id ? 'active' : ''}
             onClick={() => setParams(id === firstTab ? {} : { tab: id }, { replace: true })}>{label}</button>
         ))}
       </div>
-      {tab === 'today' && <Today event={event} plan={plan} stats={stats} total={cards.length} onStart={start} next={stages.find((stage) => !isStageDone(stage, stats.checks))} today={today} onOpen={(skill) => setActivity({ id: Date.now(), skill })} />}
+      {tab === 'today' && <Today event={event} plan={plan} stats={stats} total={cards.length} onStart={start} />}
       {tab === 'practice' && (
         <Practice cards={cards} stats={stats} progress={progress} onPractice={startPractice} onTest={startTest} fullSize={fullSize} />
       )}
-      {tab === 'project' && <ProjectPlan event={event} stages={stages} checks={stats.checks} today={today} onOpen={(skill) => setActivity({ id: Date.now(), skill })} />}
-      {tab === 'rehearse' && (
-        <>
-          <SkillList event={event} skills={skills.filter((skill) => !skill.keep)} runs={stats.runs} checks={stats.checks} onOpen={(skill) => setActivity({ id: Date.now(), skill })} />
-          <section className="st-panel">
-            <h3>Get judged</h3>
-            <p className="st-muted">Present to a partner while they score you with HOSA&apos;s point values, or check your timing and filler words by yourself.</p>
-            <div className="st-actions"><Link className="btn btn-p" to="/judge">Open Judge Mode</Link><Link className="btn btn-o" to="/speech">Open Speech Coach</Link></div>
-            {rubrics.map(([name, items]) => <details className="pj-guide" key={name}><summary>What judges look for: {name}</summary><ul>{items.map(([item, look]) => <li key={item}><strong>{item}:</strong> {look}</li>)}</ul></details>)}
-          </section>
-        </>
-      )}
-      {tab === 'drafts' && (waiting || <Drafts event={event} drafts={drafts} rubrics={rubrics} saved={Object.fromEntries(drafts.map((draft) => [draft.id, stats.drafts[`${event.id}:${draft.id}`]]))} onSave={saveDraft} />)}
       {tab === 'round2' && <SkillList event={event} skills={skills} runs={stats.runs} checks={stats.checks} onOpen={(skill) => setActivity({ id: Date.now(), skill })} />}
       {tab === 'progress' && <Progress stats={stats} total={cards.length} />}
       {tab === 'cards' && <Cards />}
@@ -109,10 +91,10 @@ export default function Study({ suite = 'study' }) {
   )
 }
 
-function Page({ event, suite, children }) {
+function Page({ event, children }) {
   return (
     <div id="v-studysuite" className="view active st">
-      <div className="ph"><div><div className="ph-eye">{SUITES[suite]}</div><h1 className="ph-title">{event.name}</h1></div></div>
+      <div className="ph"><div><div className="ph-eye">{event.kind === 'project' ? 'Topic Cards' : 'Study Suite'}</div><h1 className="ph-title">{event.name}</h1></div></div>
       {children}
     </div>
   )
@@ -132,7 +114,7 @@ function SaveStatus() {
 }
 
 /* ── Today ── */
-function Today({ event, plan, stats, total, onStart, next, today, onOpen }) {
+function Today({ event, plan, stats, total, onStart }) {
   const { due, dueTotal, fresh, unseen } = plan
   const count = due.length + fresh.length
   const minutes = Math.max(1, Math.round(due.length * 0.3 + fresh.length * 0.7))
@@ -168,12 +150,6 @@ function Today({ event, plan, stats, total, onStart, next, today, onOpen }) {
         <Stat value={stats.accuracy === null ? '–' : `${stats.accuracy}%`} label="answered right" />
         <Stat value={stats.studiedToday} label="answers today" />
       </div>
-      {next && (
-        <section className="st-panel pj-next">
-          <div><h3>Next in your project: {next.name}</h3><p className="st-muted">{stats.checks[next.id]?.done.length || 0} of {next.steps.length} steps done. {stageDue(next) < today ? 'This is behind schedule, so start here.' : `Aim to finish by ${shortDate(stageDue(next))}.`}</p></div>
-          <button type="button" className="btn btn-p" onClick={() => onOpen(next)}>Open</button>
-        </section>
-      )}
       <EventInfo event={event} />
       <section className="st-panel">
         <h3>How it works</h3>

@@ -1,20 +1,20 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useChapter } from '../../contexts/ChapterContext.jsx'
 import { useStudy } from '../../contexts/StudyContext.jsx'
+import { mainTool } from '../../data/tools.js'
+import { loadTeam } from '../../lib/chapter.js'
 import { COMPETITION } from '../../lib/competition.js'
-import { caseNumber, dailyResults, dailyStreak } from '../../lib/daily.js'
 import { daysBetween } from '../../lib/studyEngine.js'
 import { useCoach } from '../../lib/useCoach.js'
 import CheckIn from '../CheckIn.jsx'
 
 export default function CoachHero() {
-  const { event, today, stats } = useStudy()
-  const { status } = useChapter()
+  const { event, today } = useStudy()
   const coach = useCoach()
   const left = daysBetween(today, COMPETITION.start)
   const [first, ...rest] = coach.steps
-  const daily = dailyResults(stats.checks.daily?.done)
-  const streak = dailyStreak(daily, today)
+  const tool = mainTool(event)
+  const alone = useAlone(event)
   const isProject = event.kind === 'project'
 
   return (
@@ -29,27 +29,23 @@ export default function CoachHero() {
               <Link className="co-go" to={first.to}>Start</Link>
               {rest.length > 0 && <div className="co-then"><span>Then</span>{rest.slice(0, 3).map((step) => <Link key={step.id} to={step.to}>{step.title}</Link>)}</div>}
             </>
-          ) : <><small>Your coach</small><h2>You&apos;re done for today</h2><p>Everything that matters is finished. Rest, or play a round for fun.</p><Link className="co-go" to="/lab">Open Event Lab</Link></>}
+          ) : <><small>Your coach</small><h2>You&apos;re done for today</h2><p>Everything that matters is finished. Rest, or play a round for fun.</p><Link className="co-go" to={tool.path}>{tool.name}</Link></>}
       </div>
-      <div className="co-score">{isProject ? <ProjectScore coach={coach} /> : <TestScore coach={coach} event={event} left={left} />}</div>
+      <div className="co-score">{isProject ? <ProjectScore coach={coach} /> : <TestScore coach={coach} left={left} />}</div>
       <div className="co-side">
-        <Link className={`co-daily${daily[today] === undefined ? '' : ' done'}`} to="/daily">
-          <small>Daily Diagnosis #{caseNumber(today) + 1}</small>
-          <strong>{daily[today] === undefined ? 'New patient waiting' : daily[today] ? `Solved for ${daily[today]} points` : 'See today\'s answer'}</strong>
-          <span>{streak > 0 ? `🔥 ${streak} day streak` : 'Five clues. How few do you need?'}</span>
-        </Link>
+        <Link className="co-daily" to={tool.path}><small>Made for {event.name}</small><strong>{tool.name}</strong><span>{tool.text}</span></Link>
+        {alone && <Link className="co-in join" to="/collaborators"><strong>Add your teammates</strong><span>Trade codes once, and you share your work.</span></Link>}
         <CheckIn />
-        {status === 'visitor' && <Link className="co-in join" to="/collaborators"><strong>Have your chapter code?</strong><span>Enter it once to unlock partner judging, teams, and Live Arena.</span></Link>}
       </div>
     </section>
   )
 }
 
-function TestScore({ coach, event, left }) {
+function TestScore({ coach, left }) {
   const { estimate, scores } = coach
   const skills = scores.filter((item) => item.sheet.kind === 'skill')
   const passing = skills.filter((item) => item.last?.percent >= 70).length
-  if (event.id === 'medical-reading') return <><small>Your score</small><p>Every question comes from five assigned books, so these cards can&apos;t predict your score. Track your reading instead.</p><Link to="/study?tab=round2">Open my books</Link></>
+  if (coach.reading) return <><small>Your five books</small><div className="co-trip"><div><strong>{coach.reading.percent}%</strong><span>read</span></div>{coach.reading.goal > 0 && <div><strong>{coach.reading.goal}</strong><span>pages a day</span></div>}</div><p>Every question comes from these books, so pages read predict your score better than flashcards do.</p><Link to="/books">Open my books</Link></>
   if (!estimate) return <><small>Estimated test score</small><div className="co-num">??</div><p>Take the placement test to get your starting score.</p></>
   return (
     <>
@@ -66,9 +62,20 @@ function ProjectScore({ coach }) {
   return (
     <>
       <small>Your project</small>
-      <div className="co-trip"><div><strong>{coach.project ?? 0}%</strong><span>steps done</span></div><div><strong>{coach.judged === null ? '--' : `${coach.judged}%`}</strong><span>latest judged score</span></div></div>
+      <div className="co-trip"><div><strong>{coach.project ?? 0}%</strong><span>built</span></div><div><strong>{coach.judged === null ? '--' : `${coach.judged}%`}</strong><span>latest judged score</span></div></div>
       <p>{coach.judged === null ? <>No one has judged you yet. <Link to="/judge">Get your first score</Link></> : <><Link to="/judge">Get judged again</Link> and watch it rise.</>}</p>
-      <p><Link to="/warroom">Open the War Room</Link></p>
     </>
   )
+}
+
+// True once we know this student is in a team event with no teammates yet.
+function useAlone(event) {
+  const [alone, setAlone] = useState(false)
+  useEffect(() => {
+    if (!event.team) return undefined
+    let alive = true
+    loadTeam().then((team) => alive && setAlone(!team || team.members.length < 2)).catch((error) => console.error(error))
+    return () => { alive = false }
+  }, [event.team])
+  return alone
 }

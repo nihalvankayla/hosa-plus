@@ -1,9 +1,5 @@
-import { delivery, FINAL, questions, stage, talk, upload } from './project.js'
+import { delivery, questions, talk } from './project.js'
 export default [
-  stage('research', 'Research both sides', 8, ['This year\'s topic: Should Pharmaceutical Companies Advertise?', 'Find four sources for and four against.', 'Include at least two studies and one government source.', 'Write notes in your own words with the source beside each.', 'Choose the side you can defend best.', 'Write the strongest argument against you.']),
-  stage('paper', 'Write the paper', 5, ['Hook the reader.', 'Thesis with your stance.', 'Forecast your main points.', 'Two or three points, each with evidence.', 'Answer the counterargument.', 'Conclusion that returns to the hook.', 'Body is exactly 2 pages: Arial 12, double-spaced, 1-inch margins.', 'Running header and page numbers.', 'Title page with your stance in the title.', 'Reference page.', 'Run a plagiarism check and proofread aloud.', upload('the paper')]),
-  stage('speech', 'Turn it into a speech', 2, ['Shorten sentences so they sound spoken.', 'Keep the same main ideas as the paper.', 'Turn statistics into pictures: "1 in 5" not "20.3%".', 'Make five notecards of key words.', 'Practice until you rarely look down.']),
-  FINAL(['Leave the paper outside. Only notecards are allowed.']),
   talk('Give your persuasive speech', 5, ['Hook the audience.', 'State your position clearly.', 'Preview your points.', 'Support each point with evidence and its source.', 'Answer the other side fairly.', 'Appeal to both logic and emotion.', 'End with a strong call to action.'], { team: false }),
   questions([
     ['What is the best argument against you?', 'State it fairly, then answer it with evidence.'],
@@ -20,7 +16,5 @@ export const rubrics = [
   delivery(false),
 ]
 export const drafts = [
-  { id: 'thesis', label: 'Thesis', hint: 'Pharmaceutical companies should / should not advertise because ___, ___, and ___.', words: 45 },
-  { id: 'paper', label: 'Paper body (2 pages)', hint: 'About 500 to 550 words fills two double-spaced pages.', words: 550 },
   { id: 'script', label: 'Speech', hint: 'Same ideas, spoken style.', minutes: 5 },
 ]

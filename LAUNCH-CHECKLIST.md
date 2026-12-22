@@ -2,10 +2,9 @@
 
 For the January launch. Do these in order. Nothing here needs coding.
 
-## 0. Database update
+## 0. See what each event gets (5 minutes)
 
-- [x] Done December 21, 2026. Team features are on.
-- [ ] Open **Officers > Readiness**. You should see your **chapter code**. Officers are members automatically.
+- [ ] Open **Officers > Event tools**. It lists every event and its tools. Press **Try it** on a few to use the app the way those members will, then press "Back to" at the top.
 
 ## 1. Check it yourself (10 minutes)
 
@@ -19,7 +18,7 @@ Test these on a real iPhone and a real Android phone, because a computer can't:
 Then:
 
 - [ ] Log in and open each page in the menu.
-- [ ] **Officers > Notes:** post a note, turn on "Show to students", then check it appears in **Collaborators**. Delete it after.
+- [ ] **Officers > Notes:** post a note, turn on "Show to students", then check it appears in **Chapter News** (or **My Team** for team events). Delete it after.
 - [ ] Ask a second officer to log in and confirm they can see your officer-only notes.
 - [ ] **Scenario Lab:** finish one case and check the score stays after you refresh.
 - [ ] Open the site on your phone.
@@ -61,7 +60,7 @@ Until this is done, students who forget their password are stuck. Use a chapter 
 ## 5. Share it with the chapter
 
 - [ ] Post a welcome note with "Show to students" on.
-- [ ] Give members the **chapter code** from Officers > Readiness. Say it at a meeting or in your group chat, not in public. If it leaks, press "Make a new code". Members already in stay in.
+- [ ] Tell team events how to link up: open **My Team**, read your code to a teammate, and they type it. That's all. They now share their project, a to-do list, and one-tap judging.
 - [ ] Send the link and tell students to choose their event carefully, since it locks.
 - [ ] Each week, open **Officers > Missions** and press "Fill in events for me", or write your own.
 - [ ] At each meeting, open **Officers > Meetings** and show the check-in code on the projector. Finish with a round of **Live Arena**.
@@ -70,6 +69,7 @@ Until this is done, students who forget their password are stuck. Use a chapter 
 
 ## Good to know
 
-- **AI limit:** the whole chapter shares 50 AI questions a day, and each student gets 5. Flashcards, tests, Event Lab, Virtual Patients, Judge Mode, Speech Coach, and the War Room don't use them. AI questions need the chapter code.
+- **AI limit:** the whole chapter shares 50 AI questions a day, and each student gets 5. Flashcards, tests, Event Lab, Virtual Patients, Judge Mode, Speech Coach, and the project builders don't use them.
 - **Supabase can pause:** free projects can pause after about a week with no activity. If the app says it can't connect, log in to Supabase and press Resume.
+- **Who can join:** anyone with the link can make an account. If you see someone in **Officers > Students** who isn't in your chapter, you can remove their account in Supabase under **Authentication > Users**.
 - **Student privacy:** the downloaded student list has names and emails. Don't share it, and delete it when you're done.

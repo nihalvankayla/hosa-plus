@@ -1,6 +1,5 @@
-// Daily Diagnosis: one case a day, the same for everyone.
+// Mystery Diagnosis cases for Event Lab.
 // [answer, other accepted names separated by |, five clues from vague to obvious, what to remember]
-export const FIRST_DAY = '2026-12-21'
 export const CASES = [
   ['Appendicitis', '', ['A 15-year-old skips breakfast because of a stomachache around the belly button.', 'By afternoon the pain has moved, and the patient has a low fever and vomits once.', 'White blood cells are high.', 'The pain is now sharp in the lower right side.', 'It hurts most when the doctor lets go after pressing at McBurney\'s point.'], 'Pain that starts near the navel and moves to the lower right is the classic story. A burst appendix can cause peritonitis.'],
   ['Type 1 diabetes', 'diabetes type 1|juvenile diabetes|type 1 diabetes mellitus|t1d', ['A 12-year-old has lost 10 pounds without trying.', 'The patient is tired and thirsty all day.', 'Bathroom trips happen every hour, even at night.', 'Breath smells fruity, and glucose is 420 mg/dL.', 'The pancreas makes almost no insulin because the immune system destroyed its beta cells.'], 'Watch for the three P\'s: polyuria, polydipsia, and polyphagia. Type 1 needs insulin for life.'],

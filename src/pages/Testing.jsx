@@ -62,7 +62,7 @@ export default function Testing() {
   }
 
   if (event.kind === 'project') {
-    return <Page event={event}><section className="st-panel"><h3>Your event has no written test</h3><p className="st-muted">You&apos;re judged on your project and presentation.</p><Link className="btn btn-p" to="/presentation">Open my project</Link></section></Page>
+    return <Page event={event}><section className="st-panel"><h3>Your event has no written test</h3><p className="st-muted">You&apos;re judged on your project and presentation.</p><Link className="btn btn-p" to="/project">Open my project</Link></section></Page>
   }
   if (deckError) return <Page event={event}><p className="st-error" role="alert">Your questions didn&apos;t load. Check your connection, then refresh the page.</p></Page>
   if (!ready) return <Page event={event}><p className="st-muted">Loading your questions...</p></Page>

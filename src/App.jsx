@@ -13,17 +13,16 @@ const Dashboard = lazyPage(() => import('./pages/Dashboard.jsx'))
 const Help = lazyPage(() => import('./pages/Help.jsx'))
 const EventLab = lazyPage(() => import('./pages/EventLab.jsx'))
 const Patients = lazyPage(() => import('./pages/Patients.jsx'))
-const WarRoom = lazyPage(() => import('./pages/WarRoom.jsx'))
 const Arena = lazyPage(() => import('./pages/Arena.jsx'))
-const DailyDiagnosis = lazyPage(() => import('./pages/DailyDiagnosis.jsx'))
 const Placement = lazyPage(() => import('./pages/Placement.jsx'))
+const Project = lazyPage(() => import('./pages/Project.jsx'))
+const Books = lazyPage(() => import('./pages/Books.jsx'))
 const JudgeMode = lazyPage(() => import('./pages/JudgeMode.jsx'))
 const MockStates = lazyPage(() => import('./pages/MockStates.jsx'))
 const SpeechCoach = lazyPage(() => import('./pages/SpeechCoach.jsx'))
 const NewPassword = lazyPage(() => import('./pages/NewPassword.jsx'))
 const Officers = lazyPage(() => import('./pages/Officers.jsx'))
 const PlannerPage = lazyPage(() => import('./pages/PlannerPage.jsx'))
-const Presentation = lazyPage(() => import('./pages/Presentation.jsx'))
 const Scenarios = lazyPage(() => import('./pages/Scenarios.jsx'))
 const Study = lazyPage(() => import('./pages/Study.jsx'))
 const StudyPlan = lazyPage(() => import('./pages/StudyPlan.jsx'))
@@ -75,15 +74,14 @@ function App() {
         <Route path="/testing" element={<Testing />} />
         <Route path="/planner" element={<PlannerPage />} />
         <Route path="/analytics" element={<Analytics />} />
-        <Route path="/presentation" element={<Presentation />} />
         <Route path="/scenarios" element={<Scenarios />} />
         <Route path="/collaborators" element={<Collaborators />} />
         <Route path="/lab" element={<EventLab />} />
         <Route path="/patients" element={<Patients />} />
-        <Route path="/warroom" element={<WarRoom />} />
         <Route path="/arena" element={<Arena />} />
-        <Route path="/daily" element={<DailyDiagnosis />} />
         <Route path="/placement" element={<Placement />} />
+        <Route path="/project" element={<Project />} />
+        <Route path="/books" element={<Books />} />
         <Route path="/judge" element={<JudgeMode />} />
         <Route path="/mock" element={<MockStates />} />
         <Route path="/speech" element={<SpeechCoach />} />

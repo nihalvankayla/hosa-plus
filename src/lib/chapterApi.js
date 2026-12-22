@@ -12,12 +12,16 @@ export async function call(name, args) {
 export const isNotReady = (error) => error?.code === 'PGRST202' || error?.code === '42883'
 
 const MESSAGES = {
-  not_member: 'Enter your chapter code first.',
   wrong_code: "That code isn't right. Check it and try again.",
   too_many_tries: 'Too many tries today. Ask an officer to help, or try again tomorrow.',
   no_event: 'Choose your event first.',
-  own_code: "That's your own code. Someone else needs to open it.",
-  has_judge: 'Another judge already opened that code.',
+  own_code: "That's your own code. Type the other person's.",
+  not_waiting: 'They need to open Judge Mode and press "Get a judge" first.',
+  different_event: 'That person is in a different event, so you can\'t be on a team together.',
+  already_together: "You're already on a team together.",
+  other_team: "They're already on another team. One of you has to leave your team first.",
+  team_full: 'That team is full.',
+  has_judge: 'Someone else is already judging them.',
   not_judge: "You're not the judge for this one.",
   already_scored: 'This one has already been scored.',
   slot_taken: 'Someone just took that slot. Pick another.',

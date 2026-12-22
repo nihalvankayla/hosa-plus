@@ -1,29 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
+import { Navigate } from 'react-router-dom'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { ACTIONS, PATIENTS } from '../data/patients.js'
+import { PATIENT_EVENTS } from '../data/tools.js'
 import { clock } from '../lib/clock.js'
 import { act, begin, danger, grade, look, tick } from '../lib/patientSim.js'
 
 const NAMES = { hr: ['Pulse', ''], bp: ['Blood pressure', ''], spo2: ['Oxygen', '%'], rr: ['Breathing', '/min'] }
 
 export default function Patients() {
-  const { stats, recordRun, flush } = useStudy()
+  const { event, stats, recordRun, flush } = useStudy()
   const [patient, setPatient] = useState(null)
   const bestOf = (id) => { const runs = stats.runs.filter((run) => run.skill === `patient:${id}`); return runs.length ? Math.max(...runs.map((run) => Math.round((run.done / run.total) * 100))) : null }
 
+  if (!PATIENT_EVENTS.includes(event.id)) return <Navigate to="/dashboard" replace />
   return (
     <div id="v-patients" className="view active st">
-      <div className="ph"><div><div className="ph-eye">Train</div><h1 className="ph-title">Virtual Patients</h1></div></div>
+      <div className="ph"><div><div className="ph-eye">{event.name}</div><h1 className="ph-title">Virtual Patients</h1></div></div>
       {patient ? (
         <Bedside key={patient.id + patient.round} patient={patient} onDone={(done, total, seconds) => { recordRun({ skill: `patient:${patient.id}`, done, total, seconds }); flush() }}
           onAgain={() => setPatient({ ...patient, round: Date.now() })} onExit={() => setPatient(null)} />
       ) : (
         <>
-          <section className="st-hero"><div><h2>The clock is running. So is their heart.</h2><p>Vital signs change every second based on what you do. Find the problem, treat it in time, and hand off to EMS. Numbers stay hidden until you attach the monitor.</p></div></section>
+          <section className="st-hero"><div><h2>The clock is running. So is their heart.</h2><p>Each patient trains one of your skills. Vital signs change every second based on what you do, so find the problem, treat it in time, and hand off.</p></div></section>
           <div className="vp-list">
             {PATIENTS.map((item) => {
               const best = bestOf(item.id)
-              return <button type="button" key={item.id} onClick={() => setPatient(item)}><em>{item.level}</em><strong>{item.title}</strong><span>{item.who}</span><p>{item.scene}</p><b>{best === null ? 'Not tried' : `Best ${best}%`}</b></button>
+              return <button type="button" key={item.id} onClick={() => setPatient(item)}><em>{item.skill[event.id]}</em><strong>{item.title}</strong><span>{item.who} · {item.level}</span><p>{item.scene}</p><b>{best === null ? 'Not tried' : `Best ${best}%`}</b></button>
             })}
           </div>
           <p className="st-muted">Made-up patients for practice only. In a real emergency, call 911 and do only what you&apos;re trained to do.</p>

@@ -24,7 +24,7 @@ export function SkillList({ event, skills, runs, checks, onOpen }) {
           )
         })}
       </div>
-      <p className="st-muted">These checklists are study summaries. Judges score from the official rating sheets, so check the <a href={event.guide} target="_blank" rel="noreferrer">HOSA guidelines</a> for exact steps and points. {event.kind !== 'project' && 'Practice hands-on skills with an instructor or advisor, never on a real patient or with real needles or medicine.'}</p>
+      <p className="st-muted">These checklists are study summaries. Judges score from the official rating sheets, so check the <a href={event.guide} target="_blank" rel="noreferrer">HOSA guidelines</a> for exact steps and points. Practice hands-on skills with an instructor or advisor, never on a real patient or with real needles or medicine.</p>
     </>
   )
 }
@@ -54,7 +54,7 @@ export function SkillPractice({ skill, checks, onFinish, onCheck, onExit }) {
   return (
     <div className="st-panel st-session">
       <div className="st-session-top">
-        <div className="ph-eye">{skill.detail || (skill.weeks ? 'Project plan' : 'Timed practice')}</div>
+        <div className="ph-eye">{skill.detail || 'Timed practice'}</div>
         <button type="button" className="st-link" onClick={onExit}>{result === null && !skill.keep ? 'Exit' : 'Back'}</button>
       </div>
       <h2>{skill.name}</h2>

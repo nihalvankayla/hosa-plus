@@ -5,13 +5,13 @@ import { makeDocx } from '../../lib/docx.js'
 import { countWords, PAGE, splitSlides, toBlocks } from '../../lib/paginate.js'
 import { fillIn, hasText, options, readTitle } from '../../lib/portfolioCheck.js'
 
-const NAMES = { pages: 'portfolio', slides: 'outline', poster: 'poster', notes: 'plan' }
+const NAMES = { pages: 'pages', slides: 'slides', poster: 'poster' }
 
 export default function Portfolio({ event, spec, space, check, reload }) {
   const [params, setParams] = useSearchParams()
   const openKey = spec.sections.some(([key]) => key === params.get('s')) ? params.get('s') : null
   const section = spec.sections.find(([key]) => key === openKey)
-  const setOpen = useCallback((key) => setParams(key ? { tab: 'portfolio', s: key } : { tab: 'portfolio' }), [setParams])
+  const setOpen = useCallback((key) => setParams(key ? { tab: 'build', s: key } : { tab: 'build' }), [setParams])
 
   if (section) return <Editor key={openKey} section={section} spec={spec} space={space} count={check.counts[openKey]} event={event} onClose={async () => { await reload(); setOpen(null) }} reload={reload} />
   return (
@@ -155,7 +155,7 @@ function Editor({ section, spec, space, event, onClose, reload }) {
         </>
       )}
       {body !== null && <p className={over || state.error ? 'st-error' : 'st-muted'} role="status">{kind !== 'title' && kind !== 'outside' && count}{over ? ' Trim this to fit.' : ''} {state.error || state.text}</p>}
-      <p className="st-muted">HOSA requires your own work, so nothing here writes for you. For advice on a draft, use the Drafts tab in your Presentation Suite.</p>
+      <p className="st-muted">HOSA requires your own work, so nothing here writes for you. The preview and page count update when you press Done.</p>
     </section>
   )
 }
@@ -219,7 +219,7 @@ function Poster({ space }) {
         <header><strong>{heading}</strong><span>{names.join(' · ') || 'Names, division, chapter number, school, state'}</span></header>
         <main><div>{part('abstract', 'Abstract')}{part('methods', 'Methods')}</div><div>{part('results', 'Results')}<div className="image">Chart or photo</div><div className="image">Chart or photo</div></div><div>{part('conclusions', 'Conclusions')}<div className="image short">Photo</div>{part('references', 'References', true)}{part('thanks', 'Acknowledgements', true)}</div></main>
       </div></div>
-      <p className="st-muted">Make the charts in the Data Lab tab. Posters need 2 to 5 images.</p>
+      <p className="st-muted">Make your charts in the Survey charts tab. Posters need 2 to 5 images.</p>
     </section>
   )
 }

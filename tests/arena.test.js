@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { CASES, FIRST_DAY } from '../src/data/dailyCases.js'
+import { CASES } from '../src/data/diagnoses.js'
 import { pointsFor, teamScores, whereAt } from '../src/lib/arena.js'
-import { caseFor, dailyResults, dailyStreak, isRight, shareText, suggest } from '../src/lib/daily.js'
-import { addDays, daysBetween } from '../src/lib/studyEngine.js'
+import { caseAt, diagnosisResults, isRight, pickCase, suggest } from '../src/lib/diagnosis.js'
 
 const game = { starts_at: '2027-01-10T18:00:00Z', seconds: 20, rounds: 10, ended: false }
 const at = (seconds) => new Date(game.starts_at).getTime() + seconds * 1000
@@ -25,12 +24,6 @@ test('teams are ranked by average', () => {
   const teams = teamScores([['A', 1, 100], ['B', 1, 300], ['C', 2, 250]], 2)
   assert.deepEqual(teams.map((team) => [team.team, team.score]), [[2, 250], [1, 200]])
 })
-test('there is a new case every day through March 3', () => {
-  const days = daysBetween(FIRST_DAY, '2027-03-03') + 1
-  assert.ok(CASES.length >= days, `${CASES.length} cases for ${days} days`)
-  const answers = Array.from({ length: days }, (_, i) => caseFor(addDays(FIRST_DAY, i)).answer)
-  assert.equal(new Set(answers).size, days)
-})
 test('cases are complete and clues never say the answer', () => {
   CASES.forEach(([answer, others, clues, learn]) => {
     assert.equal(clues.length, 5, answer)
@@ -48,11 +41,10 @@ test('guesses accept common names', () => {
   assert.equal(suggest('mono')[0], 'Mononucleosis')
   assert.deepEqual(suggest('m'), [])
 })
-test('streaks and sharing', () => {
-  const results = dailyResults(['2027-01-06:3', '2027-01-08:0', '2027-01-09:5'])
-  assert.equal(dailyStreak(results, '2027-01-10'), 2)
-  assert.equal(dailyStreak(results, '2027-01-09'), 2)
-  assert.equal(dailyStreak({}, '2027-01-09'), 0)
-  assert.match(shareText({ number: 4 }, 3), /solved with 3 clues\n🟥🟥🟩⬜⬜$/u)
-  assert.match(shareText({ number: 4 }, 0), /stumped me\n🟥{5}$/u)
+test('new cases come first, then the hardest ones', () => {
+  const done = Object.fromEntries(CASES.map(([answer]) => [answer, 4]))
+  assert.equal(caseAt(pickCase({ ...done, Gout: 1 })).answer, 'Gout')
+  delete done.Asthma
+  assert.equal(caseAt(pickCase(done)).answer, 'Asthma')
+  assert.deepEqual(diagnosisResults(['Gout:3', 'Type 1 diabetes:0']), { Gout: 3, 'Type 1 diabetes': 0 })
 })

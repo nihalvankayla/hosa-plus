@@ -1,8 +1,9 @@
 // Fictional patients for Scenario Lab. In each question, the first option is correct (the app shuffles them).
 // `note` lists what a strong SOAP note includes; students compare their own note with it.
+// `events` lists the events whose test or skills include this kind of patient.
 export const CASES = [
   {
-    id: 'chest-pain', title: 'Crushing chest pain', field: 'Emergency', who: 'Robert, 58',
+    id: 'chest-pain', title: 'Crushing chest pain', events: ['cpr-first-aid', 'emergency-medical-technician', 'clinical-nursing', 'pathophysiology'], who: 'Robert, 58',
     story: 'Robert was mowing the lawn when he felt "an elephant sitting on my chest." The pain spreads to his left arm and jaw. It started 30 minutes ago and did not stop when he rested. He feels sick to his stomach. He takes a pill for high blood pressure, has no allergies, and has smoked for 30 years.',
     exam: 'He is pale, sweaty, and anxious. Lungs are clear on both sides.',
     vitals: [['Pulse', '104'], ['Blood pressure', '158/94'], ['Breathing', '22'], ['Oxygen', '95%'], ['Temperature', '98.4 °F'], ['Pain', '9 of 10']],
@@ -20,7 +21,7 @@ export const CASES = [
     },
   },
   {
-    id: 'stroke', title: 'Sudden trouble speaking', field: 'Emergency', who: 'Linda, 71',
+    id: 'stroke', title: 'Sudden trouble speaking', events: ['cpr-first-aid', 'emergency-medical-technician', 'clinical-nursing', 'nursing-assisting', 'pathophysiology'], who: 'Linda, 71',
     story: 'At 9:10 this morning, Linda\'s daughter noticed her speech was slurred and her coffee cup slipped from her right hand. She was normal at 9:00. She has atrial fibrillation and high blood pressure. Her daughter is not sure she has been taking her blood thinner.',
     exam: 'The right side of her face droops. Her right arm drifts down when she holds both arms out. She understands you but her words are hard to follow.',
     vitals: [['Pulse', '92, irregular'], ['Blood pressure', '182/100'], ['Breathing', '18'], ['Oxygen', '97%'], ['Blood sugar', '112'], ['Temperature', '98.6 °F']],
@@ -38,7 +39,7 @@ export const CASES = [
     },
   },
   {
-    id: 'asthma', title: 'Wheezing at practice', field: 'Emergency', who: 'Maya, 15',
+    id: 'asthma', title: 'Wheezing at practice', events: ['cpr-first-aid', 'emergency-medical-technician', 'sports-medicine', 'pathophysiology'], who: 'Maya, 15',
     story: 'Maya began coughing and wheezing during soccer practice in cold air. She says, "I can\'t... catch... my breath." She has asthma and used her rescue inhaler twice last week. Today it is in her backpack. She is allergic to cats.',
     exam: 'She sits leaning forward and uses her neck muscles to breathe. You hear wheezing on both sides when she breathes out.',
     vitals: [['Pulse', '118'], ['Blood pressure', '122/76'], ['Breathing', '30'], ['Oxygen', '92%'], ['Temperature', '98.5 °F']],
@@ -56,7 +57,7 @@ export const CASES = [
     },
   },
   {
-    id: 'low-sugar', title: 'Confused before lunch', field: 'Emergency', who: 'Andre, 17',
+    id: 'low-sugar', title: 'Confused before lunch', events: ['cpr-first-aid', 'emergency-medical-technician', 'clinical-nursing', 'nursing-assisting'], who: 'Andre, 17',
     story: 'Andre has type 1 diabetes. He took his usual insulin this morning but skipped breakfast because he was late. In third period he became shaky, sweaty, and irritable. A friend says he is "acting weird." He can still swallow and follow directions.',
     exam: 'His skin is cool and damp. His hands tremble. He answers slowly but correctly.',
     vitals: [['Pulse', '112'], ['Blood pressure', '118/72'], ['Breathing', '18'], ['Oxygen', '99%'], ['Blood sugar', '52']],
@@ -74,7 +75,7 @@ export const CASES = [
     },
   },
   {
-    id: 'allergy', title: 'Reaction at a bake sale', field: 'Emergency', who: 'Sofia, 14',
+    id: 'allergy', title: 'Reaction at a bake sale', events: ['cpr-first-aid', 'emergency-medical-technician'], who: 'Sofia, 14',
     story: 'Ten minutes after eating a cookie, Sofia developed hives on her chest and arms. Her throat "feels tight" and she threw up once. She has a peanut allergy and carries an epinephrine auto-injector.',
     exam: 'Her lips are swollen, her voice is hoarse, and you hear wheezing.',
     vitals: [['Pulse', '126'], ['Blood pressure', '88/54'], ['Breathing', '28'], ['Oxygen', '93%']],
@@ -92,7 +93,7 @@ export const CASES = [
     },
   },
   {
-    id: 'heat', title: 'Collapse at band camp', field: 'Emergency', who: 'Tyler, 16',
+    id: 'heat', title: 'Collapse at band camp', events: ['cpr-first-aid', 'emergency-medical-technician', 'sports-medicine'], who: 'Tyler, 16',
     story: 'It is 97 °F and humid. After two hours of marching, Tyler stumbled, became confused, and fell. Friends say he drank very little water. He has no medical problems.',
     exam: 'His skin is hot and flushed. He does not know what day it is.',
     vitals: [['Pulse', '138'], ['Blood pressure', '96/60'], ['Breathing', '28'], ['Temperature', '105.1 °F'], ['Oxygen', '97%']],
@@ -110,7 +111,7 @@ export const CASES = [
     },
   },
   {
-    id: 'appendix', title: 'Belly pain that moved', field: 'Clinic', who: 'Priya, 19',
+    id: 'appendix', title: 'Belly pain that moved', events: ['clinical-nursing', 'pathophysiology'], who: 'Priya, 19',
     story: 'Priya\'s pain began around her belly button last night. Now it is sharp and in the lower right side. She has no appetite, threw up once, and says the car ride over bumps hurt. She has no allergies and takes no medicine. Her last period was one week ago.',
     exam: 'Her lower right abdomen is tender, and it hurts more when you let go than when you press.',
     vitals: [['Pulse', '98'], ['Blood pressure', '116/74'], ['Breathing', '18'], ['Temperature', '100.9 °F'], ['Pain', '8 of 10']],
@@ -128,7 +129,7 @@ export const CASES = [
     },
   },
   {
-    id: 'strep', title: 'Sore throat and fever', field: 'Clinic', who: 'Ethan, 9',
+    id: 'strep', title: 'Sore throat and fever', events: ['clinical-nursing', 'pathophysiology'], who: 'Ethan, 9',
     story: 'Ethan has had a sore throat and fever for two days. It hurts to swallow. He has no cough or runny nose. Two classmates were out sick with strep. He gets hives from amoxicillin.',
     exam: 'His tonsils are red and swollen with white patches. The lymph nodes in the front of his neck are tender.',
     vitals: [['Pulse', '104'], ['Blood pressure', '102/64'], ['Breathing', '20'], ['Temperature', '101.8 °F'], ['Oxygen', '99%']],
@@ -146,7 +147,7 @@ export const CASES = [
     },
   },
   {
-    id: 'ankle', title: 'Rolled ankle', field: 'Sports medicine', who: 'Jordan, 16',
+    id: 'ankle', title: 'Rolled ankle', events: ['sports-medicine'], who: 'Jordan, 16',
     story: 'Jordan landed on another player\'s foot during basketball and the ankle rolled inward. There was a pop and fast swelling. Jordan could not take four steps on the court or in the training room. No past ankle injuries.',
     exam: 'The outer ankle is swollen and bruised. Pressing on the back edge of the outer ankle bone is very painful. The foot is warm, with normal feeling and pulses.',
     vitals: [['Pulse', '88'], ['Blood pressure', '118/70'], ['Breathing', '16'], ['Pain', '7 of 10']],
@@ -164,7 +165,7 @@ export const CASES = [
     },
   },
   {
-    id: 'concussion', title: 'Hit during a game', field: 'Sports medicine', who: 'Kayla, 17',
+    id: 'concussion', title: 'Hit during a game', events: ['sports-medicine', 'emergency-medical-technician'], who: 'Kayla, 17',
     story: 'Kayla\'s head hit the ground during a tackle. She did not pass out. She has a headache, feels "foggy," and lights bother her. She asks what the score is every few minutes. She wants to go back in. She had one concussion last year.',
     exam: 'She is slow to answer and unsteady when she stands on one leg. Her pupils are equal and react to light. Her neck is not tender.',
     vitals: [['Pulse', '84'], ['Blood pressure', '120/76'], ['Breathing', '16'], ['Oxygen', '99%'], ['Pain', '5 of 10']],
@@ -182,7 +183,7 @@ export const CASES = [
     },
   },
   {
-    id: 'burn', title: 'Grease splash in the kitchen', field: 'Emergency', who: 'Marcus, 24',
+    id: 'burn', title: 'Grease splash in the kitchen', events: ['cpr-first-aid', 'emergency-medical-technician'], who: 'Marcus, 24',
     story: 'Marcus splashed hot oil on his left forearm five minutes ago while frying food. It is very painful. A roommate wants to put butter on it. He is healthy, takes no medicine, and has no allergies. His last tetanus shot was 12 years ago.',
     exam: 'An area about the size of his palm is red, wet, and blistered. The burn does not go all the way around his arm. He can move his fingers and feel light touch.',
     vitals: [['Pulse', '96'], ['Blood pressure', '128/80'], ['Breathing', '18'], ['Oxygen', '99%'], ['Pain', '8 of 10']],
@@ -200,7 +201,7 @@ export const CASES = [
     },
   },
   {
-    id: 'fall', title: 'Fall in the bathroom', field: 'Emergency', who: 'Eleanor, 82',
+    id: 'fall', title: 'Fall in the bathroom', events: ['cpr-first-aid', 'emergency-medical-technician', 'nursing-assisting', 'clinical-nursing'], who: 'Eleanor, 82',
     story: 'Eleanor slipped on a wet bathroom floor an hour ago. She has severe pain in her left hip and cannot stand. She did not hit her head or pass out. She has osteoporosis and high blood pressure. She takes a blood pressure pill and a vitamin D supplement.',
     exam: 'Her left leg looks shorter than the right and is turned outward. Moving the hip is very painful. She has a good pulse and feeling in her left foot.',
     vitals: [['Pulse', '102'], ['Blood pressure', '142/84'], ['Breathing', '20'], ['Oxygen', '96%'], ['Pain', '9 of 10']],
@@ -218,7 +219,7 @@ export const CASES = [
     },
   },
   {
-    id: 'diabetes', title: 'Always thirsty', field: 'Clinic', who: 'Carlos, 46',
+    id: 'diabetes', title: 'Always thirsty', events: ['clinical-nursing', 'pathophysiology'], who: 'Carlos, 46',
     story: 'For two months, Carlos has been very thirsty, urinating often, and tired. His vision is sometimes blurry. His mother has type 2 diabetes. He drinks several sodas a day, sits at work, and has gained 25 pounds in three years. He takes no medicine.',
     exam: 'He looks well. The skin on the back of his neck is dark and velvety. His feet have normal feeling and no sores.',
     vitals: [['Pulse', '82'], ['Blood pressure', '146/92'], ['Breathing', '16'], ['BMI', '33'], ['Fasting blood sugar', '168'], ['A1c', '8.1%']],
@@ -236,7 +237,7 @@ export const CASES = [
     },
   },
   {
-    id: 'anemia', title: 'Too tired to practice', field: 'Clinic', who: 'Hannah, 16',
+    id: 'anemia', title: 'Too tired to practice', events: ['clinical-nursing', 'pathophysiology'], who: 'Hannah, 16',
     story: 'Hannah runs cross country. For two months she has been tired and short of breath on easy runs. She craves ice. Her periods are heavy and last eight days. She stopped eating meat last year. She takes no medicine.',
     exam: 'Her inner eyelids and nail beds are pale. Her heart and lungs sound normal, but her heart is beating fast.',
     vitals: [['Pulse', '104'], ['Blood pressure', '104/64'], ['Breathing', '18'], ['Oxygen', '99%'], ['Hemoglobin', '9.4 g/dL']],
@@ -260,3 +261,13 @@ export const NOTE_PARTS = [
   ['A', 'Assessment', 'What you think is going on.'],
   ['P', 'Plan', 'What happens next: tests, treatment, teaching, follow-up.'],
 ]
+
+// What the cases train for in each event.
+export const CASE_GOALS = {
+  'cpr-first-aid': 'Your skills round starts with a written emergency like these. Practice deciding what to do first.',
+  'emergency-medical-technician': 'Your skills round starts with a written call like these. Practice patient assessment and your report.',
+  'clinical-nursing': 'Diseases and disorders are 60% of your test. These cases show how they look in a real patient.',
+  'nursing-assisting': 'Practice noticing what is wrong and reporting it to the nurse. Care and reporting are 30% of your test.',
+  'sports-medicine': 'Evaluating injuries and emergency care are over a third of your test.',
+  'pathophysiology': 'Connect the disease process on your test to what it does to a person.',
+}

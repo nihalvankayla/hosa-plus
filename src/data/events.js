@@ -49,8 +49,7 @@ export const SQT1_EVENTS = [
     tip: 'You write in your answers, so there are no choices to pick from. Work each problem before looking at the options here. Round to the nearest whole number unless told otherwise, and always round children\'s doses down.',
     plan: [['Dosages & IV', 35], ['Measurement & Conversion', 30], ['Dilutions & Concentrations', 30], ['Math Essentials', 5]] }),
   event('medical-reading', 'Medical Reading', '08/MR-26-27.pdf', {
-    tip: 'All 50 questions come from five assigned books, 10 from each. Reading the books is what wins this event. The cards here only cover background ideas.',
-    round2: { tab: 'Books', text: '' } }),
+    tip: 'All 50 questions come from five assigned books, 10 from each. Reading the books is what wins this event. The cards here only cover background ideas.' }),
   event('medical-spelling', 'Medical Spelling', '08/MS-26-27-FINAL-1.pdf', {
     round2: { tab: 'Spelldown', text: 'Top scorers spell words out loud. You get 2 minutes per word, no paper, and must say the word before and after spelling it.' } }),
   event('medical-terminology', 'Medical Terminology', '08/MT-26-27.pdf', {

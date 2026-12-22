@@ -1,5 +1,7 @@
 import { SQT1_EVENTS } from '../data/events.js'
-import { trainersFor } from '../data/trainers.js'
+import { PROJECTS } from '../data/projects.js'
+import { hasTool } from '../data/tools.js'
+import { TRAINERS } from '../data/trainers.js'
 import { COMPETITION } from './competition.js'
 import { addDays, dayKey, daysBetween } from './studyEngine.js'
 
@@ -32,21 +34,26 @@ export function groupReadiness(rows, today) {
 }
 
 export const MISSION_KINDS = [
-  ['session', 'Finish a study session'], ['test', 'Take a 10-question test'], ['fulltest', 'Take a full timed test'], ['placement', 'Take the placement test'], ['judge', 'Get judged on a real score sheet'],
-  ['patients', 'Save a virtual patient'], ['speech', 'Rehearse with the Speech Coach'], ['daily', 'Solve a Daily Diagnosis'], ['warroom', 'Update the War Room'],
+  ['session', 'Finish a study session', (event) => event.kind !== 'project'], ['test', 'Take a 10-question test', (event) => event.kind !== 'project'], ['fulltest', 'Take a full timed test', (event) => event.kind !== 'project'],
+  ['placement', 'Take the placement test', (event) => event.kind !== 'project' && event.id !== 'medical-reading'], ['project', 'Work on your project', (event) => event.kind === 'project'], ['project:talk', 'Rehearse with your notecards', (event) => Boolean(PROJECTS[event.id]?.talk)],
+  ['books', 'Read today and update your Reading Tracker', (event) => event.id === 'medical-reading'], ['judge', 'Get judged on the real score sheet', (event) => hasTool(event, '/judge')], ['speech', 'Rehearse with the Speech Coach', (event) => hasTool(event, '/speech')],
+  ['patients', 'Save a virtual patient', (event) => hasTool(event, '/patients')], ['scenarios', 'Finish a Scenario Lab case', (event) => hasTool(event, '/scenarios')],
+  ...TRAINERS.map(([id, name, , , events]) => [`lab:${id}`, `Practice with ${name}`, (event) => events.includes(event.id)]),
 ]
+// Activities that fit one event, or everyone when no event is chosen.
+export function missionsFor(eventId) {
+  const events = eventId ? SQT1_EVENTS.filter((event) => event.id === eventId) : SQT1_EVENTS
+  return MISSION_KINDS.filter(([, , fits]) => events.every(fits)).map(([id, name]) => [id, name])
+}
 
 // One fitting mission for each event that has members, changing from week to week.
 export function weeklyMissions(eventIds, today) {
   const week = Math.max(0, Math.floor(daysBetween('2026-12-21', today) / 7))
   const due = addDays(today, 7)
   return eventIds.map((id) => {
-    const event = SQT1_EVENTS.find((item) => item.id === id)
-    const trainer = trainersFor(id)[week % Math.max(1, trainersFor(id).length)]
-    const options = id === 'health-policy-writing' ? [['judge', 'Write a practice letter and get it judged'], ['session', 'Finish a study session']]
-      : ['prepared-speaking', 'researched-persuasive-writing'].includes(id) ? [['speech', 'Rehearse with the Speech Coach'], ['judge', 'Give your speech to a partner and get judged']]
-      : event?.kind === 'project' ? [['warroom', 'Log what you did this week in the War Room'], ['speech', 'Rehearse with the Speech Coach'], ['judge', 'Present to a partner and get judged']]
-      : [trainer ? [`lab:${trainer[0]}`, `Practice with ${trainer[1]}`] : ['test', 'Take a 10-question test'], event?.round2?.tab === 'Skills' ? ['judge', 'Get judged on one skill'] : ['test', 'Take a 10-question test'], ['fulltest', 'Take a full timed test']]
+    const kinds = missionsFor(id).filter(([kind]) => !['session', 'placement'].includes(kind))
+    // The most specific activities take turns, week by week.
+    const options = kinds.filter(([kind]) => !['test', 'fulltest'].includes(kind)).concat(kinds.filter(([kind]) => kind === 'test'))
     const [link, title] = options[week % options.length]
     return { event_id: id, link, title, due }
   })

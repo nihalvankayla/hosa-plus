@@ -27,13 +27,7 @@ export async function reportCard(eventId, card, note) {
 export const loadTeam = () => run(supabase.rpc('my_team'))
 export const teamAction = (name, args) => run(supabase.rpc(name, args))
 
-const TEAM_ERRORS = {
-  wrong_code: 'No team has that code. Check it with your teammate.',
-  different_event: 'That team is for a different event than yours.',
-  team_full: 'That team is full.',
-  already_on_team: "You're already on a team. Refresh the page to see it.",
-  too_many_tasks: 'Your team has 100 tasks. Delete some first.',
-}
+const TEAM_ERRORS = { too_many_tasks: 'Your team has 100 tasks. Delete some first.' }
 export const teamError = (error) => TEAM_ERRORS[error?.message] || 'That did not save. Check your connection and try again.'
 
 // Chapter dates that have passed are over, not overdue.

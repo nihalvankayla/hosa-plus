@@ -52,11 +52,8 @@
 @media (max-width: 760px) { .ar-stage { margin: -6px; padding: 13px; } .ar-options { grid-template-columns: 1fr; gap: 9px; } .ar-options button { min-height: 62px; font-size: 16px; } .ar-play h2 { margin: 13px 0; } }
 @media (prefers-reduced-motion: reduce) { .ar-confetti { display: none; } .ar-count, .ar-names li { animation: none; } }
 
-/* Daily Diagnosis */
-.dd-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 720px; margin: 0 auto 14px; }
-.dd-stats div { padding: 13px; border-radius: var(--r-sm); background: white; border: 1px solid var(--ln2); text-align: center; }
-.dd-stats strong { display: block; color: var(--navy); font: 600 26px var(--mono); } .dd-stats span { color: var(--t2); font-size: 12.5px; }
-.dd-case, .dd-case + .st-panel { max-width: 720px; margin-inline: auto; }
+/* Mystery Diagnosis */
+.dd-case { max-width: 720px; margin-inline: auto; }
 .dd-clues { display: grid; gap: 8px; margin: 12px 0 16px; list-style: none; }
 .dd-clues li { display: grid; grid-template-columns: 32px 1fr; align-items: center; gap: 4px 12px; min-height: 54px; padding: 10px 14px; border-radius: var(--r-sm); background: #eef3f7; line-height: 1.5; }
 .dd-clues .open { background: var(--navy-tint); border: 1px solid var(--navy-border); }
@@ -69,7 +66,3 @@
 .dd-answer { padding: 18px; border-left: 5px solid #059669; border-radius: var(--r-sm); background: #ecfdf5; line-height: 1.6; }
 .dd-answer.missed { border-color: #b45309; background: #fffbeb; }
 .dd-answer h2 { margin: 2px 0 6px; font-size: 26px; } .dd-answer .st-muted { margin: 10px 0 0; }
-.dd-past { display: flex; flex-wrap: wrap; gap: 8px; }
-.dd-past button { display: grid; min-width: 74px; padding: 8px 12px; border: 1px solid var(--navy-border); border-radius: 10px; background: white; color: var(--t1); font-weight: 600; cursor: pointer; }
-.dd-past button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: white; }
-.dd-past small { font-weight: 400; opacity: .8; }

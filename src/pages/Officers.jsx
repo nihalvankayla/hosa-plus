@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import Board from '../components/officers/Board.jsx'
+import EventTools from '../components/officers/EventTools.jsx'
 import { Meetings, Missions, Readiness } from '../components/officers/Mission.jsx'
 import Reports from '../components/officers/Reports.jsx'
 import { useAccount } from '../contexts/AccountContext.jsx'
@@ -9,7 +10,7 @@ import { FILTERS, filterStudents, toCsv } from '../lib/roster.js'
 import { supabase } from '../lib/supabaseClient.js'
 
 const DAY = 86400000
-const TABS = [['ready', 'Readiness'], ['missions', 'Missions'], ['meetings', 'Meetings'], ['directory', 'Students'], ['stats', 'Chapter stats'], ['notes', 'Notes'], ['events', 'Upcoming events'], ['reports', 'Reported cards']]
+const TABS = [['ready', 'Readiness'], ['missions', 'Missions'], ['meetings', 'Meetings'], ['tools', 'Event tools'], ['directory', 'Students'], ['stats', 'Chapter stats'], ['notes', 'Notes'], ['events', 'Upcoming events'], ['reports', 'Reported cards']]
 
 const eventName = (id) => SQT1_EVENTS.find((event) => event.id === id)?.name || id
 const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0)
@@ -76,7 +77,7 @@ function OfficerDashboard({ isLead }) {
       <div className="ph"><div>
         <div className="ph-eye">Officers</div>
         <h1 className="ph-title">Officer dashboard</h1>
-        <div className="ph-sub">You can see progress and scores, but never what students write in AI Hub, My Planner, drafts, or the War Room.</div>
+        <div className="ph-sub">You can see progress and scores, but never what students write in AI Hub, My Planner, scripts, or project files.</div>
       </div></div>
       {message && <p className={message.bad ? 'st-error' : 'st-muted'} role="status">{message.text}</p>}
       <div className="st-tabs" role="tablist" aria-label="Officer dashboard">
@@ -85,6 +86,7 @@ function OfficerDashboard({ isLead }) {
       {tab === 'ready' && <Readiness />}
       {tab === 'missions' && <Missions />}
       {tab === 'meetings' && <Meetings />}
+      {tab === 'tools' && <EventTools />}
       {tab === 'directory' && <Directory students={students} isLead={isLead} onRefresh={load} onReset={resetEvent} onOfficer={setOfficer} />}
       {tab === 'stats' && <ChapterStats students={students} />}
       {tab === 'notes' && <Board key="note" kind="note" />}

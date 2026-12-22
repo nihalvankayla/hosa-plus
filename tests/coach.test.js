@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { TRAINERS, trainersFor } from '../src/data/trainers.js'
 import { SQT1_EVENTS } from '../src/data/events.js'
-import { estimateScore, latestScores, nextSteps, placementOf, projectProgress } from '../src/lib/coach.js'
+import { estimateScore, latestScores, nextSteps, placementOf } from '../src/lib/coach.js'
 import { addDays, applyAnswer, buildQueue, getStats, logAnswer, planToday } from '../src/lib/studyEngine.js'
-import { linkDoneOn, linkPath } from '../src/lib/studyPlan.js'
+import { PROJECTS } from '../src/data/projects.js'
+import { BOOKS, readingState, saveBook } from '../src/lib/reading.js'
+import { buildWeeks, linkDoneOn, linkPath } from '../src/lib/studyPlan.js'
 
 const event = { id: 'pharmacology', name: 'Pharmacology', minutes: 60, plan: [['A', 60], ['B', 40]] }
 const cards = Array.from({ length: 160 }, (_, i) => ({ id: `c${i}`, topic: i % 5 < 3 ? 'A' : 'B', term: `t${i}`, definition: `d${i}`, kind: 'term' }))
@@ -77,9 +79,8 @@ test('real test scores pull the estimate toward them', () => {
 test('latest judged score wins, whoever judged', () => {
   const [found] = latestScores([{ id: 'cpr' }], [{ done: true, sheet_id: 'cpr', total: 50, possible: 100, at: '2027-01-02T00:00:00Z' }], [{ skill: 'sheet:cpr', done: 80, total: 100, at: '2027-01-03T00:00:00Z' }])
   assert.equal(found.last.percent, 80)
-  assert.equal(projectProgress([{ id: 'a', steps: [1, 2, 3, 4] }], { a: { done: [0, 1] } }), 50)
 })
-const context = (state, more = {}) => ({ event, plan: planToday(cards, state.progress, state.log, state.today), stats: state.stats, skills: [], today: state.today, scores: [], missions: [], trainers: [], ...more })
+const context = (state, more = {}) => ({ event, plan: planToday(cards, state.progress, state.log, state.today), stats: state.stats, project: null, today: state.today, scores: [], missions: [], trainers: [], ...more })
 test('next steps start with the placement test, then the session', () => {
   assert.deepEqual(nextSteps(context(study(0))).slice(0, 2).map((step) => step.id), ['placement', 'session'])
   const later = study(12)
@@ -90,24 +91,41 @@ test('missions due soon come first, and finished ones disappear', () => {
   assert.equal(nextSteps(context(study(0), { missions: [mission] }))[0].to, '/lab?t=cpr')
   assert.notEqual(nextSteps(context(study(0), { missions: [{ ...mission, done: true }] }))[0].id, 'mission:m')
 })
-test('projects lead with the project, and untested skills are found', () => {
-  const steps = nextSteps(context(study(0), { event: { ...event, kind: 'project' }, skills: [{ id: 's', name: 'Choose a topic', weeks: 9, steps: ['a'] }], scores: [{ sheet: { id: 'talk', name: 'Presentation', kind: 'rubric' }, last: null }] }))
-  assert.equal(steps[0].id, 'stage')
-  assert.ok(steps.some((step) => step.id === 'judge') && !steps.some((step) => step.id === 'placement'))
+test('projects lead with their builder, never with flashcards', () => {
+  const project = { talk: true, next: { id: 'spot', title: 'Plan your 30-second storyboard', why: 'x' } }
+  const steps = nextSteps(context(study(0), { event: { ...event, kind: 'project' }, project, scores: [{ sheet: { id: 'talk', name: 'Presentation', kind: 'rubric' }, last: null }] }))
+  assert.equal(steps[0].to, '/project?tab=spot')
+  assert.ok(steps.some((step) => step.id === 'judge') && !steps.some((step) => ['placement', 'session', 'topic'].includes(step.id)))
+})
+test('medical reading leads with the books', () => {
+  const books = { ...event, id: 'medical-reading' }
+  assert.equal(nextSteps(context(study(0), { event: books, reading: readingState([], START) }))[0].title, 'Set up your Reading Tracker')
+  const saved = BOOKS.map((book, index) => `${book.id}|300|${index === 1 ? 100 : 0}`)
+  const state = readingState(saved, START)
+  assert.deepEqual([state.left, state.daysLeft, state.goal, state.title, state.percent], [1400, 52, 27, BOOKS[1].title, 7])
+  assert.match(nextSteps(context(study(0), { event: books, reading: state }))[0].title, /^Read 27 pages/)
+  const read = readingState(saveBook(saved, BOOKS[0].id, 300, 40, START), START)
+  assert.ok(read.today && read.books[0].at === 40)
+  assert.notEqual(nextSteps(context(study(0), { event: books, reading: read }))[0].id, 'books')
+})
+test('project weeks build first and rehearse later', () => {
+  const weeks = buildWeeks(START, { topics: [], runs: [], checks: {} }, [], PROJECTS['public-service-announcement'])
+  assert.ok(weeks.length >= 9 && weeks[0].phase === 'Build' && weeks.at(-2).phase === 'Rehearse')
+  weeks.flatMap((week) => week.tasks).forEach((task) => assert.ok(linkPath(task.link).startsWith('/project') || task.link === 'judge', task.link))
 })
 test('every link opens a page, and work done there checks itself off', () => {
   assert.equal(linkPath('session'), '/study?start=session')
   assert.equal(linkPath('topic:Heart & Lungs'), '/study?start=topic%3AHeart%20%26%20Lungs')
   assert.equal(linkPath('judge'), '/judge')
-  const stats = { runs: [{ skill: 'lab:cpr', at: '2027-01-05T18:00:00.000Z' }], checks: { daily: { at: '2027-01-06T18:00:00.000Z', done: [] } }, tests: [] }
+  const stats = { runs: [{ skill: 'lab:cpr', at: '2027-01-05T18:00:00.000Z' }], checks: { books: { at: '2027-01-06T18:00:00.000Z', done: [] } }, tests: [] }
   const on = (link, createdAt = '2027-01-01T00:00:00.000Z') => linkDoneOn({ link, createdAt }, { stats, days: {}, cards: [], progress: {} })
   assert.equal(on('lab:cpr'), '2027-01-05')
   assert.equal(on('lab:math'), null)
   assert.equal(on('lab:cpr', '2027-01-06T00:00:00.000Z'), null)
-  assert.equal(on('daily'), '2027-01-06')
+  assert.equal(on('books'), '2027-01-06')
 })
 test('trainers point at real events', () => {
   const ids = new Set(SQT1_EVENTS.map((item) => item.id))
-  TRAINERS.forEach(([, , , , events]) => events === 'all' || events.forEach((id) => assert.ok(ids.has(id), id)))
-  assert.ok(trainersFor('biotechnology').length >= 3)
+  TRAINERS.forEach(([, , , , events]) => events.forEach((id) => assert.ok(ids.has(id), id)))
+  assert.ok(trainersFor('biotechnology').length >= 2 && !trainersFor('medical-reading').length)
 })

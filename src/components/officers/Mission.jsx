@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useChapter } from '../../contexts/ChapterContext.jsx'
 import { SQT1_EVENTS } from '../../data/events.js'
-import { TRAINERS } from '../../data/trainers.js'
 import { call, chapterError, isNotReady } from '../../lib/chapterApi.js'
 import { dueLabel } from '../../lib/planner.js'
-import { groupReadiness, MISSION_KINDS, weeklyMissions } from '../../lib/readiness.js'
+import { groupReadiness, missionsFor, weeklyMissions } from '../../lib/readiness.js'
 import { addDays, dayKey } from '../../lib/studyEngine.js'
 
 const eventName = (id) => SQT1_EVENTS.find((event) => event.id === id)?.name || id
@@ -33,7 +31,6 @@ export function Readiness() {
   const help = groups.reduce((sum, group) => sum + group.help, 0)
   return (
     <>
-      <ChapterCode />
       {!list ? <Waiting state={state} /> : (
         <section className="st-panel">
           <div className="st-session-top"><h3>Readiness board</h3><button type="button" className="st-link" onClick={load}>Refresh</button></div>
@@ -58,23 +55,6 @@ export function Readiness() {
         </section>
       )}
     </>
-  )
-}
-
-function ChapterCode() {
-  const { code, status, refresh } = useChapter()
-  const [note, setNote] = useState('')
-  if (status === 'off' || !code) return null
-  async function renew() {
-    if (!window.confirm('Make a new chapter code? The old code stops working, but everyone who already joined stays in.')) return
-    try { await call('officer_new_chapter_code'); await refresh(); setNote('New code ready.') } catch (error) { console.error(error); setNote(chapterError(error)) }
-  }
-  return (
-    <section className="st-panel mc-code">
-      <div><h3>Chapter code</h3><p className="st-muted">Members type this once to unlock team features. Share it at a meeting or in your group chat, not in public. {note}</p></div>
-      <p className="bd-code">{code}</p>
-      <div className="st-actions"><button type="button" className="btn btn-o" onClick={() => navigator.clipboard.writeText(code).then(() => setNote('Copied.'))}>Copy</button><button type="button" className="st-link" onClick={renew}>Make a new code</button></div>
-    </section>
   )
 }
 
@@ -125,10 +105,11 @@ export function Missions() {
   const { list, state, load, run } = useList('officer_missions')
   const readiness = useList('officer_readiness')
   const today = dayKey()
-  const [form, setForm] = useState({ event: '', link: 'session', title: MISSION_KINDS[0][1], due: addDays(today, 7) })
+  const [form, setForm] = useState({ event: '', link: 'custom', title: '', due: addDays(today, 7) })
   const [filling, setFilling] = useState('')
   if (!list) return <Waiting state={state} />
-  const kinds = [...MISSION_KINDS, ...TRAINERS.map(([id, name]) => [`lab:${id}`, `Practice with ${name}`])]
+  // Nothing fits every event except a mission in your own words, so choosing an event first gives real options.
+  const kinds = [...missionsFor(form.event), ['custom', 'Something else (type it below)']]
   const current = list.filter((mission) => mission.due >= today)
   const old = list.filter((mission) => mission.due < today).slice(0, 12)
   const events = [...new Set((readiness.list || []).map((row) => row.event_id).filter(Boolean))].filter((id) => !current.some((mission) => mission.event_id === id))
@@ -159,8 +140,8 @@ export function Missions() {
       </section>
       <form className="st-panel" onSubmit={(e) => { e.preventDefault(); run('officer_add_mission', { for_event: form.event, mission_title: form.title.trim(), mission_link: form.link, mission_due: form.due }) }}>
         <h3>New mission</h3>
-        <label className="st-label">For<select className="st-input" value={form.event} onChange={(e) => setForm({ ...form, event: e.target.value })}><option value="">Everyone</option>{SQT1_EVENTS.map((event) => <option key={event.id} value={event.id}>{event.name}</option>)}</select></label>
-        <label className="st-label">Activity<select className="st-input" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value, title: kinds.find(([id]) => id === e.target.value)[1] })}>{kinds.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+        <label className="st-label">For<select className="st-input" value={form.event} onChange={(e) => { const [link, title] = missionsFor(e.target.value)[0] || ['custom', '']; setForm({ ...form, event: e.target.value, link, title }) }}><option value="">Everyone</option>{SQT1_EVENTS.map((event) => <option key={event.id} value={event.id}>{event.name}</option>)}</select></label>
+        <label className="st-label">Activity<select className="st-input" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value, title: e.target.value === 'custom' ? '' : kinds.find(([id]) => id === e.target.value)[1] })}>{kinds.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
         <label className="st-label">What members see<input className="st-input" maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label>
         <label className="st-label">Due<input type="date" className="st-input" min={today} required value={form.due} onChange={(e) => setForm({ ...form, due: e.target.value })} /></label>
         {state.error && <p className="st-error" role="alert">{state.error}</p>}

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import MembersOnly from '../components/MembersOnly.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { pointsFor, REVEAL, TEAMS, teamScores, whereAt } from '../lib/arena.js'
 import { call, chapterError } from '../lib/chapterApi.js'
@@ -13,7 +12,7 @@ export default function Arena() {
   return (
     <div id="v-arena" className="view active st">
       {!game && <div className="ph"><div><div className="ph-eye">Team &amp; chapter</div><h1 className="ph-title">Live Arena</h1></div></div>}
-      <MembersOnly what="the Live Arena">{game ? <Game key={game} id={game} onLeave={leave} /> : <Door onOpen={(id) => setParams({ g: id })} />}</MembersOnly>
+      {game ? <Game key={game} id={game} onLeave={leave} /> : <Door onOpen={(id) => setParams({ g: id })} />}
     </div>
   )
 }

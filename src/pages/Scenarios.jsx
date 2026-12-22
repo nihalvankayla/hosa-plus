@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { CASES, NOTE_PARTS } from '../data/cases.js'
+import { Navigate, useSearchParams } from 'react-router-dom'
+import { CASE_GOALS, CASES, NOTE_PARTS } from '../data/cases.js'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { shuffle } from '../lib/studyEngine.js'
 
@@ -9,50 +9,47 @@ const runName = (id) => `case:${id}`
 const percent = (run) => Math.round((run.done / run.total) * 100)
 
 export default function Scenarios() {
-  const { stats, recordRun, flush } = useStudy()
+  const { event, stats, recordRun, flush } = useStudy()
   const [params, setParams] = useSearchParams()
-  const open = CASES.find((item) => item.id === params.get('case'))
-  const fields = [...new Set(CASES.map((item) => item.field))]
+  const cases = CASES.filter((item) => item.events.includes(event.id))
+  const open = cases.find((item) => item.id === params.get('case'))
+  if (!cases.length) return <Navigate to="/dashboard" replace />
 
   if (open) {
     return (
-      <Page title={open.title}>
+      <Page event={event} title={open.title}>
         <Case key={open.id} item={open} onFinish={(done, total) => recordRun({ skill: runName(open.id), done, total, seconds: 0 })} onExit={() => { flush(); setParams({}) }} />
       </Page>
     )
   }
   return (
-    <Page title="Scenario Lab">
+    <Page event={event} title="Scenario Lab">
       <section className="st-panel">
-        <h3>Think like a clinician</h3>
-        <p className="st-muted">Read a patient&apos;s story, make decisions, then write a SOAP note and compare it with a strong one. Each case takes about 10 minutes.</p>
+        <h3>{cases.length} cases for {event.name}</h3>
+        <p>{CASE_GOALS[event.id]}</p>
+        <p className="st-muted">Read the patient&apos;s story, make decisions, then write a SOAP note and compare it with a strong one. About 10 minutes each.</p>
       </section>
-      {fields.map((field) => (
-        <section key={field}>
-          <h3 className="sc-field">{field}</h3>
-          <div className="st-skills">
-            {CASES.filter((item) => item.field === field).map((item) => {
-              const mine = stats.runs.filter((run) => run.skill === runName(item.id))
-              const best = Math.max(...mine.map(percent))
-              return (
-                <button type="button" key={item.id} onClick={() => setParams({ case: item.id })}>
-                  <span>{item.title}</span><small>{item.who}</small>
-                  <em className={mine.length ? (best >= PASSING ? 'strong' : 'learning') : ''}>{mine.length ? `Done · best ${best}%` : 'Not tried yet'}</em>
-                </button>
-              )
-            })}
-          </div>
-        </section>
-      ))}
+      <div className="st-skills">
+        {cases.map((item) => {
+          const mine = stats.runs.filter((run) => run.skill === runName(item.id))
+          const best = Math.max(...mine.map(percent))
+          return (
+            <button type="button" key={item.id} onClick={() => setParams({ case: item.id })}>
+              <span>{item.title}</span><small>{item.who}</small>
+              <em className={mine.length ? (best >= PASSING ? 'strong' : 'learning') : ''}>{mine.length ? `Done · best ${best}%` : 'Not tried yet'}</em>
+            </button>
+          )
+        })}
+      </div>
       <p className="st-muted">These patients are made up, for learning only. In a real emergency, call 911.</p>
     </Page>
   )
 }
 
-function Page({ title, children }) {
+function Page({ event, title, children }) {
   return (
     <div id="v-scenarios" className="view active st">
-      <div className="ph"><div><div className="ph-eye">Scenario Lab</div><h1 className="ph-title">{title}</h1></div></div>
+      <div className="ph"><div><div className="ph-eye">{event.name}</div><h1 className="ph-title">{title}</h1></div></div>
       {children}
     </div>
   )

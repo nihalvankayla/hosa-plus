@@ -2,54 +2,17 @@ import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext.jsx'
 import { useAccount } from '../../contexts/AccountContext.jsx'
 import { useStudy } from '../../contexts/StudyContext.jsx'
+import { toolsFor } from '../../data/tools.js'
 import { getCompetitionCountdown } from '../../lib/competition.js'
 
-const sections = [
-  {
-    title: 'Home',
-    links: [{ label: 'Command Center', path: '/dashboard', icon: '▦' }],
-  },
-  {
-    title: 'Train',
-    links: [
-      { label: 'Study Suite', path: '/study', icon: '▧', showDue: true, badgeColor: 'r' },
-      { label: 'Event Lab', path: '/lab', icon: '⚗' },
-      { label: 'Virtual Patients', path: '/patients', icon: '♥' },
-      { label: 'Scenario Lab', path: '/scenarios', icon: '⬥' },
-      { label: 'Testing', path: '/testing', icon: '◇' },
-      { label: 'AI Hub', path: '/analytics', icon: '✦' },
-      { label: 'Study Plan', path: '/study-plan', icon: <CalendarIcon /> },
-    ],
-  },
-  {
-    title: 'Perform',
-    links: [
-      { label: 'Judge Mode', path: '/judge', icon: '⚖' },
-      { label: 'Speech Coach', path: '/speech', icon: '◉' },
-      { label: 'Mock States', path: '/mock', icon: '★' },
-      { label: 'Presentation Suite', path: '/presentation', icon: '▶' },
-    ],
-  },
-  {
-    title: 'Team & chapter',
-    links: [
-      { label: 'War Room', path: '/warroom', icon: '⬢' },
-      { label: 'Collaborators', path: '/collaborators', icon: '▣' },
-      { label: 'Live Arena', path: '/arena', icon: '⚡' },
-      { label: 'Daily Diagnosis', path: '/daily', icon: '?' },
-    ],
-  },
-]
+const SECTIONS = ['Home', 'Build', 'Learn', 'Compete', 'Chapter']
 
 function Sidebar({ open = false }) {
   const { user, signOut } = useAuth()
   const { event, plan, stats } = useStudy()
   const { officer } = useAccount()
   const dueCount = plan.dueTotal + plan.fresh.length
-  // Each student has one event, so show only the tools it needs. Officers can browse the presentation guides.
-  const isProject = event.kind === 'project'
-  const hidden = isProject ? ['/testing', '/patients', '/scenarios'] : officer ? [] : ['/presentation', '/warroom']
-  const isMoreOpen = true
+  const tools = toolsFor(event, officer)
   const displayName = user?.user_metadata?.full_name || user?.email || 'Student'
   const initials = displayName
     .split(/[\s@.]+/)
@@ -72,31 +35,7 @@ function Sidebar({ open = false }) {
         </div>
       </div>
 
-      {sections.map((section) => (
-        <SidebarSection key={section.title} section={{ ...section, links: section.links.filter((link) => !hidden.includes(link.path)) }} dueCount={dueCount} />
-      ))}
-
-      <div className="sb-section">
-        <div className="sb-nav">
-          <div className="sb-more-toggle" aria-expanded="true">
-            <span className="sb-more-ico">{isMoreOpen ? '-' : '+'}</span>
-            <span className="ni-lbl">More Tools</span>
-          </div>
-        </div>
-      </div>
-
-      {isMoreOpen && (
-        <div className="sb-more-collapsed-section" style={{ display: 'block' }}>
-          <div className="sb-section">
-            <div className="sb-grp">Chapter</div>
-            <div className="sb-nav">
-              <SidebarLink label="My Planner" path="/planner" icon="⌗" />
-              {officer && <SidebarLink label="Officers" path="/officers" icon="▤" />}
-              <SidebarLink label="Help" path="/help" icon="?" />
-            </div>
-          </div>
-        </div>
-      )}
+      {SECTIONS.map((title) => ({ title, links: tools.filter((tool) => tool.section === title) })).filter(({ links }) => links.length).map((section) => <SidebarSection key={section.title} section={section} dueCount={dueCount} />)}
 
       <div className="sb-foot">
         <div className="sb-av" style={{ position: 'relative' }}>
@@ -136,32 +75,15 @@ function SidebarSection({ section, dueCount }) {
     <div className="sb-section">
       <div className="sb-grp">{section.title}</div>
       <div className="sb-nav">
-        {section.links.map((link) => (
-          <SidebarLink key={`${section.title}-${link.label}`} {...link} badge={link.showDue ? dueCount : link.badge} />
+        {section.links.map(({ path, name, icon }) => (
+          <NavLink key={path} to={path} className={({ isActive }) => `ni ${isActive ? 'active' : ''}`}>
+            <span className="ni-ico">{icon}</span>
+            <span className="ni-lbl">{name}</span>
+            {path === '/study' && dueCount > 0 && <span className="ni-badge r">{dueCount}</span>}
+          </NavLink>
         ))}
       </div>
     </div>
-  )
-}
-
-function SidebarLink({ label, path, icon, badge, badgeColor }) {
-  return (
-    <NavLink to={path} className={({ isActive }) => `ni ${isActive ? 'active' : ''}`}>
-      <span className="ni-ico">{icon}</span>
-      <span className="ni-lbl">{label}</span>
-      {Boolean(badge) && <span className={`ni-badge ${badgeColor || ''}`}>{badge}</span>}
-    </NavLink>
-  )
-}
-
-function CalendarIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true" focusable="false">
-      <rect x="2.2" y="3" width="10.6" height="9.4" rx="1.6" fill="none" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M2.5 5.8h10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M5 1.9v2.2M10 1.9v2.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M5.1 8h1.1M8.8 8h1.1M5.1 10.1h1.1M8.8 10.1h1.1" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-    </svg>
   )
 }
 

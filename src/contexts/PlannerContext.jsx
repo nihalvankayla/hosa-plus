@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { PROJECTS } from '../data/projects.js'
 import { call, isNotReady } from '../lib/chapterApi.js'
 import { normalizeTask, normalizeTasks } from '../lib/planner.js'
 import { buildWeeks, linkDoneOn, weekToTasks } from '../lib/studyPlan.js'
 import { readProfileData, saveUserDataToAccount } from '../lib/userDataSync.js'
-import { useChapter } from './ChapterContext.jsx'
 import { useStudy } from './StudyContext.jsx'
 
 const PlannerContext = createContext(null)
@@ -12,10 +12,9 @@ const SAVE_DELAY = 800
 // Planner tasks for the whole app, so Study Plan and Command Center can use them too.
 export function PlannerProvider({ user, children }) {
   const storageKey = `hosa-plus-planner:${user.id}`
-  const { stats, days, cards, progress, plan, skills, today } = useStudy()
+  const { event, stats, days, cards, progress, plan, skills, today } = useStudy()
   const [tasks, setTasks] = useState(() => readTasks(storageKey))
   const [loaded, setLoaded] = useState(false)
-  const { isMember } = useChapter()
   const [missions, setMissions] = useState([]) // set by officers, so they aren't saved with the student's own tasks
   const latest = useRef(tasks)
   const changed = useRef(false)
@@ -63,9 +62,8 @@ export function PlannerProvider({ user, children }) {
   }), [update])
 
   useEffect(() => {
-    if (!isMember) return
     call('my_missions').then(setMissions).catch((error) => { if (!isNotReady(error)) console.error('Could not load missions:', error) })
-  }, [isMember])
+  }, [])
   const finishMission = useCallback((id) => {
     setMissions((current) => current.map((mission) => (mission.id === id ? { ...mission, done: true, doneNow: true } : mission)))
     call('finish_mission', { mission: id }).catch((error) => {
@@ -90,7 +88,7 @@ export function PlannerProvider({ user, children }) {
       })
       // A missed daily session isn't a debt: today's session already includes what's due.
       .filter((task) => task.done || task.link !== 'session' || task.due >= today)
-    const week = buildWeeks(today, stats, skills)[0]
+    const week = buildWeeks(today, stats, skills, PROJECTS[event.id], event.id === 'medical-reading')[0]
     const assigned = missions.map((mission) => ({ id: `mission:${mission.id}`, title: mission.title, link: mission.link, due: mission.due, cat: 'chapter', pri: 'high', mission: true, done: mission.done, doneOn: mission.done ? (mission.doneNow ? today : '2000-01-01') : null }))
     const missionOf = (id) => (String(id).startsWith('mission:') ? id.slice(8) : null)
 
@@ -106,7 +104,7 @@ export function PlannerProvider({ user, children }) {
       editTask: (id, fields) => (missionOf(id) ? fields.done && finishMission(missionOf(id)) : update((current) => current.map((task) => (task.id === id ? { ...task, ...fields } : task)))),
       removeTask: (id) => update((current) => current.filter((task) => task.id !== id)),
     }
-  }, [addTasks, cards, days, finishMission, loaded, missions, plan, progress, skills, stats, tasks, today, update])
+  }, [addTasks, cards, days, event.id, finishMission, loaded, missions, plan, progress, skills, stats, tasks, today, update])
 
   return <PlannerContext.Provider value={value}>{children}</PlannerContext.Provider>
 }

@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import CoachHero from '../components/dashboard/CoachHero.jsx'
+import { toolsFor } from '../data/tools.js'
 import { usePlanner } from '../contexts/PlannerContext.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { dateLabel, loadPosts, sortEvents } from '../lib/chapter.js'
 import { columnOf } from '../lib/planner.js'
-import { isStageDone } from '../lib/studyPlan.js'
 import { COMPETITION, getCompetitionCountdown } from '../lib/competition.js'
 
 function Dashboard() {
-  const { event, cards, skills, plan, stats } = useStudy()
+  const { event, cards, plan, stats } = useStudy()
   const { tasks, today } = usePlanner()
   const openToday = tasks.filter((task) => !task.done && columnOf(task, today) === 'today').length
   const navigate = useNavigate()
@@ -17,7 +17,7 @@ function Dashboard() {
   const metrics = buildMetrics(stats, plan)
   const countdown = getCompetitionCountdown()
   const nextDate = useNextChapterDate(today)
-  const stage = skills.find((skill) => skill.weeks && !isStageDone(skill, stats.checks))
+  const quick = ['/project', '/books', '/study', '/patients', '/scenarios', '/judge', '/lab', '/testing', '/speech', '/arena'].map((path) => toolsFor(event).find((tool) => tool.path === path)).filter(Boolean).slice(0, 5)
   const search = useRef(null)
 
   useEffect(() => {
@@ -81,13 +81,13 @@ function Dashboard() {
             </div>
             <div className="ai-situation-bubble"><div className="ai-avatar">✦</div><div className="ai-situation-copy">{buildReport(event, metrics, stats)}<div className="situation-actions"><Link className="ai-action-chip" to="/study?start=session">Today's session</Link><Link className="ai-action-chip" to="/study?tab=practice">Practice</Link><Link className="ai-action-chip" to="/planner">My Planner</Link></div></div></div>
             <div className="insight-label">NEXT STEPS</div>
-            <div className="insight-list">{buildInsights(metrics, stats, openToday, { stage, nextDate, today }).map(([label, text]) => <Insight key={label} label={label} text={text} />)}</div>
+            <div className="insight-list">{buildInsights(metrics, stats, openToday, { nextDate, today }).map(([label, text]) => <Insight key={label} label={label} text={text} />)}</div>
           </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 9, overflow: 'hidden' }}>
           <div className="cd2" style={{ flexShrink: 0 }}><div className="cd2-eyebrow">States Competition</div><div className="cd2-num-row"><div className="cd2-num">{countdown.value}</div><div className="cd2-unit">{countdown.unit}</div></div><div className="cd2-event">{COMPETITION.dateLabel}</div><CertificationTrack /></div>
-          <div className="card" style={{ flex: 1, overflow: 'auto' }}><div className="card-hd"><div className="card-title">Study Modes</div><div className="quick-launch-label">Quick Launch</div></div><div className="quick-launch-stack"><QuickLaunch to="/study" label="Study Session" sub={`${metrics.dueCount} cards today`} icon="▣" /><QuickLaunch to={event.kind === 'project' ? '/warroom' : '/patients'} label={event.kind === 'project' ? 'War Room' : 'Virtual Patients'} sub={event.kind === 'project' ? 'Evidence, charts, portfolio' : 'Save them in time'} icon="◇" tone="maroon" /><QuickLaunch to="/lab" label="Event Lab" sub="Trainers for your event" icon="◆" /><QuickLaunch to="/judge" label="Judge Mode" sub="Real score sheets" icon="◐" tone="maroon" /><QuickLaunch to="/arena" label="Live Arena" sub="Race your chapter" icon="⚡" /></div></div>
+          <div className="card" style={{ flex: 1, overflow: 'auto' }}><div className="card-hd"><div className="card-title">Your tools</div><div className="quick-launch-label">Quick Launch</div></div><div className="quick-launch-stack">{quick.map((tool, index) => <QuickLaunch key={tool.path} to={tool.path} label={tool.name} sub={tool.text} icon={tool.icon} tone={index % 2 ? 'maroon' : 'navy'} />)}</div></div>
         </div>
       </div>
 
@@ -122,10 +122,9 @@ function buildReport(event, metrics, stats) {
   return <>You’ve started <strong>{started}</strong> {event.name} cards and <strong>{stats.counts.strong}</strong> are strong. Mastery is <strong>{metrics.readiness}%</strong>, and you’ve answered <strong>{stats.accuracy}%</strong> right.{strongest.score > weakest.score && <><br /><br />Your best topic is <strong>{strongest.name}</strong> ({strongest.score}%). <strong className="situation-warning">{weakest.name}</strong> ({weakest.score}%) needs the most work.</>}</>
 }
 
-function buildInsights(metrics, stats, openToday, { stage, nextDate, today }) {
+function buildInsights(metrics, stats, openToday, { nextDate, today }) {
   const lastTest = stats.tests.at(-1)
   return [
-    ...(stage ? [['My project', `Next: ${stage.name}. ${stats.checks[stage.id]?.done.length || 0} of ${stage.steps.length} steps done.`]] : []),
     ...(nextDate ? [['Chapter', `${nextDate.title}: ${dateLabel(nextDate.event_date, today)}.`]] : []),
     ['Today', metrics.dueCount ? `${metrics.dueCount} cards are ready to study.` : 'You’re caught up. Come back tomorrow.'],
     ['My Planner', openToday ? `${openToday} ${openToday === 1 ? 'task' : 'tasks'} left today.` : 'Nothing left for today.'],

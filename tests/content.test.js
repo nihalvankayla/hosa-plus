@@ -36,9 +36,8 @@ for (const event of SQT1_EVENTS) {
     assert.ok(unique(skills.map((skill) => skill.id)))
     skills.forEach((skill) => assert.ok(skill.name && skill.steps.length, skill.id))
     if (event.kind !== 'project') return undefined
-    assert.ok(event.rounds.length && rubrics.length && drafts.length)
-    assert.ok(skills.some((skill) => skill.weeks) && skills.some((skill) => skill.minutes), 'needs a project plan and a rehearsal')
-    drafts.forEach((draft) => assert.ok(draft.words || draft.minutes, draft.id))
+    assert.ok(event.rounds.length && rubrics.length && skills.some((skill) => skill.minutes))
+    drafts.forEach((draft) => assert.ok(draft.minutes, draft.id))
     return undefined
   })
 }

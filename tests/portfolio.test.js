@@ -1,19 +1,23 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { SQT1_EVENTS } from '../src/data/events.js'
-import { PORTFOLIOS } from '../src/data/portfolios.js'
+import { PROJECTS as PORTFOLIOS } from '../src/data/projects.js'
 import { makeDocx } from '../src/lib/docx.js'
 import { countWords, PAGE, paginate, splitSlides, toBlocks } from '../src/lib/paginate.js'
 
 const measure = (text) => text.length * 8
-test('every presentation event has a workspace', () => {
+test('every presentation event has a builder', () => {
   SQT1_EVENTS.filter((event) => event.kind === 'project').forEach((event) => {
     const spec = PORTFOLIOS[event.id]
-    assert.ok(spec, event.id)
-    assert.ok(spec.confirm.length >= 5)
-    const keys = spec.sections.map(([key]) => key)
+    assert.ok(spec?.name && spec.line && spec.tabs.length >= 2 && spec.confirm.length >= 5, event.id)
+    assert.equal(spec.tabs.at(-1)[0], 'check')
+    assert.equal(spec.tabs.some(([id]) => id === 'build'), Boolean(spec.sections), event.id)
+    assert.equal(spec.tabs.some(([id]) => id === 'log'), Boolean(spec.log), event.id)
+    const keys = (spec.sections || []).map(([key]) => key)
     assert.equal(new Set(keys).size, keys.length)
-    keys.forEach((key) => assert.match(key, /^[a-z0-9-]{1,40}$/))
+    ;[...keys, ...spec.tabs.map(([id]) => id)].forEach((key) => assert.match(key, /^[a-z0-9-]{1,40}$/))
+    // Tools save under their own names, so a document section can't share one.
+    keys.forEach((key) => assert.ok(!spec.tabs.some(([id]) => id === key), `${event.id} ${key}`))
   })
 })
 test('slide sections add up to the official limit', () => {

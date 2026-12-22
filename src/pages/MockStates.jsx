@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import MembersOnly from '../components/MembersOnly.jsx'
 import { useAccount } from '../contexts/AccountContext.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { SQT1_EVENTS } from '../data/events.js'
@@ -24,7 +23,7 @@ export default function MockStates() {
   return (
     <div id="v-mock" className="view active st">
       <div className="ph"><div><div className="ph-eye">Perform</div><h1 className="ph-title">Mock States</h1></div></div>
-      <MembersOnly what="mock competitions"><Mocks /></MembersOnly>
+      <Mocks />
     </div>
   )
 }

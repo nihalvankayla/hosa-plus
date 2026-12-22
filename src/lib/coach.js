@@ -1,6 +1,6 @@
 import { COMPETITION } from './competition.js'
 import { dueLabel } from './planner.js'
-import { isStageDone, linkPath, stageDue } from './studyPlan.js'
+import { linkPath } from './studyPlan.js'
 import { addDays, dayKey, daysBetween } from './studyEngine.js'
 
 /* ── Estimated test score ──
@@ -107,14 +107,9 @@ export function latestScores(sheets, judgings, runs) {
   })
 }
 
-export function projectProgress(stages, checks) {
-  const total = stages.reduce((sum, stage) => sum + stage.steps.length, 0)
-  const done = stages.reduce((sum, stage) => sum + Math.min(stage.steps.length, checks[stage.id]?.done.length || 0), 0)
-  return total ? Math.round((done / total) * 100) : null
-}
-
 /* ── What to do next, most useful first ── */
-export function nextSteps({ event, plan, stats, skills, today, scores, missions, trainers }) {
+// project: what's next in the student's builder, from projectState in project.js.
+export function nextSteps({ event, plan, stats, project, today, scores, missions, trainers, reading }) {
   const steps = []
   const add = (id, title, why, to, minutes) => { if (!steps.some((step) => step.to === to)) steps.push({ id, title, why, to, minutes }) }
   const isProject = event.kind === 'project'
@@ -130,14 +125,12 @@ export function nextSteps({ event, plan, stats, skills, today, scores, missions,
     add('placement', 'Take your placement test', '20 questions. It finds your weak topics and gives you a starting score to beat.', '/placement', 10)
   }
 
-  const stages = skills.filter((skill) => skill.weeks && !isStageDone(skill, stats.checks))
-  const late = stages.find((stage) => stageDue(stage) < today)
-  const project = late || stages[0]
-  const projectStep = () => project && add('stage', project.name, late ? `This step of your project was due ${dueLabel(stageDue(late), today).replace('Overdue: ', '')}. Do one part of it now.` : `The next step of your project. Aim to finish by ${dueLabel(stageDue(project), today)}.`, `/presentation?start=${encodeURIComponent(`skill:${project.id}`)}`, 25)
-  if (isProject) projectStep()
+  if (project?.next) add('project', project.next.title, project.next.why, `/project?tab=${project.next.id}`, project.next.id === 'letter' ? 60 : 20)
+  if (reading && reading.known < 5) add('books', 'Set up your Reading Tracker', `Type how many pages your copy of each book has. You get a daily goal that finishes them all in time.`, '/books', 2)
+  else if (reading?.goal && !reading.today) add('books', `Read ${reading.goal} pages of ${reading.title}`, `That pace finishes all five books before ${COMPETITION.dateLabel.split('–')[0]}.`, '/books', Math.max(10, Math.round(reading.goal * 1.5)))
 
   const ready = plan.due.length + plan.fresh.length
-  if (ready) {
+  if (ready && !isProject) {
     add('session', "Do today's study session", plan.due.length ? `${plan.due.length} ${plan.due.length === 1 ? 'card is' : 'cards are'} about to slip out of memory${plan.fresh.length ? `, and ${plan.fresh.length} new ones are ready` : ''}.` : `Learn ${plan.fresh.length} new cards.`, '/study?start=session', Math.max(3, Math.ceil(plan.due.length * 0.4 + plan.fresh.length * 0.8)))
   }
 
@@ -152,12 +145,12 @@ export function nextSteps({ event, plan, stats, skills, today, scores, missions,
     add('test', left <= 21 ? 'Take a full timed test' : 'Take a 10-question test', lastTest ? `Your last one was ${age(lastTest)} days ago.` : 'See whether you know it without hints.', left <= 21 ? '/study?start=fulltest' : '/study?start=test', left <= 21 ? event.minutes : 5)
   }
 
-  if (isProject && age(lastRun((skill) => skill === 'speech')) > 6) add('speech', 'Rehearse with the Speech Coach', 'Hear your pace, pauses, and filler words. Recordings stay on your phone.', '/speech', 8)
+  if (isProject && project?.talk && age(lastRun((skill) => skill === 'speech')) > 6) add('speech', 'Rehearse with the Speech Coach', 'Hear your pace, pauses, and filler words. Recordings stay on your phone.', '/speech', 8)
 
   const trainer = trainers.map((item) => ({ item, at: lastRun((skill) => skill === `lab:${item[0]}`) })).sort((a, b) => (a.at || '').localeCompare(b.at || ''))[0]
   if (trainer && age(trainer.at) > 2) add('lab', trainer.item[1], trainer.item[2] + '.', `/lab?t=${trainer.item[0]}`, 6)
 
   const topic = [...stats.topics].filter((item) => item.name !== 'My Cards' && item.started).sort((a, b) => a.mastery - b.mastery)[0]
-  if (topic && topic.mastery < 80) add('topic', `Practice ${topic.name}`, `Your lowest topic so far, at ${topic.mastery}%.`, `/study?start=${encodeURIComponent(`topic:${topic.name}`)}`, 7)
+  if (!isProject && topic && topic.mastery < 80) add('topic', `Practice ${topic.name}`, `Your lowest topic so far, at ${topic.mastery}%.`, `/study?start=${encodeURIComponent(`topic:${topic.name}`)}`, 7)
   return steps
 }
