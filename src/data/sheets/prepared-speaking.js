@@ -1,0 +1,2 @@
+import { DELIVERY_SOLO, rubric } from './parts.js'
+export default [rubric('talk', 'Prepared speech', 5, [['Coverage of the topic', 15, 'Deep understanding of the theme'], ['Impact', 15, 'Strong, meaningful, emotional message'], ['Conference theme', 15, 'Woven through the whole speech'], ['Focus and point of view', 15, 'One clear message with support'], ['Opening', 10, 'Grabs attention and sets the purpose'], ['Body and flow', 10, 'Logical, with smooth transitions'], ['Closing', 10, 'Memorable finish'], ...DELIVERY_SOLO])]

@@ -1,0 +1,5 @@
+import { DELIVERY, rubric } from './parts.js'
+export default [
+  rubric('talk', 'Campaign presentation', 5, [['Learning points', 10, 'What you learned from the resources'], ['Work with the consultant', 10, 'Their guidance shaped the campaign'], ['Timeline and method', 10, 'Clear plan with reasons'], ['Campaign shown in the talk', 10, 'Real posts used well'], ['Why this topic', 15, 'Strong need, explained with evidence'], ['Risk and protective factors', 15, 'Correct and well researched'], ['Next steps', 15, 'Specific and realistic'], ...DELIVERY]),
+  rubric('paper', 'Social media campaign (judged before)', null, [['Consultant form', 10, 'Complete and included'], ['Summary presentation', 10, 'Uploaded with working links'], ['Title page', 5, 'Every required detail'], ['References', 5, 'Included'], ['Risk or protective factor', 15, 'Clear in the posts'], ['Understanding of the topic', 15, 'Accurate and deep'], ['Effectiveness', 15, 'Judges want to hear more'], ['Peer education', 15, 'Teaches students something useful'], ['Appearance', 10, 'Polished and organized'], ['Creativity', 15, 'Original and worth sharing']]),
+]

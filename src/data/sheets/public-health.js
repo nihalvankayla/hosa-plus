@@ -1,0 +1,5 @@
+import { DELIVERY, rubric } from './parts.js'
+export default [
+  rubric('talk', 'Full presentation', 10, [['Community presentation', 10, 'Shared with a real audience'], ['Importance', 10, 'Why it matters now'], ['Understanding of the topic', 10, 'Accurate and thorough'], ['Effectiveness', 10, 'The audience learns'], ['Captivating', 10, 'Holds attention throughout'], ['Distinction', 10, 'Different from other teams'], ['Research', 10, 'Trusted sources, used well'], ['Flow and transitions', 5, 'Smooth'], ['Opening', 5, 'Grabs attention'], ['Closing', 5, 'Powerful'], ['Visual aids', 10, 'Add to the message'], ...DELIVERY]),
+  rubric('paper', 'Video trailer (judged before)', null, [['Length', 10, '3 minutes or less'], ['Video quality', 10, 'Focus, sound, and editing'], ['Fits the topic', 10, 'Clearly about this year\'s topic'], ['Effectiveness', 15, 'Clear message'], ['Impact', 15, 'Strong effect on the viewer'], ['Creativity', 15, 'Original'], ['Leaves judges wanting more', 15, 'They must see the full show']]),
+]

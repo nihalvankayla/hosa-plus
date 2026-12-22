@@ -25,7 +25,9 @@ async function claimQuestion(authorization) {
     if (result.allowed) return { remaining: result.remaining }
     return {
       status: 429,
-      error: result.reason === 'student'
+      error: result.reason === 'member'
+        ? 'Enter your chapter code first. You can do that in Judge Mode or Collaborators.'
+        : result.reason === 'student'
         ? `You've used your ${result.limit} AI questions for today. You get more tomorrow. Flashcards and practice tests have no limit!`
         : OUT_FOR_TODAY
     }

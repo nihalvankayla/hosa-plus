@@ -1,0 +1,5 @@
+import { DELIVERY, rubric } from './parts.js'
+export default [
+  rubric('talk', 'Poster presentation', 5, [['Opening', 15, 'A strong short pitch that sets the stage'], ['Presenting the research', 15, 'Clear, correct, and well organized'], ['Connection to the poster', 15, 'Adds to the poster instead of reading it'], ...DELIVERY, ['Poster size', 5, '48 by 36 inches, landscape']]),
+  rubric('paper', 'Poster (judged before)', null, [['Research question', 10, 'Specific, measurable, and about your community'], ['Title', 5, 'Included and clear'], ['References', 5, 'Included'], ['Acknowledgements', 5, 'Thanks at least one person'], ['Abstract', 10, 'Sums up purpose, methods, results, and conclusion'], ['Method', 10, 'Who, how, analysis, and possible bias'], ['Results', 10, 'Correct data that is easy to understand'], ['Conclusions', 10, 'Answers the question and says why it matters'], ['Images', 10, 'Two to five that add real value'], ['Artistic design', 10, 'Attractive, readable from 3 feet'], ['Organization', 10, 'Easy to follow in order']]),
+]

@@ -6,24 +6,37 @@ import { getCompetitionCountdown } from '../../lib/competition.js'
 
 const sections = [
   {
-    title: 'Operations',
+    title: 'Home',
     links: [{ label: 'Command Center', path: '/dashboard', icon: '▦' }],
   },
   {
-    title: 'Study',
+    title: 'Train',
     links: [
-      { label: 'AI Hub', path: '/analytics', icon: '*' },
       { label: 'Study Suite', path: '/study', icon: '▧', showDue: true, badgeColor: 'r' },
-      { label: 'Study Plan', path: '/study-plan', icon: <CalendarIcon /> },
+      { label: 'Event Lab', path: '/lab', icon: '⚗' },
+      { label: 'Virtual Patients', path: '/patients', icon: '♥' },
+      { label: 'Scenario Lab', path: '/scenarios', icon: '⬥' },
       { label: 'Testing', path: '/testing', icon: '◇' },
+      { label: 'AI Hub', path: '/analytics', icon: '✦' },
+      { label: 'Study Plan', path: '/study-plan', icon: <CalendarIcon /> },
     ],
   },
   {
-    title: 'Practice',
+    title: 'Perform',
     links: [
+      { label: 'Judge Mode', path: '/judge', icon: '⚖' },
+      { label: 'Speech Coach', path: '/speech', icon: '◉' },
+      { label: 'Mock States', path: '/mock', icon: '★' },
       { label: 'Presentation Suite', path: '/presentation', icon: '▶' },
-      { label: 'Scenario Lab', path: '/scenarios', icon: '⬥' },
+    ],
+  },
+  {
+    title: 'Team & chapter',
+    links: [
+      { label: 'War Room', path: '/warroom', icon: '⬢' },
       { label: 'Collaborators', path: '/collaborators', icon: '▣' },
+      { label: 'Live Arena', path: '/arena', icon: '⚡' },
+      { label: 'Daily Diagnosis', path: '/daily', icon: '?' },
     ],
   },
 ]
@@ -35,7 +48,7 @@ function Sidebar({ open = false }) {
   const dueCount = plan.dueTotal + plan.fresh.length
   // Each student has one event, so show only the tools it needs. Officers can browse the presentation guides.
   const isProject = event.kind === 'project'
-  const hidden = [isProject && '/testing', !isProject && !officer && '/presentation']
+  const hidden = isProject ? ['/testing', '/patients', '/scenarios'] : officer ? [] : ['/presentation', '/warroom']
   const isMoreOpen = true
   const displayName = user?.user_metadata?.full_name || user?.email || 'Student'
   const initials = displayName

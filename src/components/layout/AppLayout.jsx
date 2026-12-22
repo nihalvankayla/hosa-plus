@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { AccountProvider } from '../../contexts/AccountContext.jsx'
 import { useAuth } from '../../contexts/AuthContext.jsx'
+import { ChapterProvider } from '../../contexts/ChapterContext.jsx'
 import { PlannerProvider } from '../../contexts/PlannerContext.jsx'
 import { StudyProvider } from '../../contexts/StudyContext.jsx'
 import { preloadPages } from '../../lib/lazyPage.js'
@@ -31,9 +32,11 @@ function Account({ user }) {
   return (
     <AccountProvider value={value}>
     <StudyProvider key={`${user.id}:${event.id}`} user={user} event={event}>
-      <PlannerProvider user={user}>
-        <Shell />
-      </PlannerProvider>
+      <ChapterProvider>
+        <PlannerProvider user={user}>
+          <Shell />
+        </PlannerProvider>
+      </ChapterProvider>
     </StudyProvider>
     </AccountProvider>
   )

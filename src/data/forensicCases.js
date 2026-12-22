@@ -1,0 +1,55 @@
+// Made-up cases for the Evidence Room. `points`: which suspect a clue points to, or null if it
+// proves nothing by itself. `facts`: what the written conclusion must establish.
+export const FORENSIC_CASES = [
+  {
+    id: 'lake-house', title: 'The Lake House',
+    story: 'Martin Hale, 54, is found dead on his kitchen floor at 9:00 AM on Saturday. The house is 70 °F. A coffee cup is broken beside him. His skin is cherry pink. The furnace is running, and its vent pipe has been pulled loose. Three people had a key.',
+    suspects: ['Dana Hale, his wife', 'Reed Colton, business partner', 'Iris Vale, house cleaner'],
+    evidence: [
+      { name: 'Body temperature', detail: '86.6 °F at 9:00 AM. A body loses roughly 1.5 °F an hour at first.', points: null, why: 'This gives the time of death, about 8 hours earlier, but not who did it.' },
+      { name: 'Rigor and lividity', detail: 'Full stiffness. Bright pink color settled along his back, and it does not fade when pressed.', points: null, why: 'It fits death 8 to 12 hours before and shows he was not moved.' },
+      { name: 'Blood test', detail: 'Carboxyhemoglobin 62%. Alcohol 0.02%. No other drugs.', points: null, why: 'This is the cause of death: carbon monoxide poisoning. Alcohol was not a factor.' },
+      { name: 'Vent pipe', detail: 'Fresh tool marks from a 10 mm wrench. A torn blue nitrile glove tip is caught on a screw.', points: 1, why: 'A 10 mm wrench and a box of blue nitrile gloves were found in Reed\'s truck.' },
+      { name: 'DNA from the glove tip', detail: 'A mixture. The major profile matches Reed Colton at all 20 STR markers.', points: 1, why: 'Skin cells inside a glove belong to the person who wore it.' },
+      { name: 'Phone records', detail: 'Dana\'s phone was at her sister\'s home, 90 miles away, all night. A toll camera shows her car there.', points: null, why: 'This helps clear Dana. It does not point to anyone.' },
+      { name: 'Fingerprints on the cup', detail: 'Loops matching Iris Vale.', points: null, why: 'Iris washes the dishes. Her prints are expected, so this is weak evidence.' },
+      { name: 'Insurance papers', detail: 'A $900,000 policy that pays the business partner. Signed six weeks ago.', points: 1, why: 'It gives Reed a motive, but motive alone is not proof.' },
+    ],
+    culprit: 1,
+    facts: { time: ['About 1:00 AM Saturday', 'About 8:00 AM Saturday', 'Friday at noon'], cause: ['Carbon monoxide poisoning', 'Alcohol poisoning', 'Heart attack'], manner: ['Homicide', 'Accident', 'Natural', 'Suicide'] },
+  },
+  {
+    id: 'greenhouse', title: 'The Greenhouse',
+    story: 'Botanist Lena Ortiz, 38, is found in her greenhouse on Monday at 4:00 PM. She has not been seen since Friday evening. It is 81 °F inside. There is a small puncture on her left arm and no sign of a struggle. A half-eaten salad sits on the bench.',
+    suspects: ['Theo Ortiz, her brother', 'Dr. Mae Lin, research rival', 'Gus Farrow, delivery driver'],
+    evidence: [
+      { name: 'Insects', detail: 'Second-instar blow fly larvae. At 81 °F that takes roughly 2 days after eggs are laid.', points: null, why: 'It puts death around Friday night to Saturday. Flies arrive within minutes to hours.' },
+      { name: 'Toxicology', detail: 'High potassium in vitreous humor is expected after death. Blood shows a lethal amount of succinylcholine breakdown product.', points: null, why: 'This paralyzing drug stopped her breathing. It is the cause of death.' },
+      { name: 'Salad', detail: 'Lettuce, tomato, and cucumber. No plant toxins found.', points: null, why: 'It looks suspicious but is negative. A good investigator reports that too.' },
+      { name: 'Drug logs', detail: 'One vial of succinylcholine is missing from the animal lab. The last badge used was Dr. Lin\'s, Friday at 6:12 PM.', points: 1, why: 'It links Dr. Lin to the exact drug.' },
+      { name: 'Hair on her sleeve', detail: 'A 9-inch black hair without a root. Mitochondrial DNA matches Dr. Lin.', points: 1, why: 'Hair without a root gives mitochondrial DNA. It is shared by relatives on the mother\'s side, so it supports the case but is not unique.' },
+      { name: 'Delivery receipt', detail: 'Gus Farrow signed in at 5:05 PM Friday and out at 5:11 PM. Video shows Lena waving goodbye.', points: null, why: 'She was alive when he left, so this helps clear him.' },
+      { name: 'Will', detail: 'Theo inherits the house. He was in surgery at a hospital from Friday 3:00 PM to Sunday.', points: null, why: 'He has a motive but could not have been there.' },
+      { name: 'Shoe print', detail: 'Size 7, a worn notch on the left heel. It matches a pair of boots in Dr. Lin\'s office.', points: 1, why: 'The notch is an individual feature, which is stronger than size alone.' },
+    ],
+    culprit: 1,
+    facts: { time: ['Friday night', 'Sunday night', 'Monday morning'], cause: ['Succinylcholine injection', 'Poisoned salad', 'Heat stroke'], manner: ['Homicide', 'Accident', 'Natural', 'Suicide'] },
+  },
+  {
+    id: 'stairwell', title: 'The Stairwell',
+    story: 'Paul Reyes, 71, is found at the bottom of his apartment stairs at 7:30 AM on Tuesday. There is blood on the third step and a cut on his forehead. His neighbor heard a thud around 6:00 AM. His grandson says someone must have pushed him.',
+    suspects: ['Kyle Reyes, his grandson', 'Nora Pike, the neighbor', 'No one'],
+    evidence: [
+      { name: 'Body temperature', detail: '96.5 °F at 7:45 AM. The stairwell is 68 °F.', points: null, why: 'He died about 1.5 hours earlier, which fits the 6:00 AM thud.' },
+      { name: 'Autopsy: head', detail: 'A shallow cut with almost no swelling or bruising around it.', points: 2, why: 'Little swelling means his heart had nearly stopped when he hit the step. The cut did not kill him.' },
+      { name: 'Autopsy: heart', detail: 'A fresh clot completely blocks the left main coronary artery.', points: 2, why: 'This is the cause of death: a heart attack.' },
+      { name: 'Blood pattern', detail: 'One contact stain on the step and a few round drops straight below. No cast-off or impact spatter.', points: 2, why: 'It fits a fall, not a beating.' },
+      { name: 'Medicine cabinet', detail: 'A nitroglycerin bottle, refilled Monday. Six pills are missing.', points: 2, why: 'He was treating chest pain the day before.' },
+      { name: 'Argument', detail: 'Two people heard Kyle shouting at Paul about money on Sunday.', points: null, why: 'It is a motive for something, but there is no crime to connect it to.' },
+      { name: 'Door camera', detail: 'No one enters or leaves the stairwell between 5:00 AM and 7:28 AM except Paul.', points: 2, why: 'No one else was there.' },
+      { name: 'Nora\'s fingerprints', detail: 'Found on the stair rail.', points: null, why: 'She uses those stairs every day.' },
+    ],
+    culprit: 2,
+    facts: { time: ['About 6:00 AM Tuesday', 'Midnight Monday', 'About 7:30 AM Tuesday'], cause: ['Heart attack', 'Head injury', 'Medicine overdose'], manner: ['Natural', 'Homicide', 'Accident', 'Suicide'] },
+  },
+]

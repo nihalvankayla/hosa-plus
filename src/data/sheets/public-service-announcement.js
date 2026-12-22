@@ -1,0 +1,5 @@
+import { DELIVERY, rubric } from './parts.js'
+export default [
+  rubric('talk', 'PSA presentation', 5, [['Started with the PSA', 5, 'Video shown first'], ['Creative process', 15, 'Interesting story of how it was made'], ['Public use', 15, 'Where and when people saw it'], ['Public response', 15, 'Numbers and comments'], ['Understanding of the topic', 15, 'Accurate brain health knowledge'], ...DELIVERY]),
+  rubric('paper', 'PSA video (judged before)', null, [['Length', 5, '30 seconds or less'], ['Air date form', 5, 'Included'], ['Copyright form', 5, 'Included'], ['References', 5, 'Included'], ['Brain Health certificates', 5, 'Every member'], ['Picture quality', 10, 'Exposure, focus, and color'], ['Audio', 10, 'Every word is clear'], ['Editing', 10, 'Clean transitions, in sync'], ['Camera work', 10, 'Steady, varied, well framed'], ['Effectiveness', 10, 'The message is obvious'], ['Impact', 10, 'Makes people feel or act'], ['Creativity', 10, 'Original'], ['Lasting impression', 10, 'Judges want to know more'], ['Realistic visuals', 5, 'Believable'], ['Writing', 5, 'Tight script']]),
+]

@@ -4,6 +4,8 @@
 @import './study.css';
 @import './planner.css';
 @import './aihub.css';
+@import './perform.css';
+@import './labs.css';
 
 body {
   margin: 0;

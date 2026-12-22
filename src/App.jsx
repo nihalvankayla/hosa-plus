@@ -11,6 +11,11 @@ const Analytics = lazyPage(() => import('./pages/Analytics.jsx'))
 const Collaborators = lazyPage(() => import('./pages/Collaborators.jsx'))
 const Dashboard = lazyPage(() => import('./pages/Dashboard.jsx'))
 const Help = lazyPage(() => import('./pages/Help.jsx'))
+const EventLab = lazyPage(() => import('./pages/EventLab.jsx'))
+const Patients = lazyPage(() => import('./pages/Patients.jsx'))
+const JudgeMode = lazyPage(() => import('./pages/JudgeMode.jsx'))
+const MockStates = lazyPage(() => import('./pages/MockStates.jsx'))
+const SpeechCoach = lazyPage(() => import('./pages/SpeechCoach.jsx'))
 const NewPassword = lazyPage(() => import('./pages/NewPassword.jsx'))
 const Officers = lazyPage(() => import('./pages/Officers.jsx'))
 const PlannerPage = lazyPage(() => import('./pages/PlannerPage.jsx'))
@@ -69,6 +74,11 @@ function App() {
         <Route path="/presentation" element={<Presentation />} />
         <Route path="/scenarios" element={<Scenarios />} />
         <Route path="/collaborators" element={<Collaborators />} />
+        <Route path="/lab" element={<EventLab />} />
+        <Route path="/patients" element={<Patients />} />
+        <Route path="/judge" element={<JudgeMode />} />
+        <Route path="/mock" element={<MockStates />} />
+        <Route path="/speech" element={<SpeechCoach />} />
         <Route path="/account" element={<Account />} />
         <Route path="/help" element={<Help />} />
         <Route path="/officers" element={<Officers />} />
