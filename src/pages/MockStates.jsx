@@ -122,7 +122,9 @@ function Mock({ mock, sheets, officer, busy, act, onOpen }) {
 
 // Officers see how everyone did, best first within each event.
 function Results({ results }) {
-  const byEvent = Object.entries(Object.groupBy(results, (slot) => slot.event_id)).sort(([a], [b]) => eventName(a).localeCompare(eventName(b)))
+  const groups = {}
+  results.forEach((slot) => { (groups[slot.event_id] ||= []).push(slot) })
+  const byEvent = Object.entries(groups).sort(([a], [b]) => eventName(a).localeCompare(eventName(b)))
   return (
     <details className="pj-guide" open>
       <summary>Results ({results.length})</summary>

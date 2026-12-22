@@ -6,7 +6,9 @@ import { Done } from './shared.jsx'
 
 /* ── Link Up: 16 terms from your event, 4 hidden groups ── */
 function dealGroups(cards) {
-  const byTopic = Object.entries(Object.groupBy(cards.filter((card) => card.kind === 'term' && card.term.length <= 34 && !card.custom), (card) => card.topic)).filter(([, list]) => list.length >= 4)
+  const topics = new Map()
+  cards.filter((card) => card.kind === 'term' && card.term.length <= 34 && !card.custom).forEach((card) => topics.set(card.topic, [...(topics.get(card.topic) || []), card]))
+  const byTopic = [...topics].filter(([, list]) => list.length >= 4)
   return shuffle(byTopic).slice(0, 4).map(([topic, list]) => ({ topic, terms: shuffle(list).slice(0, 4) }))
 }
 export function LinkUp({ onFinish, onExit }) {

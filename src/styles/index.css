@@ -7,6 +7,7 @@
 @import './perform.css';
 @import './labs.css';
 @import './warroom.css';
+@import './arena.css';
 
 body {
   margin: 0;
