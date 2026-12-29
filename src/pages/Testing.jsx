@@ -1,29 +1,35 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PracticeTest from '../components/study/PracticeTest.jsx'
+import ResumeTest from '../components/study/ResumeTest.jsx'
 import { useAccount } from '../contexts/AccountContext.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { describeEvent } from '../data/events.js'
 import { cleanQuestions, parseList } from '../lib/aiJson.js'
 import { askGemini, getAiErrorMessage } from '../lib/gemini.js'
-import { dayKey, makeTest, testSize } from '../lib/studyEngine.js'
+import { clearTest, readTest, writeTest } from '../lib/savedTest.js'
+import { dayKey, makeTest, shuffle, testSize } from '../lib/studyEngine.js'
 
 const QUESTION_COUNT = 10
 const MIN_QUESTIONS = 6 // a slightly short test is better than wasting one of the day's AI questions
 
 export default function Testing() {
   const { user } = useAccount()
-  const { event, cards, stats, ready, deckError, today, recordAnswer, recordTest, flush } = useStudy()
+  const { event, cards, progress, stats, ready, deckError, today, recordAnswer, recordTest, flush } = useStudy()
   const storageKey = `hosa-plus-ai-test-${user.id}`
   const [test, setTest] = useState(null) // { id, questions, seconds, kind }
+  const [paused, setPaused] = useState(() => readTest(user.id, event.id))
   const [saved, setSaved] = useState(() => readDailyTest(storageKey))
   const [writing, setWriting] = useState(false)
   const [error, setError] = useState('')
   const size = testSize(cards, event)
   const todaysAi = saved?.date === today && saved.eventId === event.id && saved.questions?.length >= MIN_QUESTIONS ? saved.questions : null
 
-  const start = (count, timed) => setTest({ id: Date.now(), ...makeTest(cards, event, count, timed) })
-  const startAi = (questions) => setTest({ id: Date.now(), kind: 'ai', questions: questions.map(toCard), seconds: null })
+  const canReplace = () => !paused || window.confirm('You have a test in progress. Start a new one and throw that one away?')
+  const start = (count, timed) => { if (canReplace()) setTest({ id: Date.now(), ...makeTest(cards, event, count, timed, progress) }) }
+  const startAi = (questions) => { if (canReplace()) setTest({ id: Date.now(), kind: 'ai', questions: questions.map(toCard), seconds: null }) }
+  const keep = (draft) => { if (draft) writeTest(user.id, event.id, { ...draft, kind: test.kind }); else clearTest(user.id, event.id) }
+  const close = () => { flush(); setTest(null); setPaused(readTest(user.id, event.id)) }
 
   async function openAiTest() {
     setError('')
@@ -52,11 +58,14 @@ export default function Testing() {
   if (test) {
     return (
       <Page event={event}>
-        <PracticeTest key={test.id} title={test.kind === 'ai' ? 'AI challenge test' : 'Practice test'} cards={test.questions} pool={cards} seconds={test.seconds}
+        <PracticeTest key={test.id} title={test.kind === 'ai' ? 'AI challenge test' : test.retry ? 'Second try' : 'Practice test'} cards={test.questions} pool={cards} seconds={test.seconds} resume={test.resume}
           // AI questions aren't cards in the deck, so they only count as a test score.
           onAnswer={test.kind === 'ai' ? undefined : recordAnswer}
-          onFinish={(score, total) => recordTest(score, total, test.kind)}
-          onExit={() => { flush(); setTest(null) }} />
+          // A second try at missed questions is practice, so it doesn't change the score chart.
+          onSave={test.retry ? undefined : keep}
+          onFinish={(score, total) => { if (!test.retry) recordTest(score, total, test.kind) }}
+          onRetry={(missed) => setTest({ id: Date.now(), kind: test.kind, retry: true, questions: shuffle(missed), seconds: null })}
+          onExit={close} />
       </Page>
     )
   }
@@ -69,10 +78,11 @@ export default function Testing() {
 
   return (
     <Page event={event}>
+      {paused && <ResumeTest test={paused} onResume={() => setTest({ id: Date.now(), kind: paused.kind, resume: paused })} onDelete={() => { clearTest(user.id, event.id); setPaused(null) }} />}
       <div className="st-grid">
         <section className="st-panel">
           <h3>Quick test</h3>
-          <p className="st-muted">10 mixed questions. No time limit.</p>
+          <p className="st-muted">10 mixed questions, starting with ones you haven&apos;t seen. No time limit.</p>
           <button type="button" className="btn btn-p" onClick={() => start(10)}>Start quick test</button>
         </section>
         <section className="st-panel">

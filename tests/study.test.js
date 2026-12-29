@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { addDays, applyAnswer, mergeLogs } from '../src/lib/studyEngine.js'
+import { addDays, applyAnswer, makeTest, mergeLogs } from '../src/lib/studyEngine.js'
 
 test('dates cross months and years', () => {
   assert.equal(addDays('2026-12-31', 1), '2027-01-01')
@@ -26,4 +26,16 @@ test('merging two devices keeps the newest draft and every checklist', () => {
     assert.equal(merged.drafts.a.text, 'new')
     assert.deepEqual(Object.keys(merged.checks).sort(), ['x', 'y'])
   }
+})
+
+test('practice tests start with unseen questions and keep the topic mix', () => {
+  const cards = ['A', 'B'].flatMap((topic) => Array.from({ length: 40 }, (_, i) => ({ id: `${topic}${i}`, topic })))
+  const event = { minutes: 60, plan: [['A', 60], ['B', 40]] }
+  const progress = Object.fromEntries(cards.filter((card) => Number(card.id.slice(1)) < 20).map((card, i) => [card.id, { updated_at: `2026-12-${String((i % 28) + 1).padStart(2, '0')}` }]))
+  const { questions, seconds } = makeTest(cards, event, 20, true, progress)
+  assert.equal(seconds, 1440)
+  assert.equal(questions.filter((card) => card.topic === 'A').length, 12)
+  assert.ok(questions.every((card) => !progress[card.id]), 'all unseen while there are enough')
+  assert.equal(new Set(makeTest(cards, event, 80, false, progress).questions).size, 80)
+  assert.ok(makeTest(cards, { minutes: 60 }, 30, false, progress).questions.every((card) => !progress[card.id]))
 })

@@ -4,8 +4,10 @@ import EventInfo from '../components/study/EventInfo.jsx'
 import PracticeTest from '../components/study/PracticeTest.jsx'
 import { SkillList, SkillPractice } from '../components/study/SkillPractice.jsx'
 import StudySession from '../components/study/StudySession.jsx'
+import { useAccount } from '../contexts/AccountContext.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { splitLink } from '../lib/studyPlan.js'
+import { clearTest, readTest, writeTest } from '../lib/savedTest.js'
 import { buildQueue, cardLevel, makeTest, shuffle, testSize } from '../lib/studyEngine.js'
 
 const LEVELS = { new: 'New', learning: 'Learning', strong: 'Strong' }
@@ -13,6 +15,7 @@ const EXTRA_NEW = 5
 const PRACTICE_SIZE = 15
 
 export default function Study() {
+  const { user } = useAccount()
   const study = useStudy()
   const { event, cards, skills, progress, plan, stats, ready, status, deckError, recordAnswer, recordTest, recordRun, saveChecks, flush } = study
   const isProject = event.kind === 'project'
@@ -24,7 +27,11 @@ export default function Study() {
 
   const start = (title, set) => setActivity({ id: Date.now(), title, steps: buildQueue(set, progress) })
   const startPractice = (title, list) => start(title, { due: shuffle(list).slice(0, PRACTICE_SIZE) })
-  const startTest = (count, timed) => setActivity({ id: Date.now(), ...makeTest(cards, event, count, timed) })
+  const keepTest = (draft) => { if (draft) writeTest(user.id, event.id, draft); else clearTest(user.id, event.id) }
+  const startTest = (count, timed) => {
+    if (readTest(user.id, event.id) && !window.confirm('You have an unfinished test saved in Testing. Start a new one and throw that one away?')) return
+    setActivity({ id: Date.now(), ...makeTest(cards, event, count, timed, progress) })
+  }
   const fullSize = testSize(cards, event)
 
   // Links from My Planner and Study Plan open an activity directly, e.g. /study?start=skill:choking
@@ -61,7 +68,7 @@ export default function Study() {
     return (
       <Page event={event}>
         {activity.skill && ((activity.skill.keep && waiting) || <SkillPractice key={activity.id} skill={activity.skill} checks={stats.checks} onFinish={recordRun} onCheck={saveChecks} onExit={exit} />)}
-        {activity.questions && <PracticeTest key={activity.id} cards={activity.questions} pool={cards} seconds={activity.seconds} onAnswer={recordAnswer} onFinish={recordTest} onExit={exit} />}
+        {activity.questions && <PracticeTest key={activity.id} cards={activity.questions} pool={cards} seconds={activity.seconds} onSave={isProject ? undefined : keepTest} onAnswer={recordAnswer} onFinish={recordTest} onExit={exit} />}
         {activity.steps && (
             <StudySession key={activity.id} title={activity.title} steps={activity.steps} pool={cards} onAnswer={recordAnswer} onExit={exit}>
               <button type="button" className="btn btn-o" onClick={() => startTest(10)}>Take a 10-question test</button>

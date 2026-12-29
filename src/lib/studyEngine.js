@@ -141,10 +141,13 @@ function hideTerm(card) {
   return card.term.trim().length < 4 ? card.definition : card.definition.replace(new RegExp(escaped, 'gi'), '_____')
 }
 
-// Picks test questions in the same proportions as the official test plan.
-export function pickTest(cards, plan, count) {
-  if (!plan) return shuffle(cards).slice(0, count)
-  const groups = plan.map(([topic, weight]) => ({ weight, left: shuffle(cards.filter((card) => card.topic === topic)), taken: 0 }))
+// Picks test questions in the same proportions as the official test plan. With progress, questions
+// the student hasn't seen come first, then the ones seen longest ago, so tests don't repeat.
+export function pickTest(cards, plan, count, progress = {}) {
+  const seen = (card) => progress[card.id]?.updated_at || ''
+  const freshLast = (list) => shuffle(list).sort((a, b) => seen(b).localeCompare(seen(a)))
+  if (!plan) return shuffle(freshLast(cards).slice(-count))
+  const groups = plan.map(([topic, weight]) => ({ weight, left: freshLast(cards.filter((card) => card.topic === topic)), taken: 0 }))
   const picked = []
   while (picked.length < count) {
     const open = groups.filter((group) => group.left.length)
@@ -164,8 +167,8 @@ export function testSize(cards, event) {
   return Math.min(FULL_TEST, tested.length)
 }
 
-export function makeTest(cards, event, count, timed) {
-  const questions = pickTest(cards, event.plan, count)
+export function makeTest(cards, event, count, timed, progress) {
+  const questions = pickTest(cards, event.plan, count, progress)
   return { questions, seconds: timed ? Math.round((questions.length * event.minutes * 60) / FULL_TEST) : null }
 }
 
