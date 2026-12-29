@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import EventInfo from '../components/study/EventInfo.jsx'
 import PracticeTest from '../components/study/PracticeTest.jsx'
+import PrintSheet from '../components/study/PrintSheet.jsx'
 import { SkillList, SkillPractice } from '../components/study/SkillPractice.jsx'
 import StudySession from '../components/study/StudySession.jsx'
 import { useAccount } from '../contexts/AccountContext.jsx'
@@ -280,7 +281,10 @@ function shortDate(key) {
 
 /* ── Cards ── */
 function Cards() {
-  const { cards, progress, customCards, saveCustomCards } = useStudy()
+  const { event, cards, progress, stats, customCards, saveCustomCards } = useStudy()
+  const [topic, setTopic] = useState('')
+  const [level, setLevel] = useState('')
+  const [printing, setPrinting] = useState(null)
   const [term, setTerm] = useState('')
   const [definition, setDefinition] = useState('')
   const [search, setSearch] = useState('')
@@ -307,20 +311,33 @@ function Cards() {
   }
 
   const query = search.trim().toLowerCase()
-  const shown = cards.filter((card) => !query || `${card.term} ${card.definition} ${card.topic}`.toLowerCase().includes(query))
+  const weak = new Set(stats.weak.map((card) => card.id))
+  const shown = cards.filter((card) => (!query || `${card.term} ${card.definition} ${card.topic}`.toLowerCase().includes(query))
+    && (!topic || card.topic === topic) && (!level || (level === 'weak' ? weak.has(card.id) : cardLevel(progress[card.id]) === level)))
+  const topics = [...new Set(cards.map((card) => card.topic))]
+  const label = [topic || 'All topics', level && { weak: 'Weak cards', ...LEVELS }[level]].filter(Boolean).join(', ')
 
   return (
     <div className="st-grid two">
+      {printing && <PrintSheet event={event} cards={shown} pool={cards} kind={printing} label={label} plan={topic || level || query ? undefined : event.plan} onDone={() => setPrinting(null)} />}
       <section className="st-panel">
         <h3>Your deck</h3>
         <input className="st-input" type="search" aria-label="Search cards" placeholder="Search cards" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <p className="st-muted">{shown.length} {shown.length === 1 ? 'card' : 'cards'}</p>
+        <div className="st-filters">
+          <select className="st-input" aria-label="Topic" value={topic} onChange={(e) => setTopic(e.target.value)}><option value="">All topics</option>{topics.map((name) => <option key={name}>{name}</option>)}</select>
+          <select className="st-input" aria-label="How well you know it" value={level} onChange={(e) => setLevel(e.target.value)}><option value="">All levels</option><option value="weak">Weak</option>{Object.entries(LEVELS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
+        </div>
+        <div className="st-print">
+          <span className="st-muted">{shown.length} {shown.length === 1 ? 'card' : 'cards'}</span>
+          <button type="button" className="st-link" disabled={!shown.length} onClick={() => setPrinting('sheet')}>Print study sheet</button>
+          <button type="button" className="st-link" disabled={shown.length < 5} onClick={() => setPrinting('quiz')}>Print a quiz</button>
+        </div>
         <ul className="st-list scroll">
           {shown.map((card) => {
-            const level = cardLevel(progress[card.id])
+            const own = cardLevel(progress[card.id])
             return (
               <li key={card.id}>
-                <div className="st-card-top"><strong>{card.term}</strong><em className={level}>{LEVELS[level]}</em></div>
+                <div className="st-card-top"><strong>{card.term}</strong><em className={own}>{LEVELS[own]}</em></div>
                 <span>{card.definition}</span>
                 <small>{card.topic}{card.custom && <button type="button" className="st-link" onClick={() => remove(card)}>Delete</button>}</small>
               </li>

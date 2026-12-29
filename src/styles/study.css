@@ -246,3 +246,18 @@ p.bd-code { margin: 4px 0; font-size: 22px; font-weight: 600; }
 .pt-resume { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-color: var(--navy); }
 .pt-resume .st-actions { align-items: center; margin: 0; }
 @media (hover: none) { .pt-keys { display: none; } }
+
+/* Cards tab filters and printing */
+.st-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .st-filters .st-input { margin: 0; }
+.st-print { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 10px 0; } .st-print span { margin-right: auto; }
+.print-sheet { display: none; }
+@media print {
+  html, body { height: auto !important; overflow: visible !important; background: white !important; }
+  body > *:not(.print-sheet) { display: none !important; }
+  .print-sheet { display: block; color: black; font: 10.5pt/1.4 Arial, sans-serif; }
+  .print-sheet h1 { margin: 0 0 2pt; font-size: 17pt; } .print-sheet h2 { margin: 12pt 0 4pt; font-size: 12.5pt; border-bottom: 1pt solid #999; break-after: avoid; }
+  .print-sheet p { margin: 0 0 8pt; } .print-sheet small { color: #444; font-size: 9pt; }
+  .print-sheet dl { columns: 2; column-gap: 18pt; margin: 0; } .print-sheet dl div { margin: 0 0 5pt; break-inside: avoid; } .print-sheet dt { font-weight: bold; } .print-sheet dd { margin: 0; }
+  .print-sheet ol { margin: 0; padding-left: 20pt; list-style: decimal; } .print-sheet .quiz > li { margin-bottom: 9pt; break-inside: avoid; } .print-sheet .quiz div { display: grid; grid-template-columns: 1fr 1fr; gap: 1pt 14pt; margin-top: 2pt; }
+  .print-sheet .key { break-before: page; } .print-sheet .key li { margin-bottom: 3pt; break-inside: avoid; }
+}

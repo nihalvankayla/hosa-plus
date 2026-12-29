@@ -3,13 +3,17 @@ import { useAccount } from '../contexts/AccountContext.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { toolsFor } from '../data/tools.js'
 
+// [question, answer, page it's about]. A question about a page only shows if your event has that page.
 const QUESTIONS = [
+  ['I don\'t know how to start my project', 'Open your builder and pick your talk or storyboard. "Use this plan" sets up each part with a time and a hint. When you write a section, open "What makes this section strong" to see a weak and a strong example.', '/project'],
+  ['I closed my test by accident', 'It\'s saved on that device. Open Testing and press Resume. If it was timed, the clock kept running, just like the real test.', '/testing'],
+  ['Can I study without my phone?', 'Yes. Open the Cards tab in Study Suite or Topic Cards, choose a topic, and press "Print study sheet" or "Print a quiz". The answer key prints on its own page.'],
   ['What is my code for?', 'You have one code, and people type it to connect with you. A teammate types it to join your team. A judge types it to score you. You can get a new one any time from My Team.'],
   ['What do my teammates and I share?', 'Your project file if you have one, one to-do list, and one-tap judging. They never see your scores, your private script, or your AI chats.'],
   ['Why don\'t I see a tool my friend has?', 'You only see tools made for your event. For example, Virtual Patients is for CPR/First Aid and EMT, because those are the events that treat emergencies.'],
-  ['How is my estimated score worked out?', 'From how well you know each card, your placement test, and your practice tests, weighted like the real test. The March 4 number assumes you keep studying the way you have for the past two weeks. It is an estimate, not a promise.'],
-  ['Where do my recordings go?', 'They stay on your device. We never upload them. The one exception is the optional "check my words" box, which is off unless you turn it on: your browser may send the sound to Google or Apple to turn it into text. Survey answers you paste into Data Lab aren\'t uploaded either.'],
-  ['Do virtual patients count as medical training?', 'No. They are made-up practice cases. In a real emergency, call 911 and do only what you\'re trained to do.'],
+  ['How is my estimated score worked out?', 'From how well you know each card, your placement test, and your practice tests, weighted like the real test. The March 4 number assumes you keep studying the way you have for the past two weeks. It is an estimate, not a promise.', '/testing'],
+  ['Where do my recordings go?', 'They stay on your device. We never upload them. The one exception is the optional "check my words" box, which is off unless you turn it on: your browser may send the sound to Google or Apple to turn it into text. Survey answers you paste into Data Lab aren\'t uploaded either.', '/speech'],
+  ['Do virtual patients count as medical training?', 'No. They are made-up practice cases. In a real emergency, call 911 and do only what you\'re trained to do.', '/patients'],
   ['I picked the wrong event', 'Ask an officer. They can reset it from the Officers page, and then you choose again.'],
   ['Why do some cards come back tomorrow and others next week?', 'Cards you know wait longer each time. Cards you miss come back the next day. Spacing reviews out helps you remember them for longer.'],
   ['The AI says I\'m out of questions', 'Each student gets 5 a day, and the whole chapter shares 50. They reset in the evening or at night, depending on the time of year. Everything else keeps working.'],
@@ -47,7 +51,7 @@ export default function Help() {
       </section>
       <section className="st-panel">
         <h3>Common questions</h3>
-        {QUESTIONS.map(([question, answer]) => <details className="pj-guide" key={question}><summary>{question}</summary><p>{answer}</p></details>)}
+        {QUESTIONS.filter(([, , path]) => !path || tools.some((tool) => tool.path === path)).map(([question, answer]) => <details className="pj-guide" key={question}><summary>{question}</summary><p>{answer}</p></details>)}
       </section>
     </div>
   )
