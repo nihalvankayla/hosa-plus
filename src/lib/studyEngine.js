@@ -160,6 +160,9 @@ export function pickTest(cards, plan, count, progress = {}) {
   return shuffle(picked)
 }
 
+// Questions with their choices already mixed, for paper.
+export const makeQuiz = (cards, plan, count) => pickTest(cards, plan, count).map((card) => ({ card, ...makeQuestion(card, cards) }))
+
 // The real test has 50 questions in 60 (or 90) minutes; timed tests here keep that pace.
 const FULL_TEST = 50
 export function testSize(cards, event) {

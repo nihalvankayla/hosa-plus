@@ -52,7 +52,7 @@ export default {
     ['You see a tiny hole in a wrapper. What do you do?', 'Don\'t use it', ['Tape the hole', 'Use it quickly', 'Wipe it'], 'Any break means it\'s contaminated.'],
     ['How far should a non-sterile person stay from the sterile field?', 'At least 12 inches', ['1 inch', '6 feet', 'About 3 inches'], 'Never reach over it.'],
     ['What part of a draped table is sterile?', 'Only the top', ['The top and sides', 'The legs', 'Everything below the edge'], 'Anything below the table edge isn\'t sterile.'],
-    ['How is the skin prep done?', 'From the incision outward', ['From the outside in', 'From side to side over all of it', 'From the feet up'], 'Never bring a used sponge back to the center.'],
+    ['How is a circular povidone-iodine skin prep done?', 'From the incision outward', ['From the outside in', 'From side to side over all of it', 'From the feet up'], 'Never bring a used sponge back to the center. Chlorhexidine is different: it is scrubbed back and forth.'],
     ['How long does a brushless alcohol-based surgical scrub need?', 'Until it dries, as the label says', ['1 second', '20 minutes', 'It needs a towel right away'], 'Do a first wash with soap at the start of the day.'],
     ['Your glove touches the edge of an unsterile light. What do you do?', 'Change the glove right away', ['Wipe it with alcohol', 'Finish the case', 'Cover it with a towel'], 'The circulator pulls it off.'],
     ['Which item is considered critical and must be sterile?', 'A scalpel handle', ['A blood pressure cuff', 'A stethoscope', 'A bed rail'], 'Critical items enter sterile tissue.'],

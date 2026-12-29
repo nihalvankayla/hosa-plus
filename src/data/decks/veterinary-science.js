@@ -61,7 +61,7 @@ export default {
     ['Feline leukemia virus', 'A virus spread between cats by saliva that weakens immunity'],
     ['Which insect spreads heartworm?', 'Mosquito', ['Flea', 'Tick', 'Fly'], 'Monthly preventives kill the young worms.'],
     ['Which vaccine is required by law for dogs in most states?', 'Rabies', ['Kennel cough', 'Lyme', 'Leptospirosis'], 'Rabies is nearly always fatal once signs start.'],
-    ['What are the core vaccines for dogs?', 'Rabies, distemper, parvovirus, adenovirus', ['Rabies, Lyme, flu, kennel cough', 'Leukemia, herpes, panleukopenia', 'Tetanus, West Nile, influenza, strangles'], 'Others depend on lifestyle.'],
+    ['What are the core vaccines for dogs?', 'Rabies, distemper, parvovirus, adenovirus', ['Rabies, Lyme, flu, kennel cough', 'Leukemia, herpes, panleukopenia', 'Tetanus, West Nile, influenza, strangles'], 'Many vets now add leptospirosis as a core vaccine too. Others depend on lifestyle.'],
     ['Bloody diarrhea and vomiting in an unvaccinated puppy suggest what?', 'Parvovirus', ['Heartworm', 'Ringworm', 'Mange'], 'The virus lives in soil for months. Bleach kills it.'],
     ['A horse has belly pain, rolls, and looks at its side. What is it called?', 'Colic', ['Laminitis', 'Founder', 'Strangles'], 'Keep the horse walking if it\'s safe, and call the vet.'],
     ['Which parasite looks like rice grains near a dog\'s tail?', 'Tapeworm', ['Hookworm', 'Roundworm', 'Whipworm'], 'Dogs get it from swallowing fleas.'],

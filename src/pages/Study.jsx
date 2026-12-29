@@ -2,14 +2,14 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import EventInfo from '../components/study/EventInfo.jsx'
 import PracticeTest from '../components/study/PracticeTest.jsx'
-import PrintSheet from '../components/study/PrintSheet.jsx'
+import { PaperQuizzes, StudySheet } from '../components/study/PrintSheet.jsx'
 import { SkillList, SkillPractice } from '../components/study/SkillPractice.jsx'
 import StudySession from '../components/study/StudySession.jsx'
 import { useAccount } from '../contexts/AccountContext.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { splitLink } from '../lib/studyPlan.js'
 import { clearTest, readTest, writeTest } from '../lib/savedTest.js'
-import { buildQueue, cardLevel, makeTest, shuffle, testSize } from '../lib/studyEngine.js'
+import { buildQueue, cardLevel, makeQuiz, makeTest, shuffle, testSize } from '../lib/studyEngine.js'
 
 const LEVELS = { new: 'New', learning: 'Learning', strong: 'Strong' }
 const EXTRA_NEW = 5
@@ -319,7 +319,8 @@ function Cards() {
 
   return (
     <div className="st-grid two">
-      {printing && <PrintSheet event={event} cards={shown} pool={cards} kind={printing} label={label} plan={topic || level || query ? undefined : event.plan} onDone={() => setPrinting(null)} />}
+      {printing === 'sheet' && <StudySheet event={event} cards={shown} label={label} onDone={() => setPrinting(null)} />}
+      {printing?.length && printing !== 'sheet' && <PaperQuizzes quizzes={printing} onDone={() => setPrinting(null)} />}
       <section className="st-panel">
         <h3>Your deck</h3>
         <input className="st-input" type="search" aria-label="Search cards" placeholder="Search cards" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -330,7 +331,7 @@ function Cards() {
         <div className="st-print">
           <span className="st-muted">{shown.length} {shown.length === 1 ? 'card' : 'cards'}</span>
           <button type="button" className="st-link" disabled={!shown.length} onClick={() => setPrinting('sheet')}>Print study sheet</button>
-          <button type="button" className="st-link" disabled={shown.length < 5} onClick={() => setPrinting('quiz')}>Print a quiz</button>
+          <button type="button" className="st-link" disabled={shown.length < 5} onClick={() => setPrinting([{ event, label, questions: makeQuiz(shown, topic || level || query ? undefined : event.plan, 20) }])}>Print a quiz</button>
         </div>
         <ul className="st-list scroll">
           {shown.map((card) => {

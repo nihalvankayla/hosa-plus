@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient.js'
 
 // Once the chapter is in, closing sign-ups keeps strangers and prank accounts out.
-export default function SignupSwitch() {
+export default function SignupSwitch({ onReady }) {
   const [open, setOpen] = useState(null)
   const [error, setError] = useState('')
+  const found = useEffectEvent((value) => { setOpen(value); onReady() })
   useEffect(() => {
     let alive = true
-    supabase.rpc('signups_open').then(({ data, error: problem }) => { if (problem) console.error(problem); else if (alive) setOpen(data) })
+    supabase.rpc('signups_open').then(({ data, error: problem }) => { if (problem) console.error(problem); else if (alive) found(data) })
     return () => { alive = false }
   }, [])
   async function change() {

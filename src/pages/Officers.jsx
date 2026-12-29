@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import Board from '../components/officers/Board.jsx'
+import QuizPack from '../components/officers/QuizPack.jsx'
 import SignupSwitch from '../components/officers/SignupSwitch.jsx'
 import ChangeMyEvent from '../components/officers/ChangeMyEvent.jsx'
 import EventTools from '../components/officers/EventTools.jsx'
@@ -102,7 +103,7 @@ function OfficerDashboard({ isLead }) {
       </div>
       {tab === 'ready' && <Readiness />}
       {tab === 'missions' && <Missions />}
-      {tab === 'meetings' && <Meetings />}
+      {tab === 'meetings' && <><Meetings /><QuizPack students={students} /></>}
       {tab === 'tools' && <EventTools />}
       {tab === 'directory' && <Directory students={students} isLead={isLead} onRefresh={load} onReset={resetEvent} onOfficer={setOfficer} onPassword={resetPassword} onRemove={removeAccount} />}
       {tab === 'stats' && <ChapterStats students={students} />}
@@ -114,6 +115,7 @@ function OfficerDashboard({ isLead }) {
 }
 
 function Directory({ students, isLead, onRefresh, onReset, onOfficer, onPassword, onRemove }) {
+  const [canRemove, setCanRemove] = useState(false) // true once the database has the lead officer tools
   const { user } = useAccount()
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
@@ -144,7 +146,7 @@ function Directory({ students, isLead, onRefresh, onReset, onOfficer, onPassword
 
   return (
     <>
-    {isLead && <SignupSwitch />}
+    {isLead && <SignupSwitch onReady={() => setCanRemove(true)} />}
     <section className="st-panel">
       <div className="pl-filters" role="group" aria-label="Show">
         {FILTERS.map(([id, label]) => <button type="button" key={id} aria-pressed={filter === id} onClick={() => { setFilter(id); setCopied('') }}>{label} ({filterStudents(students, id).length})</button>)}
@@ -174,7 +176,7 @@ function Directory({ students, isLead, onRefresh, onReset, onOfficer, onPassword
                   {student.event_id && (student.id === user.id ? <ChangeMyEvent /> : <button type="button" className="st-link" onClick={() => onReset(student)}>Reset event</button>)}
                   {isLead && student.id !== user.id && <button type="button" className="st-link" onClick={() => onPassword(student)}>Reset password</button>}
                   {isLead && student.id !== user.id && student.confirmed && <button type="button" className="st-link" onClick={() => onOfficer(student, !student.is_officer)}>{student.is_officer ? 'Remove officer' : 'Make officer'}</button>}
-                  {isLead && student.id !== user.id && !student.is_officer && <button type="button" className="st-link of-danger" onClick={() => onRemove(student)}>Remove account</button>}
+                  {canRemove && student.id !== user.id && !student.is_officer && <button type="button" className="st-link of-danger" onClick={() => onRemove(student)}>Remove account</button>}
                 </td>
               </tr>
             ))}

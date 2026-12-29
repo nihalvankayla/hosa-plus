@@ -259,5 +259,7 @@ p.bd-code { margin: 4px 0; font-size: 22px; font-weight: 600; }
   .print-sheet p { margin: 0 0 8pt; } .print-sheet small { color: #444; font-size: 9pt; }
   .print-sheet dl { columns: 2; column-gap: 18pt; margin: 0; } .print-sheet dl div { margin: 0 0 5pt; break-inside: avoid; } .print-sheet dt { font-weight: bold; } .print-sheet dd { margin: 0; }
   .print-sheet ol { margin: 0; padding-left: 20pt; list-style: decimal; } .print-sheet .quiz > li { margin-bottom: 9pt; break-inside: avoid; } .print-sheet .quiz div { display: grid; grid-template-columns: 1fr 1fr; gap: 1pt 14pt; margin-top: 2pt; }
-  .print-sheet .key { break-before: page; } .print-sheet .key li { margin-bottom: 3pt; break-inside: avoid; }
+  .print-sheet .page + .page { break-before: page; } .print-sheet .key li { margin-bottom: 3pt; break-inside: avoid; }
 }
+
+.qp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px 16px; margin: 10px 0; padding: 0; list-style: none; } .qp-list label { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; } .qp-list input { width: 20px; height: 20px; accent-color: var(--navy); } .qp-list span { flex: 1; } .qp-list small { color: var(--t2); font: 600 13px var(--mono); }
