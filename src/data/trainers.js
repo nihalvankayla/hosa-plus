@@ -6,7 +6,7 @@ export const TRAINERS = [
   ['cpr', 'CPR Rhythm Trainer', 'Your phone feels your compressions', '⚡', ['cpr-first-aid', 'emergency-medical-technician']],
   ['vitals', 'Vitals Trainer', 'Hear a blood pressure and read the gauge', '◴', ['nursing-assisting', 'clinical-nursing', 'emergency-medical-technician', 'occupational-therapy']],
   ['words', 'Word Forge', 'Build and decode medical words', '⌘', ['medical-terminology', 'medical-spelling']],
-  ['evidence', 'Evidence Room', 'Solve three murder cases', '⌕', ['forensic-science']],
+  ['evidence', 'Evidence Room', 'Solve murder cases from the evidence', '⌕', ['forensic-science']],
   ['spatter', 'Spatter Angles', 'Calculate the angle of impact', '◭', ['forensic-science']],
   ['debate', 'Debate Floor', 'Coin toss, six speeches, argument map', '⚔', ['biomedical-debate']],
   ['problem', 'Problem Room', 'Secret problem, 15 minutes to solve it', '✉', ['creative-problem-solving']],

@@ -112,3 +112,17 @@ test('all-new math tests keep the real mix and never repeat a choice', () => {
     })
   }
 })
+test('forensic cases and letter topics are complete', async () => {
+  const { FORENSIC_CASES } = await import('../src/data/forensicCases.js')
+  const { LETTER_TOPICS } = await import('../src/data/letterTopics.js')
+  assert.equal(new Set(FORENSIC_CASES.map((item) => item.id)).size, FORENSIC_CASES.length)
+  FORENSIC_CASES.forEach((item) => {
+    assert.ok(item.suspects.length === 3 && item.evidence.length >= 6 && item.facts.time.length >= 3 && item.facts.cause.length >= 3, item.id)
+    item.evidence.forEach((clue) => assert.ok(clue.name && clue.detail && clue.why && (clue.points === null || item.suspects[clue.points]), `${item.id}: ${clue.name}`))
+    // The clues have to lead to the answer.
+    const count = item.suspects.map((_, i) => item.evidence.filter((clue) => clue.points === i).length)
+    if (item.culprit !== null) assert.equal(count.indexOf(Math.max(...count)), item.culprit, item.id)
+  })
+  assert.ok(LETTER_TOPICS.length >= 20)
+  LETTER_TOPICS.forEach((topic) => assert.match(topic.q, /\n\nWrite to: [^,]+, .+\.$/, topic.q.slice(0, 40)))
+})
