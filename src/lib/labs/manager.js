@@ -1,0 +1,62 @@
+import { fromBank, mix } from './desk.js'
+import { int, pick, round } from './random.js'
+
+/* Hospital numbers a manager reads every week. */
+const METRICS = [
+  (rand) => { const beds = int(rand, 8, 30) * 10; const share = int(rand, 55, 95); const days = Math.round((beds * 30 * share) / 100); const answer = round((days / (beds * 30)) * 100); return { q: `A ${beds}-bed hospital had ${days.toLocaleString('en-US')} patient days in a 30-day month. What is the occupancy rate?`, answer, unit: '%', within: 1, steps: [`Possible days: ${beds} beds × 30 days = ${(beds * 30).toLocaleString('en-US')}`, `${days.toLocaleString('en-US')} ÷ ${(beds * 30).toLocaleString('en-US')} × 100 = ${answer}%`] } },
+  (rand) => { const out = int(rand, 10, 60) * 10; const stay = pick(rand, [3, 3.5, 4, 4.5, 5, 5.5, 6]); return { q: `${out} patients went home last month after a total of ${(out * stay).toLocaleString('en-US')} days in the hospital. What was the average length of stay?`, answer: stay, unit: 'days', within: 0.05, steps: [`Total days ÷ discharges = ${(out * stay).toLocaleString('en-US')} ÷ ${out} = ${stay} days`] } },
+  (rand) => { const staff = int(rand, 4, 20) * 25; const left = Math.round((staff * int(rand, 8, 32)) / 100); const answer = round((left / staff) * 100); return { q: `A clinic averages ${staff} employees. This year ${left} left. What is the turnover rate?`, answer, unit: '%', within: 1, steps: [`${left} ÷ ${staff} × 100 = ${answer}%`] } },
+  (rand) => { const nurses = int(rand, 4, 12); const hours = nurses * 2080; return { q: `A unit used ${hours.toLocaleString('en-US')} nursing hours this year. One full-time job is 2,080 hours. How many full-time equivalents is that?`, answer: nurses, unit: 'FTEs', steps: [`${hours.toLocaleString('en-US')} ÷ 2,080 = ${nurses} FTEs`] } },
+  (rand) => { const seen = int(rand, 10, 40) * 10; const back = Math.round((seen * int(rand, 6, 22)) / 100); const answer = round((back / seen) * 100); return { q: `${seen} heart failure patients went home, and ${back} were back within 30 days. What is the readmission rate?`, answer, unit: '%', within: 1, steps: [`${back} ÷ ${seen} × 100 = ${answer}%`, 'Medicare lowers payments to hospitals with too many readmissions.'] } },
+]
+export const makeMetric = (rand = Math.random, make = pick(rand, METRICS)) => ({ kind: 'number', tag: 'Run the numbers', ...make(rand) })
+export { METRICS }
+
+export const LEADERS = [
+  ['During a mass casualty, one director gives orders and no one debates.', 'Autocratic', ['Democratic', 'Laissez-faire', 'Servant'], 'Autocratic leadership is fast, which suits an emergency. Used every day, it hurts morale.', 'Which leadership style is this?'],
+  ['A manager asks the whole unit to vote on the new schedule.', 'Democratic', ['Autocratic', 'Laissez-faire', 'Transactional'], 'Democratic, or participative, leaders share decisions. It takes longer but builds support.', 'Which leadership style is this?'],
+  ['A research director lets expert scientists run their own projects and rarely steps in.', 'Laissez-faire', ['Autocratic', 'Transactional', 'Democratic'], 'Hands-off leadership works with skilled, motivated people and fails with new ones.', 'Which leadership style is this?'],
+  ['A CEO paints a picture of a hospital with zero infections, and staff go beyond their jobs to reach it.', 'Transformational', ['Transactional', 'Laissez-faire', 'Autocratic'], 'Transformational leaders inspire people with a vision.', 'Which leadership style is this?'],
+  ['A supervisor gives a bonus for perfect charting and a write-up for late charts.', 'Transactional', ['Transformational', 'Servant', 'Laissez-faire'], 'Transactional leaders trade rewards and penalties for performance.', 'Which leadership style is this?'],
+  ['A manager spends the day asking staff what they need and clearing it out of their way.', 'Servant', ['Autocratic', 'Transactional', 'Laissez-faire'], 'Servant leaders put the growth and needs of their people first.', 'Which leadership style is this?'],
+  ['Staff follow a pharmacist’s advice because she knows more about drugs than anyone.', 'Expert', ['Legitimate', 'Coercive', 'Reward'], 'Expert power comes from knowledge, not a title.', 'Which source of power is this?'],
+  ['Staff do what a director says because of his job title.', 'Legitimate', ['Referent', 'Expert', 'Reward'], 'Legitimate power comes with the position.', 'Which source of power is this?'],
+  ['New nurses copy a charge nurse because they admire her.', 'Referent', ['Coercive', 'Legitimate', 'Reward'], 'Referent power comes from respect and liking.', 'Which source of power is this?'],
+]
+export const PEOPLE = [
+  ['Two departments want the same room. They sit down and find a schedule that fully meets both needs.', 'Collaborating', ['Compromising', 'Accommodating', 'Avoiding'], 'Collaborating is win-win. Compromising means each side gives something up.', 'Which conflict style is this?'],
+  ['Two managers split the budget money in half, and neither is thrilled.', 'Compromising', ['Collaborating', 'Competing', 'Avoiding'], 'Each side gives up something to move on.', 'Which conflict style is this?'],
+  ['A supervisor knows two aides are feuding and hopes it goes away.', 'Avoiding', ['Accommodating', 'Competing', 'Compromising'], 'Avoiding is fine for tiny issues and harmful for real ones.', 'Which conflict style is this?'],
+  ['A nurse gives in to her coworker to keep the peace.', 'Accommodating', ['Avoiding', 'Competing', 'Collaborating'], 'Accommodating puts the other person’s needs ahead of yours.', 'Which conflict style is this?'],
+  ['Staff complain about low pay and a broken break room. The boss fixes both. Complaints stop, but no one works harder.', 'Herzberg’s hygiene factors', ['McGregor’s Theory Y', 'Vroom’s expectancy theory', 'Maslow’s self-actualization'], 'Pay and conditions prevent unhappiness. Motivation comes from achievement, recognition, and the work itself.', 'What explains this?'],
+  ['A manager believes people hate work and need constant watching.', 'Theory X', ['Theory Y', 'Equity theory', 'Goal-setting theory'], 'McGregor’s Theory X sees workers as lazy. Theory Y sees them as self-driven.', 'Which belief is this?'],
+  ['A tech stops trying after learning a new hire doing the same job earns more.', 'Equity theory', ['Expectancy theory', 'Theory Y', 'ERG theory'], 'Adams said people compare what they give and get with others.', 'What explains this?'],
+  ['An aide won’t aim for the bonus because she thinks no amount of effort would be enough to win it.', 'Expectancy theory', ['Equity theory', 'Theory X', 'Hygiene theory'], 'Vroom said effort depends on believing it will lead to results and a reward you want.', 'What explains this?'],
+  ['A new nurse who feels safe in her job starts looking for friends on the unit.', 'Belonging', ['Physiological', 'Safety', 'Esteem'], 'Maslow’s order is physiological, safety, belonging, esteem, and self-actualization.', 'Which of Maslow’s needs is this?'],
+  ['A project team argues about who’s in charge and how to do the work.', 'Storming', ['Forming', 'Norming', 'Performing'], 'Tuckman’s stages are forming, storming, norming, performing, and adjourning.', 'Which team stage is this?'],
+  ['A committee has agreed on its rules and people now trust each other.', 'Norming', ['Storming', 'Forming', 'Adjourning'], 'Norming comes after the conflict settles. Performing is when the work flows.', 'Which team stage is this?'],
+  ['Everyone doubts the plan, but no one says so because the group wants to agree.', 'Groupthink', ['Social loafing', 'Brainstorming', 'Synergy'], 'Ask someone to argue the other side to prevent it.', 'What is happening?'],
+  ['On a 12-person committee, two people do everything.', 'Social loafing', ['Groupthink', 'Role conflict', 'Synergy'], 'People try less when effort is hidden in a group. Give each person a clear task.', 'What is happening?'],
+]
+export const SYSTEM = [
+  ['A unit tries a new handoff form on one shift, measures it, then adjusts it.', 'PDSA cycle', ['SWOT analysis', 'Benchmarking', 'Root cause analysis'], 'Plan, do, study, act. Test small before going big.', 'Which quality tool is this?'],
+  ['After a wrong-site surgery, a team keeps asking why until it finds the broken step.', 'Root cause analysis', ['SWOT analysis', 'Benchmarking', 'Budget variance'], 'It looks for system failures, not a person to blame. Wrong-site surgery is a sentinel event.', 'Which quality tool is this?'],
+  ['A hospital compares its infection rate with the best hospitals in the country.', 'Benchmarking', ['PDSA cycle', 'Credentialing', 'Triage'], 'Benchmarking measures you against a leader.', 'What is this called?'],
+  ['A clinic removes a sign-in step that made patients wait but helped no one.', 'Lean', ['SWOT', 'Six Sigma', 'Groupthink'], 'Lean cuts waste. Six Sigma cuts variation and defects.', 'Which method is this?'],
+  ['A hospital counts how many nurses it has per patient.', 'Structure', ['Process', 'Outcome', 'Satisfaction'], 'Donabedian looked at structure (what you have), process (what you do), and outcome (what happens).', 'Which kind of quality measure is this?'],
+  ['A report shows the percent of patients who got antibiotics within an hour before surgery.', 'Process', ['Structure', 'Outcome', 'Census'], 'It measures what staff did. The infection rate would be the outcome.', 'Which kind of quality measure is this?'],
+  ['A new clinic opens across the street from your hospital.', 'Threat', ['Strength', 'Weakness', 'Opportunity'], 'In SWOT, strengths and weaknesses are inside. Opportunities and threats are outside.', 'Where does it go in a SWOT analysis?'],
+  ['“To give every child in our county excellent care.”', 'Mission', ['Vision', 'Policy', 'Budget'], 'A mission says why you exist now. A vision says what you want to become.', 'What kind of statement is this?'],
+  ['A physical therapist reports to both the rehab director and a stroke program manager.', 'Matrix', ['Functional', 'Flat', 'Line'], 'A matrix has two reporting lines, which helps projects and can cause confusion.', 'Which organization design is this?'],
+  ['One manager directly supervises 40 people.', 'A wide span of control', ['A tall chain of command', 'A matrix structure', 'Centralization'], 'Span of control is how many people report to one manager.', 'What does this describe?'],
+  ['A nurse tells a doctor the situation, background, assessment, and what she recommends.', 'SBAR', ['SWOT', 'HCAHPS', 'DMAIC'], 'SBAR keeps urgent messages short and complete.', 'Which tool is this?'],
+  ['Rumors about layoffs spread through the break room before the memo comes out.', 'The grapevine', ['Downward communication', 'Upward communication', 'A formal channel'], 'It’s informal and fast, and often partly wrong. Clear, early news keeps it quiet.', 'What is this called?'],
+  ['A 67-year-old’s hospital stay is paid mostly by the federal government.', 'Medicare Part A', ['Medicare Part B', 'Medicaid', 'Medicare Part D'], 'Part A covers hospital stays, B covers doctors, C is private Medicare Advantage, and D covers drugs.', 'Which program pays?'],
+  ['A low-income family gets coverage run by the state and paid for by the state and federal governments.', 'Medicaid', ['Medicare', 'TRICARE', 'COBRA'], 'Remember: Medicaid gives aid, Medicare cares for older adults.', 'Which program is this?'],
+  ['A country’s government pays for care with taxes and owns most of the hospitals.', 'Beveridge model', ['Bismarck model', 'National health insurance model', 'Out-of-pocket model'], 'The United Kingdom uses it. Germany uses the Bismarck model, and Canada uses national health insurance.', 'Which health system model is this?'],
+  ['Workers and employers pay into nonprofit sickness funds, and doctors are mostly private.', 'Bismarck model', ['Beveridge model', 'National health insurance model', 'Out-of-pocket model'], 'Germany started it, and Japan uses a version.', 'Which health system model is this?'],
+  ['A change leader first shows staff why the old way isn’t safe.', 'Unfreezing', ['Refreezing', 'Changing', 'Performing'], 'Lewin’s steps are unfreeze, change, and refreeze.', 'Which of Lewin’s steps is this?'],
+]
+export const makeManagerSet = (rand = Math.random) => mix(rand, [
+  ...mix(rand, METRICS).slice(0, 2).map((make) => makeMetric(rand, make)), ...fromBank(rand, 'Lead the unit', '', LEADERS, 2), ...fromBank(rand, 'People and teams', '', PEOPLE, 3), ...fromBank(rand, 'Run the system', '', SYSTEM, 3),
+])

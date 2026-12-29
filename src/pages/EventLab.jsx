@@ -1,21 +1,23 @@
+import { Suspense } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
-import BiotechBench from '../components/labs/BiotechBench.jsx'
-import CprTrainer from '../components/labs/CprTrainer.jsx'
-import { CodeBlue, LinkUp } from '../components/labs/DeckGames.jsx'
-import Diagnosis from '../components/labs/Diagnosis.jsx'
-import EvidenceRoom from '../components/labs/EvidenceRoom.jsx'
-import MathLab from '../components/labs/MathLab.jsx'
-import PictureId from '../components/labs/PictureId.jsx'
-import { JointAngles, OrderOfDraw, Spatter, Triage } from '../components/labs/QuickDrills.jsx'
-import { DebateFloor, ProblemRoom, Spelldown } from '../components/labs/Rooms.jsx'
-import VitalsTrainer from '../components/labs/VitalsTrainer.jsx'
-import WordForge from '../components/labs/WordForge.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { GAMES, trainersFor } from '../data/trainers.js'
+import { lazyPage } from '../lib/lazyPage.js'
 
+// Each trainer loads on its own, so opening Event Lab doesn't download all of them.
+const from = (load, name = 'default') => lazyPage(() => load().then((file) => ({ default: file[name] })))
+const games = () => import('../components/labs/DeckGames.jsx')
+const drills = () => import('../components/labs/QuickDrills.jsx')
+const rooms = () => import('../components/labs/Rooms.jsx')
+const desk = () => import('../components/labs/CaseDesk.jsx')
 const SCREENS = {
-  codeblue: CodeBlue, linkup: LinkUp, bench: BiotechBench, math: MathLab, cpr: CprTrainer, vitals: VitalsTrainer, words: WordForge, evidence: EvidenceRoom, spatter: Spatter,
-  debate: DebateFloor, problem: ProblemRoom, draw: OrderOfDraw, triage: Triage, angles: JointAngles, spelldown: Spelldown, pictures: PictureId, diagnosis: Diagnosis,
+  codeblue: from(games, 'CodeBlue'), linkup: from(games, 'LinkUp'),
+  bench: from(() => import('../components/labs/BiotechBench.jsx')), math: from(() => import('../components/labs/MathLab.jsx')), cpr: from(() => import('../components/labs/CprTrainer.jsx')),
+  vitals: from(() => import('../components/labs/VitalsTrainer.jsx')), words: from(() => import('../components/labs/WordForge.jsx')), evidence: from(() => import('../components/labs/EvidenceRoom.jsx')),
+  pictures: from(() => import('../components/labs/PictureId.jsx')), diagnosis: from(() => import('../components/labs/Diagnosis.jsx')), teeth: from(() => import('../components/labs/ToothChart.jsx')),
+  spatter: from(drills, 'Spatter'), draw: from(drills, 'OrderOfDraw'), triage: from(drills, 'Triage'), angles: from(drills, 'JointAngles'),
+  debate: from(rooms, 'DebateFloor'), problem: from(rooms, 'ProblemRoom'), spelldown: from(rooms, 'Spelldown'),
+  label: from(desk, 'FoodLabelLab'), growth: from(desk, 'GrowthLine'), clock: from(desk, 'SymptomClock'), rulings: from(desk, 'RulingRoom'), records: from(desk, 'DataDesk'), manager: from(desk, 'ManagerDesk'), gaps: from(desk, 'HealthGapLab'),
 }
 
 export default function EventLab() {
@@ -28,7 +30,7 @@ export default function EventLab() {
 
   if (open) {
     const Trainer = SCREENS[openId]
-    return <Page event={event}>{ready ? <Trainer key={openId} onFinish={finish} onExit={() => setParams({})} /> : <p className="st-muted">Loading...</p>}</Page>
+    return <Page event={event}>{ready ? <Suspense fallback={<p className="st-muted">Loading...</p>}><Trainer key={openId} onFinish={finish} onExit={() => setParams({})} /></Suspense> : <p className="st-muted">Loading...</p>}</Page>
   }
   if (!mine.length) return <Navigate to="/dashboard" replace />
   const card = ([id, name, text, icon]) => {

@@ -47,6 +47,6 @@ export function Choices({ options, answer, picked, onPick, show = (option) => op
   )
 }
 
-export function Verdict({ right, children, onNext, label = 'Next' }) {
-  return <div className={`lb-verdict ${right ? 'right' : 'wrong'}`} role="status"><strong>{right ? 'Right!' : 'Not quite.'}</strong> {children}<div className="st-actions"><button type="button" className="btn btn-p" autoFocus onClick={onNext}>{label}</button></div></div>
+export function Verdict({ right, title, children, onNext, label = 'Next' }) {
+  return <div className={`lb-verdict ${right ? 'right' : 'wrong'}`} role="status"><strong>{title || (right ? 'Right!' : 'Not quite.')}</strong> {children}<div className="st-actions"><button type="button" className="btn btn-p" autoFocus onClick={onNext}>{label}</button></div></div>
 }

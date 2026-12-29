@@ -15,6 +15,14 @@ export const TRAINERS = [
   ['angles', 'Joint Angles', 'Read joints like a goniometer', '∠', ['sports-medicine']],
   ['spelldown', 'Spelldown', 'Hear it, spell it, two minutes a word', '✎', ['medical-spelling']],
   ['pictures', 'Picture ID', 'Name real equipment from photos', '▣', ['clinical-laboratory-science', 'pharmacy-science', 'surgical-technologist', 'veterinary-science', 'biomedical-equipment']],
+  ['teeth', 'Tooth Chart', 'Tap, number, and name all 32 teeth', '◡', ['dental-terminology']],
+  ['label', 'Food Label Lab', 'Label math, and meals that fit real conditions', '◍', ['nutrition']],
+  ['growth', 'Growth Line', 'Put milestones in order and name the stage', '⇡', ['human-growth-development']],
+  ['clock', 'Symptom Clock', 'Name the disorder from its signs and how long they last', '◔', ['behavioral-health']],
+  ['rulings', 'Ruling Room', 'Decide privacy calls, lawsuits, and ethics cases', '§', ['medical-law-ethics']],
+  ['records', 'Data Desk', 'Clean messy records and judge a screening test', '⊞', ['health-informatics']],
+  ['manager', 'Manager’s Desk', 'Run hospital numbers, conflicts, and teams', '⌂', ['healthcare-administration']],
+  ['gaps', 'Health Gap Lab', 'Measure gaps between communities and find the cause', '◐', ['world-health-disparities']],
   ['diagnosis', 'Mystery Diagnosis', 'Five clues. Name the disease in as few as you can', '?', ['pathophysiology', 'clinical-nursing', 'nursing-assisting', 'medical-terminology', 'pharmacy-science', 'emergency-medical-technician']],
 ]
 // Two quick games that use an event's own cards.
