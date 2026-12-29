@@ -4,7 +4,7 @@ import { ACTIONS } from '../data/patients.js'
 // { t, vitals, seen: known vitals?, done: Map(action -> time), log, harms, ended }
 export const TIME_LIMIT = 480
 export const ALL_ACTIONS = Object.values(ACTIONS).flat()
-const LIMITS = { hr: [0, 220], sys: [0, 220], dia: [0, 130], rr: [0, 60], spo2: [0, 100], temp: [90, 110], sugar: [0, 500] }
+const LIMITS = { hr: [0, 220], sys: [0, 220], dia: [0, 130], rr: [0, 60], spo2: [0, 100], temp: [80, 110], sugar: [0, 500] }
 const clamp = (key, value) => Math.min(LIMITS[key][1], Math.max(LIMITS[key][0], value))
 
 export const startRun = () => ({ t: 0, vitals: null, done: new Map(), log: [], harms: [], ended: null })

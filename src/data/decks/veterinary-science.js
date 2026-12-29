@@ -105,7 +105,7 @@ export default {
     ['Which dog is most at risk for bloat?', 'Great Dane', ['Chihuahua', 'Beagle', 'Pug'], 'Deep-chested breeds twist their stomachs more often.'],
     ['A dog has been hit by a car and is in pain. What should you do first?', 'Muzzle it if it can breathe well', ['Pick it up by the legs', 'Give it food', 'Give it human pain medicine at once'], 'Even a gentle dog may bite when hurt.'],
     ['Where do compressions go on a round-chested dog lying on its side?', 'Over the widest part of the chest', ['On the hip', 'On the neck', 'Over the soft part of the belly'], 'Push 100 to 120 times a minute.'],
-    ['A short-nosed dog is panting hard and drooling on a hot day. What do you do?', 'Cool it with cool water and go to a vet', ['Cover it with a blanket', 'Use ice baths until it shivers', 'Walk it home'], 'Ice-cold water can narrow vessels and slow cooling.'],
+    ['A short-nosed dog is panting hard and drooling on a hot day. What do you do?', 'Cool it with cool water and go to a vet', ['Cover it with a blanket', 'Use ice baths until it shivers', 'Walk it home'], 'Start cooling right away, before the drive. Short-nosed dogs overheat fast.'],
     ['A dog is having a seizure. What should you do?', 'Move objects away and time it', ['Pour water on it', 'Pin it down', 'Hold its mouth and tongue still'], 'More than 5 minutes is an emergency.'],
   ],
   Surgery: [
