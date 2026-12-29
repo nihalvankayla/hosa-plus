@@ -13,21 +13,29 @@ export function linkPath(link) {
   return typeof page === 'function' ? page(name) : page || `/study?start=${encodeURIComponent(link)}`
 }
 
+// Phases are tied to the competition date. The plan is rebuilt from today each time, so counting
+// weeks from today would keep everyone in the first phase.
+const LATE = 28 // days left when learning turns into testing and rehearsing
+const LAST = 7
+export const phasesFor = (isProject) => (isProject ? ['Build', 'Rehearse', 'Final review'] : ['Learn', 'Strengthen', 'Final review'])
+export const phaseAt = (daysLeft) => (daysLeft > LATE ? 0 : daysLeft > LAST ? 1 : 2)
+
 // Week-by-week plan from today to competition, built from the student's real progress.
 export function buildWeeks(today, { topics, runs, checks }, skills, project = null, isReading = false) {
   const daysLeft = Math.max(0, daysBetween(today, COMPETITION.start))
   const count = Math.ceil(daysLeft / 7)
   const range = (i) => ({ start: addDays(today, i * 7), end: addDays(today, Math.min(daysLeft, (i + 1) * 7) - 1) })
+  const phaseOf = (i) => (i === count - 1 ? 2 : Math.min(1, phaseAt(daysLeft - i * 7)))
   if (project) {
     // Build first, then rehearse more and more as competition gets close.
     const tools = project.tabs.filter(([id]) => !['talk', 'check'].includes(id))
     const talks = project.tabs.find(([id]) => id === 'talk')
     return Array.from({ length: count }, (_, i) => {
-      const isLate = i >= count * 0.6
+      const isLate = phaseOf(i) > 0
       const [tool, name] = isLate ? project.tabs.at(-1) : tools[i % tools.length] || talks
       return {
         ...range(i),
-        phase: i === count - 1 ? 'Final review' : isLate ? 'Rehearse' : 'Build',
+        phase: phasesFor(true)[phaseOf(i)],
         tasks: [
           { title: `${project.name}: ${name}`, link: `project:${tool}`, on: 1 },
           talks && { title: 'Rehearse with your notecards', link: 'project:talk', on: isLate ? 2 : 4 },
@@ -44,12 +52,12 @@ export function buildWeeks(today, { topics, runs, checks }, skills, project = nu
   return Array.from({ length: count }, (_, i) => {
     const topic = weakestFirst[i % weakestFirst.length]?.name
     const isLast = i === count - 1
-    const isLearning = i < Math.ceil(count * 0.6)
+    const isLearning = phaseOf(i) === 0
     const picks = byNeed.length ? [...new Set([byNeed[(i * 2) % byNeed.length], byNeed[(i * 2 + 1) % byNeed.length]])] : []
 
     return {
       ...range(i),
-      phase: isLast ? 'Final review' : isLearning ? 'Learn' : 'Strengthen',
+      phase: phasesFor(false)[phaseOf(i)],
       tasks: [
         isReading && !isLast && { title: 'Read today\'s pages', link: 'books', daily: true, text: 'Read your daily pages from the Reading Tracker. All 50 questions come from the books.' },
         { title: 'Study session', link: 'session', daily: true, text: isLast ? "Do today's session every day. Every card comes back once this week." : "Do today's session at least 5 days this week." },

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { COMPETITION } from '../src/lib/competition.js'
 import { addDays, applyAnswer, makeTest, mergeLogs } from '../src/lib/studyEngine.js'
+import { buildWeeks } from '../src/lib/studyPlan.js'
 
 test('dates cross months and years', () => {
   assert.equal(addDays('2026-12-31', 1), '2027-01-01')
@@ -38,4 +40,18 @@ test('practice tests start with unseen questions and keep the topic mix', () => 
   assert.ok(questions.every((card) => !progress[card.id]), 'all unseen while there are enough')
   assert.equal(new Set(makeTest(cards, event, 80, false, progress).questions).size, 80)
   assert.ok(makeTest(cards, { minutes: 60 }, 30, false, progress).questions.every((card) => !progress[card.id]))
+})
+
+test('the plan moves from learning to testing as competition gets close', () => {
+  const stats = { topics: [{ name: 'A', mastery: 10 }], runs: [], checks: {} }
+  const project = { name: 'Builder', tabs: [['log', 'Log'], ['build', 'Pages'], ['talk', 'Talk'], ['check', 'Check']] }
+  const first = (daysLeft, kind) => buildWeeks(addDays(COMPETITION.start, -daysLeft), stats, [], kind)[0]
+  assert.deepEqual([66, 35, 28, 14, 7, 1].map((days) => first(days).phase), ['Learn', 'Learn', 'Strengthen', 'Strengthen', 'Final review', 'Final review'])
+  assert.deepEqual([66, 28, 5].map((days) => first(days, project).phase), ['Build', 'Rehearse', 'Final review'])
+  assert.ok(first(20).tasks.some((task) => task.link === 'fulltest'))
+  assert.ok(first(50).tasks.some((task) => task.link === 'test'))
+  const phases = buildWeeks(addDays(COMPETITION.start, -66), stats, []).map((week) => week.phase)
+  assert.deepEqual([...new Set(phases)], ['Learn', 'Strengthen', 'Final review'])
+  assert.equal(phases.filter((phase) => phase === 'Final review').length, 1)
+  assert.deepEqual(buildWeeks(COMPETITION.start, stats, []), [])
 })

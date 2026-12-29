@@ -2872,3 +2872,50 @@ button.topic-chip:hover {
 }
 
 .dash5-event-control strong { color:white; font-size:15px; font-weight:600; }
+
+/* Home page: sizes people can read, and the most useful card first on phones. */
+.ph-eye { font-size: 11px; letter-spacing: .14em; }
+.dash5-date-sub { color: rgba(255, 255, 255, .72); font-size: 12px; letter-spacing: 0; }
+.dash5-event-control span { color: rgba(255, 255, 255, .72); font-size: 11.5px; }
+.dash5-stat-lbl { color: rgba(255, 255, 255, .78); font-size: 11px; letter-spacing: .06em; }
+.dash5-stat-delta { font-size: 11.5px; }
+.ai-qchip { min-height: 34px; padding: 6px 14px; font: 500 13px var(--font); }
+.ctag { font-size: 11px; letter-spacing: .02em; }
+.ai-action-chip { padding: 7px 13px; margin: 3px 4px 0 0; font: 500 12.5px var(--font); }
+.insight-label { font: 600 11.5px var(--mono); letter-spacing: .08em; }
+.insight-k { font-size: 11px; letter-spacing: .05em; }
+.insight-item { font-size: 13px; }
+.cd2-eyebrow { color: rgba(255, 255, 255, .78); font-size: 11px; letter-spacing: .1em; }
+.cert-node { width: 24px; height: 24px; font-size: 11px; }
+.cd2 .cert-lbl { color: rgba(255, 255, 255, .72); font-size: 11px; }
+.quick-launch-label, .dash5-ql-sub { color: var(--t2); font: 400 12px/1.4 var(--font); }
+.radar-legend-pct { font-size: 12.5px; }
+.radar-legend-num { display: grid; flex: 0 0 22px; place-items: center; height: 22px; border-radius: 50%; background: var(--teal); color: white; font: 600 12px var(--mono); }
+.radar-legend-num.critical { background: var(--maroon); } .radar-legend-num.warn { background: #b45309; } .radar-legend-num.healthy { background: #047857; }
+.radar-legend-pct.neutral { color: var(--t2); } .radar-legend-pct.warn { color: #b45309; }
+.radar-dashboard .radar-axis-label { font: 600 19px var(--mono); } .radar-dashboard .radar-axis-label.neutral { fill: var(--teal); }
+.dash5-topics { display: grid; gap: 11px; margin: 4px 0 0; padding: 0; list-style: none; }
+.dash5-topics div { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; } .dash5-topics b { color: var(--navy); font: 600 12.5px var(--mono); white-space: nowrap; }
+.dash5-topics i { display: block; height: 6px; margin-top: 5px; border-radius: 9px; background: linear-gradient(90deg, var(--navy), var(--teal)); }
+.dash5-topics-note { margin: 14px 0 0; color: var(--t2); font-size: 12.5px; line-height: 1.5; }
+.dash5-radar-card { overflow: auto !important; }
+.dash5-quote-text { color: white; font-size: 13.5px; font-style: normal; }
+.dash5-quote-attr { margin: 0 0 3px; color: rgba(255, 255, 255, .72); font: 600 11px var(--mono); letter-spacing: .04em; }
+.dash5-quote-badge { color: rgba(255, 255, 255, .85); font: 500 12px var(--font); letter-spacing: 0; text-decoration: none; text-transform: none; }
+@media (max-width: 900px) { .dash5-mid > :nth-child(2) { order: -2; } .dash5-mid > :nth-child(3) { order: -1; } }
+.season-track { display: grid; grid-template-columns: repeat(4, 1fr); margin: 14px 0 2px; padding: 0; list-style: none; }
+.season-track li { position: relative; display: grid; justify-items: center; gap: 6px; color: rgba(255, 255, 255, .72); font-size: 11px; }
+.season-track li::before { content: ''; position: absolute; top: 12px; left: -50%; width: 100%; height: 2px; background: rgba(255, 255, 255, .25); }
+.season-track li:first-child::before { display: none; }
+.season-track b { position: relative; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #3c6d8d; color: white; font: 600 12px var(--mono); }
+.season-track .now { color: white; font-weight: 700; } .season-track .now b { background: white; color: var(--navy); box-shadow: 0 0 0 4px rgba(255, 255, 255, .25); } .season-track .done b { background: #047857; }
+
+/* Sidebar */
+#sidebar .sb-sub { color: rgba(255, 255, 255, .66) !important; font-size: 11px !important; }
+#sidebar .sb-grp { color: rgba(255, 255, 255, .66) !important; font-size: 11px !important; letter-spacing: .12em !important; }
+#sidebar .ni-badge { min-width: 20px; padding: 2px 6px; font-size: 11px; text-align: center; }
+#sidebar .ni-ico { width: 18px; color: rgba(255, 255, 255, .72) !important; font-size: 13px; }
+#sidebar .sb-av { font-size: 12px; } #sidebar .sb-ur { color: rgba(255, 255, 255, .72) !important; font-size: 11.5px !important; }
+#sidebar .sb-chip, #sidebar .sb-logout-btn { width: max-content; max-width: none; overflow: visible; font-size: 11px; letter-spacing: 0; }
+.ai-cmd-kbd { color: var(--t2); font-size: 11px; }
+#sidebar .sb-foot { flex-wrap: wrap; } #sidebar .sb-chips { flex: 1 0 100%; gap: 6px; margin: 2px 0 0; }

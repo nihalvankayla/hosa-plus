@@ -57,14 +57,14 @@ function Sidebar({ open = false }) {
         <div className="sb-foot-text">
           <NavLink className="sb-un sb-account" to="/account" title="My account">{displayName}</NavLink>
           <div className="sb-ur">{event.name}</div>
-          <div className="sb-chips">
-            <span className="sb-chip states-chip">{getCompetitionCountdown().chip}</span>
-            <span className="sb-chip">STREAK {stats.streak}</span>
-          </div>
         </div>
         <button type="button" className="sb-logout-btn" onClick={signOut}>
           Log out
         </button>
+        <div className="sb-chips">
+          <span className="sb-chip">{getCompetitionCountdown().chip}</span>
+          <span className="sb-chip">STREAK {stats.streak}</span>
+        </div>
       </div>
     </nav>
   )
