@@ -7,10 +7,12 @@ import { useStudy } from '../contexts/StudyContext.jsx'
 import { describeEvent } from '../data/events.js'
 import { cleanQuestions, parseList } from '../lib/aiJson.js'
 import { askGemini, getAiErrorMessage } from '../lib/gemini.js'
+import { makeMathTest } from '../lib/labs/mathTest.js'
 import { clearTest, readTest, writeTest } from '../lib/savedTest.js'
 import { dayKey, makeTest, shuffle, testSize } from '../lib/studyEngine.js'
 
 const QUESTION_COUNT = 10
+const MATH_COUNT = 50
 const MIN_QUESTIONS = 6 // a slightly short test is better than wasting one of the day's AI questions
 
 export default function Testing() {
@@ -28,6 +30,8 @@ export default function Testing() {
   const canReplace = () => !paused || window.confirm('You have a test in progress. Start a new one and throw that one away?')
   const start = (count, timed) => { if (canReplace()) setTest({ id: Date.now(), ...makeTest(cards, event, count, timed, progress) }) }
   const startAi = (questions) => { if (canReplace()) setTest({ id: Date.now(), kind: 'ai', questions: questions.map(toCard), seconds: null }) }
+  const startMath = () => { if (canReplace()) setTest({ id: Date.now(), kind: 'math', questions: makeMathTest(MATH_COUNT), seconds: event.minutes * 60 }) }
+  const isMade = test?.kind === 'ai' || test?.kind === 'math' // not cards in the deck, so they only count as a test score
   const keep = (draft) => { if (draft) writeTest(user.id, event.id, { ...draft, kind: test.kind }); else clearTest(user.id, event.id) }
   const close = () => { flush(); setTest(null); setPaused(readTest(user.id, event.id)) }
 
@@ -58,9 +62,8 @@ export default function Testing() {
   if (test) {
     return (
       <Page event={event}>
-        <PracticeTest key={test.id} title={test.kind === 'ai' ? 'AI challenge test' : test.retry ? 'Second try' : 'Practice test'} cards={test.questions} pool={cards} seconds={test.seconds} resume={test.resume}
-          // AI questions aren't cards in the deck, so they only count as a test score.
-          onAnswer={test.kind === 'ai' ? undefined : recordAnswer}
+        <PracticeTest key={test.id} title={test.retry ? 'Second try' : test.kind === 'ai' ? 'AI challenge test' : test.kind === 'math' ? 'All-new math test' : 'Practice test'} cards={test.questions} pool={cards} seconds={test.seconds} resume={test.resume}
+          onAnswer={isMade ? undefined : recordAnswer}
           // A second try at missed questions is practice, so it doesn't change the score chart.
           onSave={test.retry ? undefined : keep}
           onFinish={(score, total) => { if (!test.retry) recordTest(score, total, test.kind) }}
@@ -90,6 +93,13 @@ export default function Testing() {
           <p className="st-muted">{size} questions at the same pace as the real test{event.plan ? ', with the same topic mix' : ''}.</p>
           <button type="button" className="btn btn-p" onClick={() => start(size, true)}>Start full test</button>
         </section>
+        {event.id === 'medical-math' && (
+          <section className="st-panel">
+            <h3>All-new math test</h3>
+            <p className="st-muted">{MATH_COUNT} problems nobody has seen before, in {event.minutes} minutes. Take as many as you want. The numbers change every time.</p>
+            <button type="button" className="btn btn-p" onClick={startMath}>Start a new one</button>
+          </section>
+        )}
         <section className="st-panel">
           <h3>AI challenge test</h3>
           <p className="st-muted">{todaysAi ? 'Today\'s test is ready. You can take it again for free.' : '10 harder, brand-new questions once a day. Uses 1 of your 5 daily AI questions.'}</p>
@@ -112,7 +122,7 @@ function Page({ event, children }) {
 }
 
 const percent = (test) => Math.round((test.score / test.total) * 100)
-const typeOf = (test) => (test.kind === 'ai' ? 'AI challenge' : test.total > 10 ? 'Full test' : 'Quick test')
+const typeOf = (test) => (test.kind === 'ai' ? 'AI challenge' : test.kind === 'math' ? 'New math test' : test.total > 10 ? 'Full test' : 'Quick test')
 
 function Scores({ tests }) {
   if (!tests.length) return <section className="st-panel"><h3>Your scores</h3><p className="st-muted">Finish a test and your scores will show up here.</p></section>

@@ -4,6 +4,7 @@ import { createPushDetector, rateOf, summarize, zoneOf } from '../src/lib/labs/c
 import { drawOrder, makeAngle, makeCasualty, makeDraw, makeSpatter, TUBES } from '../src/lib/labs/drills.js'
 import { distance, LADDER, makeGel, makeTransfer, rightPipette, windowDigits } from '../src/lib/labs/gel.js'
 import { checkAnswer, makeProblem, MATH_TYPES } from '../src/lib/labs/math.js'
+import { makeMathTest } from '../src/lib/labs/mathTest.js'
 import { seeded } from '../src/lib/labs/random.js'
 import { canHear, checkPressure, makePressure, makePulse, readingName } from '../src/lib/labs/vitals.js'
 import { makeBuild, makeDecode, meaningOf, partKind, TERMS } from '../src/lib/labs/words.js'
@@ -93,5 +94,21 @@ test('quick drills', () => {
     assert.ok(angle.degrees > 0 && angle.degrees <= angle.max)
     const drop = makeSpatter(rand)
     assert.ok(drop.width <= drop.length && drop.answer > 0 && drop.answer < 90)
+  }
+})
+test('all-new math tests keep the real mix and never repeat a choice', () => {
+  const rand = seeded(21)
+  for (let i = 0; i < 40; i += 1) {
+    const cards = makeMathTest(50, rand)
+    assert.equal(cards.length, 50)
+    assert.equal(new Set(cards.map((card) => card.term)).size, 50)
+    const count = (topic) => cards.filter((card) => card.topic === topic).length
+    assert.ok(count('Dosages & IV') >= 18 && count('Measurement & Conversion') >= 15 && count('Dilutions & Concentrations') >= 15)
+    cards.forEach((card) => {
+      const options = [card.definition, ...card.wrong]
+      assert.ok(options.length === 4 && new Set(options).size === 4, `${card.term} ${options}`)
+      assert.ok(options.every((option) => /^[\d,.]+/.test(option) && !/^0 |^0$|NaN|-/.test(option)), `${card.term} ${options}`)
+      assert.ok(card.why)
+    })
   }
 })

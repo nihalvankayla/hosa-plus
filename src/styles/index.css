@@ -2919,3 +2919,4 @@ button.topic-chip:hover {
 #sidebar .sb-chip, #sidebar .sb-logout-btn { width: max-content; max-width: none; overflow: visible; font-size: 11px; letter-spacing: 0; }
 .ai-cmd-kbd { color: var(--t2); font-size: 11px; }
 #sidebar .sb-foot { flex-wrap: wrap; } #sidebar .sb-chips { flex: 1 0 100%; gap: 6px; margin: 2px 0 0; }
+#sidebar .sb-foot { position: sticky; bottom: 0; z-index: 1; flex-shrink: 0; background: #06395a; }
