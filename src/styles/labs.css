@@ -172,4 +172,8 @@
 .tc-tooth.lit rect { fill: #fbbf24; stroke: #92400e; } .tc-tooth.right rect { fill: #6ee7b7; stroke: #047857; } .tc-tooth.wrong rect { fill: #fca5a5; stroke: #ae0000; }
 .tc-card strong { font-size: 26px; } .tc-card > p { margin: 4px 0 12px; font-size: 18px; } .tc-card .st-muted { font-size: 14px; }
 .tc-card dl { margin: 0 0 12px; } .tc-card dl div { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px solid var(--navy-border); } .tc-card dd { margin: 0; font-weight: 600; }
-@media (max-width: 700px) { .tc-learn, .tc-ask { grid-template-columns: 1fr; } .tc-ask .tc-mouth { max-width: 330px; } }
+@media (max-width: 700px) {
+  .tc-learn, .tc-ask { grid-template-columns: 1fr; } .tc-ask .tc-mouth { max-width: 330px; }
+  .cd-order button { grid-template-columns: 34px 1fr; } .cd-order small { grid-column: 2; text-align: left; }
+  .cd-spot th { padding: 6px 3px; font-size: 11px; } .cd-spot button { padding: 4px 3px; font-size: 12px; }
+}

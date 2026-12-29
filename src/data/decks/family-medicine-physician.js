@@ -22,7 +22,7 @@ export default {
   'Interviews & Rules': [
     ['How many interviews are required, at minimum?', 'Two', ['One', 'Three', 'Five'], 'At least one must be with a family physician.'],
     ['Can both interviews be with medical students?', 'No', ['Yes', 'Only online', 'Only with permission'], 'The second may be a student or another family physician.'],
-    ['Which question is most likely to bring out a strong story?', 'Tell me about a patient you will never forget', ['Do you like your job?', 'What is your salary?', 'What time do you start?'], 'Open questions invite stories.'],
+    ['Which question is most likely to bring out a strong story?', 'Tell me about a patient you will never forget', ['Do you like your job?', 'What is your salary?', 'What time do you start work, and when do you finish?'], 'Open questions invite stories.'],
     ['What happens if the Interview Verification Form is not uploaded on time?', 'A 15-point deduction', ['Nothing', 'Disqualification from HOSA', 'A 1-point deduction'], 'Do it as soon as interviews are set.'],
     ['How long is the presentation?', 'Up to 10 minutes', ['3 minutes', '5 minutes', '20 minutes'], 'It must be delivered live to your peers too.'],
   ],

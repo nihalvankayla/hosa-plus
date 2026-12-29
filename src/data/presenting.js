@@ -1,8 +1,8 @@
 // Shared by every event that is presented to judges.
 export const PRESENTING_CARDS = [
   ['About how many words fill a 5-minute speech at a natural pace?', '650 to 700', ['300 to 350', '1,000 to 1,100', '1,500 or more'], 'Most people speak 130 to 140 words a minute.'],
-  ['What does a judge usually see first in your delivery?', 'Posture, eye contact, and confidence', ['Your references', 'Your font choice', 'Your closing'], 'Walk in, pause, smile, then begin.'],
-  ['Which opening works best?', 'A short story, surprising fact, or question', ['"Um, so our topic is..."', 'A list of team names only', 'An apology for being nervous'], 'Earn attention first, then introduce yourselves.'],
+  ['What does a judge usually see first in your delivery?', 'Posture, eye contact, and confidence', ['Your references', 'Your font choice', 'The last line of your closing statement'], 'Walk in, pause, smile, then begin.'],
+  ['Which opening works best?', 'A short story, surprising fact, or question', ['"Um, so our topic is..."', 'A list of team names only', 'An apology for being new at presenting'], 'Earn attention first, then introduce yourselves.'],
   ['What should you do instead of saying "um"?', 'Pause silently', ['Speak faster', 'Look at the floor', 'Repeat the last word'], 'A pause sounds confident and gives you time to think.'],
   ['Signpost', 'A phrase such as "our second reason is" that tells listeners where you are'],
   ['Call to action', 'The specific thing you ask the audience to do next'],

@@ -16,7 +16,7 @@ export default {
     ['Pathos', 'Persuasion through emotion'],
     ['Logos', 'Persuasion through reasons and evidence'],
     ['Imagery', 'Words that help listeners see, hear, or feel a scene'],
-    ['Which line shows instead of tells?', 'Her hands shook as she dialed the clinic a fourth time', ['She was very worried', 'It was a bad situation', 'She felt many emotions'], 'Specific details create emotion.'],
+    ['Which line shows instead of tells?', 'Her hands shook as she dialed the clinic a fourth time', ['She felt many emotions', 'It was a bad situation', 'She was extremely worried and felt many strong emotions'], 'Specific details create emotion.'],
   ],
   'Event Rules': [
     ['What is the 2026-27 speech topic?', 'Redefine the Standard', ['Beyond All Limits', 'Lead with Purpose', 'The Future of Health'], 'It matches the HOSA theme.'],

@@ -8,8 +8,8 @@ export default {
     ['Fair balance', 'The rule that drug ads must present risks along with benefits'],
     ['Off-label use', 'Prescribing a drug for something the FDA has not approved it for'],
     ['Generic drug', 'A lower-cost copy with the same active ingredient as a brand-name medicine'],
-    ['Which is an argument FOR drug ads?', 'They can prompt people to ask about untreated conditions', ['They raise demand for costly brands', 'They shorten visits', 'They confuse patients'], 'Support it with a study.'],
-    ['Which is an argument AGAINST drug ads?', 'They may increase requests for expensive drugs that are not needed', ['They teach people about symptoms', 'They reduce stigma', 'They support free speech'], 'Support it with a study.'],
+    ['Which is an argument FOR drug ads?', 'They can prompt people to ask about untreated conditions', ['They confuse patients', 'They shorten visits', 'They lead patients to ask for costly brand-name drugs'], 'Support it with a study.'],
+    ['Which is an argument AGAINST drug ads?', 'They may increase requests for expensive drugs that are not needed', ['They support free speech', 'They reduce stigma', 'They can teach people about symptoms they have been ignoring'], 'Support it with a study.'],
     ['Commercial speech', 'Advertising, which has some First Amendment protection in the US'],
   ],
   'Building the Argument': [

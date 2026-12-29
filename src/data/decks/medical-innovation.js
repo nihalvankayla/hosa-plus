@@ -19,7 +19,7 @@ export default {
   'Making the Case': [
     ['Cost-effectiveness', 'Health gained compared with money spent'],
     ['Stakeholder', 'Anyone affected by a product, such as patients, nurses, or hospitals'],
-    ['Which claim is strongest?', 'It costs $12 to make and could prevent a $40,000 hospital stay', ['It is cheap', 'It will save lots of money', 'Hospitals will love it'], 'Numbers with a source beat adjectives.'],
+    ['Which claim is strongest?', 'It costs $12 to make and could prevent a $40,000 hospital stay', ['Hospitals will love it', 'It will save lots of money', 'It is very cheap to make, and hospitals everywhere will love using it'], 'Numbers with a source beat adjectives.'],
     ['Limitation', 'A weakness you admit openly and plan to fix'],
   ],
   'Event Rules': [

@@ -9,7 +9,7 @@ export default {
     ['Quantitative data', 'Numbers and measurements'],
     ['Convenience sample', 'People who are easy to reach, which can bias results'],
     ['Informed consent', 'Permission from participants after they know the purpose and risks'],
-    ['Which is the best research question?', 'How does weekly sleep relate to stress among 9th graders at our school?', ['Is sleep good?', 'What is stress?', 'Why do teens exist?'], 'It names a group and something you can measure.'],
+    ['Which is the best research question?', 'How does weekly sleep relate to stress among 9th graders at our school?', ['Is sleep good?', 'What is stress?', 'Why do so many teenagers have trouble with sleep, stress, and school?'], 'It names a group and something you can measure.'],
   ],
   'Reading Your Results': [
     ['Mean', 'The average'],

@@ -2,9 +2,9 @@ import { PRESENTING_CARDS } from '../presenting.js'
 export default {
   'Display Rules': [
     ['How big can the tri-fold board be?', '36 by 48 inches', ['24 by 36 inches', '48 by 72 inches', 'Any size'], 'It must stand on a table by itself.'],
-    ['What are the maximum dimensions of the whole table exhibit?', '48 wide, 24 deep, 36 high (inches)', ['60 wide, 30 deep, 48 high', '36 wide, 36 deep, 36 high', 'There is no limit'], 'Models and props count too.'],
+    ['What are the maximum dimensions of the whole table exhibit?', '48 wide, 24 deep, 36 high (inches)', ['There is no limit', '36 wide, 36 deep, 36 high', '36 wide, 36 deep, 48 high (inches)'], 'Models and props count too.'],
     ['Can the display use batteries or electricity?', 'No', ['Yes, batteries only', 'Yes, both', 'Only for lights'], 'That includes solar power and tablets.'],
-    ['Which item is NOT allowed on the display?', 'A capped syringe with a needle', ['A brochure', 'A plastic heart model', 'A photo'], 'No sharps, even capped.'],
+    ['Which item is NOT allowed on the display?', 'A capped syringe with a needle', ['A brochure', 'A plastic heart model', 'A framed photo of a syringe'], 'No sharps, even capped.'],
     ['How many slides can the digital outline have, not counting references?', '16', ['8', '12', '25'], 'Each section has its own limit too.'],
     ['Which is NOT a health career for this event?', 'Firefighter', ['Radiologic technologist', 'Dietitian', 'Audiologist'], 'Pick a clear health career.'],
   ],
@@ -22,7 +22,7 @@ export default {
     ['Visual hierarchy', 'Using size and placement to show what matters most'],
     ['Contrast', 'A strong difference between text and background color'],
     ['Focal point', 'The part of a board that draws the eye first'],
-    ['Which text is easiest to read from 3 feet away?', 'Short phrases in large, dark letters on a light background', ['Paragraphs in script font', 'Yellow text on white', 'Small text in capitals'], 'Test it by stepping back.'],
+    ['Which text is easiest to read from 3 feet away?', 'Short phrases in large, dark letters on a light background', ['Small text in capitals', 'Yellow text on white', 'Several short paragraphs in a script font on bright yellow'], 'Test it by stepping back.'],
     ['APA style', 'The citation format HOSA prefers for references'],
   ],
   Presenting: PRESENTING_CARDS,
