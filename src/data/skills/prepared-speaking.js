@@ -9,6 +9,16 @@ export default [
     ['Which line is your strongest, and why?', 'Say it aloud, then slow down there in your speech.'],
     ['What would someone who disagrees say?', 'Answer it kindly in two sentences.'],
     ['What part are you least sure of?', 'Practice that part three times in a row.'],
+    ['How did you choose your opening?', 'Say what you wanted the audience to feel, and what you tried first.'],
+    ['Where did your facts come from?', 'Name the source and year for your biggest number.'],
+    ['How did you practice?', 'Give the number of times, who listened, and one thing they changed.'],
+    ['How would you give this speech to children?', 'Change the examples and length, not the message.'],
+    ['What did you cut?', 'Name a part you liked but removed, and why the speech is better for it.'],
+    ['How does your speech connect to HOSA?', 'Tie it to a value such as service or leadership with a real example.'],
+    ['What’s the hardest question someone could ask you?', 'Say it, then answer it calmly in two sentences.'],
+    ['What do you do if you forget a line?', 'Pause, breathe, go to your next key point. No one knows your script but you.'],
+    ['Who inspired this speech?', 'One person, one moment, in under 30 seconds.'],
+    ['How will you live this message yourself?', 'Name one thing you already do or will start this week.'],
   ]),
 ]
 export const rubrics = [

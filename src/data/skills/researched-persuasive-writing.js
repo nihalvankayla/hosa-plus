@@ -8,6 +8,16 @@ export default [
     ['Would a middle ground work?', 'For example, stricter rules on risks or a delay for new drugs. Say if you would accept it.'],
     ['Who is affected most by this issue?', 'Pick one group and give a specific example.'],
     ['What should lawmakers do next?', 'One clear action.'],
+    ['Why did you pick this side?', 'Say what you believed before your research and what moved you.'],
+    ['Did anything you read change your mind?', 'An honest “partly” sounds more trustworthy than “no.” Name the source.'],
+    ['How do you know your sources are fair?', 'Say who wrote each one, who paid for it, and how recent it is.'],
+    ['What would happen if your side won tomorrow?', 'Give one good result and one cost. Say why it’s still worth it.'],
+    ['Isn’t this just a free speech issue?', 'Show you understand the point, then explain where limits already exist, or why they shouldn’t.'],
+    ['What evidence would change your mind?', 'Naming it shows you argue from facts and not only feelings.'],
+    ['Which of your three reasons is weakest?', 'Admit it, then say why it still belongs in the argument.'],
+    ['How would you explain this to a 10-year-old?', 'Two short sentences, with no jargon.'],
+    ['How does this issue affect patients with less money?', 'Think about cost, access to a doctor, and which drugs get advertised.'],
+    ['What did you leave out because of the page limit?', 'Name one good point and why it didn’t make the cut.'],
   ]),
 ]
 export const rubrics = [

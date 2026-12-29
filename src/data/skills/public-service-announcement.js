@@ -8,6 +8,16 @@ export default [
     ['What did you change while editing?', 'One cut or change and what it improved.'],
     ['Is Alzheimer\'s a normal part of aging?', 'No. Age raises the risk, but it is a disease.'],
     ['Do you have permission for everything in the video?', 'Music, images, logos, and people.'],
+    ['Why does your PSA start the way it does?', 'Explain what you wanted people to feel in the first three seconds.'],
+    ['How does sleep protect the brain?', 'During sleep, the brain stores memories and clears waste. Teens need 8 to 10 hours.'],
+    ['How does exercise help the brain?', 'It raises blood flow and supports the growth of brain connections.'],
+    ['Which shot was hardest to get?', 'Tell the story in 20 seconds, and what you’d do next time.'],
+    ['Who wrote the script, and how did it change?', 'Mention a line you cut and why.'],
+    ['How many people saw it, and how do you know?', 'Give numbers for each place, from sign-in sheets or app insights.'],
+    ['What did viewers say?', 'Share one comment that praised it and one that made you think.'],
+    ['Why did you choose that music?', 'Say where it came from, that you had permission, and the mood it sets.'],
+    ['How did you show the pillars without listing them?', 'Point to one shot and what it shows.'],
+    ['If you had 60 seconds, what would you add?', 'Pick one thing. It shows you know what matters most.'],
   ]),
 ]
 export const rubrics = [

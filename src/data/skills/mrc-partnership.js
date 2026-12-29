@@ -8,6 +8,16 @@ export default [
     ['What did your members learn?', 'Name one skill and where it was used.'],
     ['How did you keep in contact with your unit?', 'How often, with whom, and who planned.'],
     ['Will the partnership continue?', 'Give the next activity or date.'],
+    ['How did you first contact your MRC unit?', 'Name the person, how you reached them, and what you asked for.'],
+    ['Which impact category does your main activity fit, and why?', 'Use the official name, then tie one detail from the activity to it.'],
+    ['How many hours did your team give?', 'Give the total and how you tracked it. Split it by activity if you can.'],
+    ['What did the MRC leader say about working with you?', 'Share a real comment, and say who said it.'],
+    ['What went wrong, and how did both groups fix it?', 'Pick a real problem, such as a canceled date. Focus on how you solved it together.'],
+    ['Who in the community was helped the most?', 'Describe one group and what they can do now that they couldn’t before.'],
+    ['How would your work help in a real emergency?', 'Connect one skill or supply to one kind of disaster in your area.'],
+    ['What training did you get from the MRC?', 'Name it, say who taught it, and give one thing you can now do.'],
+    ['How did you include your whole chapter?', 'Give the number of members and two ways they took part.'],
+    ['Which idea was most your own?', 'Tell the story of who thought of it and why no one had done it before.'],
   ]),
 ]
 export const rubrics = [

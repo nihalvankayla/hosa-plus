@@ -8,6 +8,16 @@ export default [
     ['Which result surprised you?', 'Give the number and a possible reason.'],
     ['How did you protect participants?', 'Consent, no names, and safe storage.'],
     ['If you had six more months, what would you do?', 'A larger or more random sample, or a follow-up question.'],
+    ['What was your hypothesis?', 'Say what you expected, why, and whether you were right.'],
+    ['How many people did you ask, and is that enough?', 'Give the number and what share of the group it is. Be honest about its limits.'],
+    ['How did you write your questions so they weren’t leading?', 'Read one question aloud, and explain a word you changed.'],
+    ['Why did you pick that kind of chart?', 'Bars compare groups, lines show time, and scatter plots show two measurements together.'],
+    ['What might have made people answer untruthfully?', 'Think about embarrassing topics, names on surveys, or friends watching.'],
+    ['Do your results agree with other studies?', 'Name one study and say how yours is alike or different.'],
+    ['What would you change about your survey?', 'Pick one question that confused people, and say how you’d fix it.'],
+    ['Who should use these results?', 'Name a person or office, and one thing they could do on Monday.'],
+    ['What does this chart say in one sentence?', 'Start with the finding, not the axis labels.'],
+    ['How did you handle answers that didn’t make sense?', 'Explain your rule, such as leaving out blank surveys, and how many it affected.'],
   ]),
 ]
 export const rubrics = [

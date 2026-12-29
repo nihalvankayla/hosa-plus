@@ -8,6 +8,16 @@ export default [
     ['What did testing change?', 'Before, what a tester did, and after.'],
     ['How much would it cost to make?', 'List main materials and a total. Say it is an estimate.'],
     ['What would you need to do before selling it?', 'More testing, a patent search, and FDA review if it is a medical device.'],
+    ['How do you know this problem is real?', 'Give a number with a source, plus one person or story behind it.'],
+    ['How do you know no one has made this?', 'Say where you searched, such as patents and stores, and what came closest.'],
+    ['How would you keep a patient’s information safe?', 'If it collects data, say where it goes, who sees it, and how it’s protected. If it doesn’t, say so.'],
+    ['How long would training take?', 'Name who needs it, how long it takes, and what mistake it prevents.'],
+    ['Who might be left out by this design?', 'Think about cost, language, vision, hearing, and internet access. Say what you’d change.'],
+    ['What part is hardest to build?', 'Name it honestly, and who you’d ask for help.'],
+    ['Would insurance cover it?', 'Say who’d likely pay, and why it saves them money.'],
+    ['What did the first version look like?', 'Tell what was wrong with it. Judges like to see improvement.'],
+    ['How would you test it on people safely?', 'Mention a small trial, consent, and what you’d measure.'],
+    ['What would make a hospital say no?', 'Give the real reason, such as cost or cleaning, and your answer to it.'],
   ]),
 ]
 export const rubrics = [

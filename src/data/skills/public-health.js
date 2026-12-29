@@ -8,6 +8,16 @@ export default [
     ['What makes a source trustworthy?', 'Expertise, evidence, a recent date, and nothing to sell.'],
     ['Why did you choose this format?', 'Connect it to your audience\'s age and interests.'],
     ['What would you say to a relative who shares a myth?', 'Listen, ask where they saw it, and share a good source kindly.'],
+    ['What’s the difference between misinformation and disinformation?', 'Misinformation is false but shared by mistake. Disinformation is spread on purpose.'],
+    ['How did you check your own facts?', 'Name two trusted sources and how you compared them.'],
+    ['What did your audience learn, and how do you know?', 'Give before-and-after answers to the same question.'],
+    ['Which part got the biggest reaction?', 'Describe the moment and why you think it worked.'],
+    ['How would you change the show for older adults?', 'Adjust examples, pace, and where you’d perform. Older adults see different myths.'],
+    ['How do you correct a myth without spreading it?', 'Start with the fact, mention the myth once, then repeat the fact.'],
+    ['Why do false stories spread faster than true ones?', 'They’re often surprising and emotional, and people share before checking.'],
+    ['What role did each person play?', 'Let each person answer in one line, on stage and behind the scenes.'],
+    ['What would you say to someone who distrusts doctors?', 'Listen first, and respect real reasons for distrust. Then share a source they might trust.'],
+    ['What’s the one thing you hope we remember?', 'Say it in the same words as your closing line.'],
   ]),
 ]
 export const rubrics = [

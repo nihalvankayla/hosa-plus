@@ -8,6 +8,16 @@ export default [
     ['Why did you design the board this way?', 'Point to one choice, such as color or layout, and the reason.'],
     ['What would someone do in high school to prepare?', 'Classes, shadowing, certifications, and HOSA.'],
     ['What part did each of you do?', 'Show that the work was shared.'],
+    ['How long does the training take, and what does it cost?', 'Give years and a rough cost, with your source. Mention scholarships or public programs.'],
+    ['Is this career growing or shrinking?', 'Name the projected change and the source and year.'],
+    ['Who does this person work with every day?', 'Name three teammates and what each one does.'],
+    ['What license or certification is needed?', 'Give the exact name, who gives it, and how often it’s renewed.'],
+    ['What does a bad day look like?', 'Be specific and honest. Then say what helps people get through it.'],
+    ['How is technology changing this job?', 'Give one tool that’s new, and what it does for patients.'],
+    ['What’s the difference between this job and a similar one?', 'Pick the job people confuse it with, and give one clear difference in training or duties.'],
+    ['Did you talk to someone who does this job?', 'Share one thing they said that you couldn’t find online.'],
+    ['Which part of the display took the longest?', 'Tell how you made it and what you’d do differently.'],
+    ['Could someone with a disability do this job?', 'Think about real accommodations and people who already do it.'],
   ]),
 ]
 export const rubrics = [
