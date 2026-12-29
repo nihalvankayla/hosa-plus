@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStudy } from '../../contexts/StudyContext.jsx'
+import { planFor } from '../../data/starters.js'
 import { EMPTY, sumSeconds } from '../../lib/project.js'
 import { shuffle } from '../../lib/studyEngine.js'
 import { Drafts } from './Drafts.jsx'
 import { CardPlayer } from './Player.jsx'
 import { listTools, MoveButtons, SaveNote, TimeBar } from './shared.jsx'
+import { StartPlan, Tip } from './Starter.jsx'
 import { useSection } from './useSection.js'
 
 export default function Talk({ event, project, space, patch }) {
@@ -15,6 +17,8 @@ export default function Talk({ event, project, space, patch }) {
   const { cards } = data
   const list = listTools(cards, (next) => save({ ...data, cards: next }))
   const limit = project.talk * 60
+  const beats = planFor(event.id, 'talk')
+  const usePlan = () => save({ ...data, cards: beats.map(([title, seconds]) => ({ id: crypto.randomUUID().slice(0, 8), beat: title, title, notes: '', who: '', seconds })) })
   const runs = stats.runs.filter((run) => run.skill === 'rehearse')
   const last = runs.at(-1)
   const questions = skills.find((skill) => skill.id.endsWith('questions'))?.prompts || []
@@ -33,11 +37,13 @@ export default function Talk({ event, project, space, patch }) {
         <div><p className="st-muted">Judges allow notecards, even on a phone or tablet. Write key words, not sentences. Rehearsing times each card, so you find out exactly which part runs long.</p><TimeBar seconds={sumSeconds(cards)} limit={limit} label="planned" /></div>
         <div className="pb-go"><button type="button" className="btn btn-p" disabled={!cards.length} onClick={() => setPlaying(true)}>▶ Rehearse</button>{last && <small>Rehearsed {runs.length}x, last {Math.floor(last.seconds / 60)}:{String(last.seconds % 60).padStart(2, '0')}</small>}</div>
       </section>
+      {!cards.length && <StartPlan beats={beats} word="card" onStart={usePlan} />}
       <ol className="pb-shots">
         {cards.map((card, index) => (
           <li key={card.id} className="st-panel">
             <b>{index + 1}</b>
             <div>
+              <Tip beats={beats} beat={card.beat} />
               <label className="st-label">Point<input className="st-input" maxLength={80} value={card.title || ''} onChange={(e) => list.set(index, { title: e.target.value })} /></label>
               <label className="st-label">Key words<textarea className="st-input" rows={3} maxLength={600} value={card.notes || ''} onChange={(e) => list.set(index, { notes: e.target.value })} /></label>
               {event.team && <label className="st-label">Who speaks<input className="st-input" maxLength={40} value={card.who || ''} onChange={(e) => list.set(index, { who: e.target.value })} /></label>}

@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { planFor } from '../../data/starters.js'
 import { EMPTY, PILLARS, pillarsShown, speechSeconds, STORY_LIMITS, sumSeconds } from '../../lib/project.js'
 import { StoryPlayer } from './Player.jsx'
 import { listTools, MoveButtons, SaveNote, TimeBar } from './shared.jsx'
+import { StartPlan, Tip } from './Starter.jsx'
 import { useSection } from './useSection.js'
 
 const HELP = {
@@ -10,7 +12,7 @@ const HELP = {
   show: 'The full show is 10 minutes at most. Plan each scene, who is in it, and what you need, then play it to check the pace.',
 }
 
-export default function Storyboard({ tab, space, patch }) {
+export default function Storyboard({ event, tab, space, patch }) {
   const [data, save, state] = useSection(tab, EMPTY[tab], space, patch)
   const [playing, setPlaying] = useState(false)
   const limit = STORY_LIMITS[tab]
@@ -19,6 +21,8 @@ export default function Storyboard({ tab, space, patch }) {
   const total = sumSeconds(shots)
   const shown = pillarsShown(shots)
   const word = tab === 'show' ? 'scene' : 'shot'
+  const beats = planFor(event.id, tab)
+  const usePlan = () => save({ ...data, shots: beats.map(([beat, seconds]) => ({ id: crypto.randomUUID().slice(0, 8), beat, see: '', say: '', seconds })) })
 
   return (
     <>
@@ -34,6 +38,7 @@ export default function Storyboard({ tab, space, patch }) {
           <small>HOSA requires at least four. Tag them on the shots below.</small>
         </section>
       )}
+      {!shots.length && <StartPlan beats={beats} word={word} onStart={usePlan} />}
       <ol className="pb-shots">
         {shots.map((shot, index) => {
           const needs = speechSeconds(shot.say)
@@ -41,6 +46,7 @@ export default function Storyboard({ tab, space, patch }) {
             <li key={shot.id} className="st-panel">
               <b>{index + 1}</b>
               <div>
+                <Tip beats={beats} beat={shot.beat} />
                 <label className="st-label">What we see<textarea className="st-input" rows={2} maxLength={600} value={shot.see || ''} onChange={(e) => list.set(index, { see: e.target.value })} /></label>
                 <label className="st-label">What we hear<textarea className="st-input" rows={2} maxLength={1200} value={shot.say || ''} onChange={(e) => list.set(index, { say: e.target.value })} /></label>
                 {tab === 'show' && <label className="st-label">Who and what you need<input className="st-input" maxLength={200} placeholder="Maya and Ben, giant phone prop" value={shot.need || ''} onChange={(e) => list.set(index, { need: e.target.value })} /></label>}

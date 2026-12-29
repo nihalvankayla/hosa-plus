@@ -106,7 +106,8 @@ function tabState(tab, { event, project, space, stats, measure }) {
   }
   if (STORY_LIMITS[tab]) {
     const { shots } = saved(tab)
-    const seconds = sumSeconds(shots)
+    // Shots from a starting plan count once something is written in them.
+    const seconds = sumSeconds(shots.filter((shot) => !shot.beat || shot.see?.trim() || shot.say?.trim()))
     const limit = STORY_LIMITS[tab]
     const name = tab === 'spot' ? '30-second storyboard' : tab === 'trailer' ? 'trailer' : 'full show'
     if (seconds > limit) return step(0.8, `Cut ${seconds - limit} seconds from your ${name}`, 'Going over the limit costs points.')
@@ -126,7 +127,7 @@ function tabState(tab, { event, project, space, stats, measure }) {
   if (tab === 'letter') { const { letters } = saved('letter'); return step(letters.length / 5, letters.length ? 'Write another timed letter' : 'Write your first timed letter', letters.length ? `${letters.length} written. Aim for five before States.` : 'Draw a secret topic and write for 60 minutes, just like the event.') }
   if (tab === 'talk') {
     const { cards } = saved('talk')
-    const seconds = sumSeconds(cards)
+    const seconds = sumSeconds(cards.filter((card) => !card.beat || card.notes?.trim()))
     const limit = project.talk * 60
     const rehearsed = stats.runs.filter((run) => run.skill === 'rehearse').length
     if (seconds > limit) return step(0.4, `Cut ${seconds - limit} seconds from your talk`, `Your cards add up to more than ${project.talk} minutes.`)

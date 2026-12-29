@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ANGLES } from '../../data/starters.js'
 import { EMPTY, sidesState } from '../../lib/project.js'
 import { shuffle } from '../../lib/studyEngine.js'
 import { listTools, SaveNote } from './shared.jsx'
@@ -47,6 +48,7 @@ export default function Sides({ event, space, patch }) {
         <div><h3>The other side</h3><ul>{other.map(card)}</ul><button type="button" className="btn btn-o" disabled={other.length >= 8} onClick={() => list.add({ side: against, claim: '', answer: '' })}>Add an objection</button></div>
       </div>
       <SaveNote state={state} />
+      <details className="st-panel pj-guide"><summary>Stuck? Questions that lead to good points</summary><p>Look up an answer to one, then decide which side it helps.</p><ul>{ANGLES.map((angle) => <li key={angle}>{angle}</li>)}</ul></details>
     </>
   )
 }

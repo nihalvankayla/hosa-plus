@@ -1,5 +1,6 @@
 import { useStudy } from '../../contexts/StudyContext.jsx'
 import { EMPTY, JUDGE_SECONDS, sumSeconds } from '../../lib/project.js'
+import CaptionCheck from './CaptionCheck.jsx'
 import { listTools, MoveButtons, SaveNote, TimeBar } from './shared.jsx'
 import { useSection } from './useSection.js'
 
@@ -50,6 +51,7 @@ export default function Posts({ space, patch }) {
       </ol>
       <div className="st-actions"><button type="button" className={posts.length ? 'btn btn-o' : 'btn btn-p'} disabled={posts.length >= 60} onClick={() => list.add({ title: '', place: PLACES[0], date: today, link: '', factor: '', views: '', likes: '', seconds: 30 })}>Add a post</button></div>
       <SaveNote state={state} />
+      <CaptionCheck />
       {ranked.length > 1 && (
         <section className="st-panel"><h3>What your audience watched most</h3>
           <ul className="wr-bars">{ranked.slice(0, 8).map((post) => <li key={post.id}><span>{post.title || post.place}</span><div><i style={{ width: `${Math.max(1, (count(post.views) / most) * 100)}%` }} /><b>{count(post.views).toLocaleString()}</b></div></li>)}</ul>

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { GUIDES } from '../../data/starters.js'
 import { call, chapterError } from '../../lib/chapterApi.js'
 import { makeDocx } from '../../lib/docx.js'
 import { countWords, PAGE, splitSlides, toBlocks } from '../../lib/paginate.js'
 import { fillIn, hasText, options, readTitle } from '../../lib/portfolioCheck.js'
+import { Guide } from './Starter.jsx'
 
 const NAMES = { pages: 'pages', slides: 'slides', poster: 'poster' }
 
@@ -144,6 +146,7 @@ function Editor({ section, spec, space, event, onClose, reload }) {
       {body !== null && kind === 'outside' && <label className="st-label">How many pages?<input type="number" className="st-input" min="0" max="16" value={body} placeholder={String(pages)} onChange={(e) => change(e.target.value)} /></label>}
       {body !== null && !['title', 'outside'].includes(kind) && (
         <>
+          <Guide guide={GUIDES[event.id]?.[key]} open={!body} />
           <div className="wr-tools">
             <button type="button" onClick={() => insert('# ')}>Heading</button>
             <button type="button" onClick={() => insert('- ')}>Bullet</button>

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LETTER_TOPICS } from '../../data/letterTopics.js'
+import { LETTER_EXAMPLES, LETTER_PLAN } from '../../data/starters.js'
 import { clock } from '../../lib/clock.js'
 import { countWords } from '../../lib/paginate.js'
 import { checkLetter, EMPTY } from '../../lib/project.js'
 import { SaveNote } from './shared.jsx'
+import { Example } from './Starter.jsx'
 import { useSection } from './useSection.js'
 
 const TIME = 60 * 60
@@ -45,6 +47,8 @@ export default function LetterLab({ space, patch }) {
           <p className="st-muted">Keeps your last {KEEP} letters.</p>
         </section>
       )}
+      <section className="st-panel"><h3>A plan for your 60 minutes</h3><ol className="pb-minutes">{LETTER_PLAN.map(([minutes, text]) => <li key={text}><b>{minutes} min</b><span>{text}</span></li>)}</ol></section>
+      <section className="st-panel"><h3>What strong parts look like</h3>{LETTER_EXAMPLES.map(([part, weak, strong, why]) => <details key={part} className="pj-guide pb-guide"><summary>{part}</summary><Example weak={weak} strong={strong} why={why} /></details>)}</section>
     </>
   )
 }
