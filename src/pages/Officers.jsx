@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import Board from '../components/officers/Board.jsx'
+import SignupSwitch from '../components/officers/SignupSwitch.jsx'
 import ChangeMyEvent from '../components/officers/ChangeMyEvent.jsx'
 import EventTools from '../components/officers/EventTools.jsx'
 import { Meetings, Missions, Readiness } from '../components/officers/Mission.jsx'
@@ -66,6 +67,12 @@ function OfficerDashboard({ isLead }) {
     }
   }
 
+  function removeAccount(student) {
+    if (window.confirm(`Remove ${student.full_name} (${student.email}) for good? Their progress and saved work are deleted, and this can't be undone. They could sign up again unless sign-ups are closed.`)) {
+      change('officer_remove_account', { student: student.id }, `${student.full_name}'s account is gone.`)
+    }
+  }
+
   async function resetPassword(student) {
     if (!window.confirm(`Make a password reset code for ${student.full_name} (${student.email})? Give it only to them, in person or by phone. Anyone with the code can open their account.`)) return
     const { data, error } = await supabase.rpc('officer_reset_code', { student: student.id })
@@ -97,7 +104,7 @@ function OfficerDashboard({ isLead }) {
       {tab === 'missions' && <Missions />}
       {tab === 'meetings' && <Meetings />}
       {tab === 'tools' && <EventTools />}
-      {tab === 'directory' && <Directory students={students} isLead={isLead} onRefresh={load} onReset={resetEvent} onOfficer={setOfficer} onPassword={resetPassword} />}
+      {tab === 'directory' && <Directory students={students} isLead={isLead} onRefresh={load} onReset={resetEvent} onOfficer={setOfficer} onPassword={resetPassword} onRemove={removeAccount} />}
       {tab === 'stats' && <ChapterStats students={students} />}
       {tab === 'notes' && <Board key="note" kind="note" />}
       {tab === 'reports' && <Reports />}
@@ -106,7 +113,7 @@ function OfficerDashboard({ isLead }) {
   )
 }
 
-function Directory({ students, isLead, onRefresh, onReset, onOfficer, onPassword }) {
+function Directory({ students, isLead, onRefresh, onReset, onOfficer, onPassword, onRemove }) {
   const { user } = useAccount()
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
@@ -136,6 +143,8 @@ function Directory({ students, isLead, onRefresh, onReset, onOfficer, onPassword
   }
 
   return (
+    <>
+    {isLead && <SignupSwitch />}
     <section className="st-panel">
       <div className="pl-filters" role="group" aria-label="Show">
         {FILTERS.map(([id, label]) => <button type="button" key={id} aria-pressed={filter === id} onClick={() => { setFilter(id); setCopied('') }}>{label} ({filterStudents(students, id).length})</button>)}
@@ -165,6 +174,7 @@ function Directory({ students, isLead, onRefresh, onReset, onOfficer, onPassword
                   {student.event_id && (student.id === user.id ? <ChangeMyEvent /> : <button type="button" className="st-link" onClick={() => onReset(student)}>Reset event</button>)}
                   {isLead && student.id !== user.id && <button type="button" className="st-link" onClick={() => onPassword(student)}>Reset password</button>}
                   {isLead && student.id !== user.id && student.confirmed && <button type="button" className="st-link" onClick={() => onOfficer(student, !student.is_officer)}>{student.is_officer ? 'Remove officer' : 'Make officer'}</button>}
+                  {isLead && student.id !== user.id && !student.is_officer && <button type="button" className="st-link of-danger" onClick={() => onRemove(student)}>Remove account</button>}
                 </td>
               </tr>
             ))}
@@ -173,6 +183,7 @@ function Directory({ students, isLead, onRefresh, onReset, onOfficer, onPassword
       </div>
       {!shown.length && <p className="st-muted">{query || filter !== 'all' ? 'No students match.' : 'No students yet.'}</p>}
     </section>
+    </>
   )
 }
 

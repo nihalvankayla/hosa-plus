@@ -5,13 +5,11 @@ import Studio, { CopyButton } from '../components/aihub/Studio.jsx'
 import Markdown from '../components/Markdown.jsx'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
-import { buildInstruction, describeResults, MODES, modesFor, recentHistory, TOOLS } from '../lib/aiHub.js'
+import { buildInstruction, chatToSave, describeResults, MODES, modesFor, recentHistory, TOOLS } from '../lib/aiHub.js'
 import { cleanCards, cleanQuestions, parseList } from '../lib/aiJson.js'
 import { askGemini, getAiErrorMessage } from '../lib/gemini.js'
 import { deleteSource, findPassages, listSources, putSource } from '../lib/sources.js'
 import { readProfileData, saveUserDataToAccount } from '../lib/userDataSync.js'
-
-const KEEP_MESSAGES = 60
 
 export default function AiHub() {
   const { user } = useAuth()
@@ -45,7 +43,7 @@ export default function AiHub() {
   }, [messages, asking])
 
   const passagesFor = (query) => findPassages(sources.filter((source) => source.active), query)
-  const saveChat = (list) => saveUserDataToAccount(user.id, { chatHistory: list.filter((message) => !message.error).slice(-KEEP_MESSAGES) })
+  const saveChat = (list) => saveUserDataToAccount(user.id, { chatHistory: chatToSave(list) })
 
   async function send(text) {
     const question = text.trim()

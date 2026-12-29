@@ -61,6 +61,12 @@ function Auth() {
     setSubmitting(false)
 
     if (error) {
+      if (isSignup && error.status >= 500) {
+        // The database turns away new accounts when sign-ups are closed or too many arrive at once.
+        const { data: open } = await supabase.rpc('signups_open')
+        setStatus(open === false ? 'Sign-ups are closed right now. Ask your lead officer to open them.' : 'Too many people are signing up at once. Wait a while and try again, or ask your lead officer.')
+        return
+      }
       setStatus(authErrorMessage(error))
       return
     }
@@ -119,6 +125,7 @@ function Auth() {
                 onChange={(event) => setFullName(event.target.value)}
                 className="w-full rounded-md border border-[#d9d3c6] bg-white px-3 py-3 text-base outline-none focus:border-[#095786]"
                 placeholder="Student name"
+                maxLength={80}
                 required
               />
             </label>

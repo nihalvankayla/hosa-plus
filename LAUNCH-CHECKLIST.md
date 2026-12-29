@@ -33,6 +33,16 @@ The app doesn't send emails. Members get in right after signing up, and you hand
 
 Only the lead officer can make reset codes. Check who's asking first, because the code opens that person's account. If you ever forget your own password, reset it in Supabase under **Authentication > Users**.
 
+## 2b. Lock it down (10 minutes)
+
+The app blocks students from seeing or changing each other's work. These parts only you can do:
+
+- [ ] **Delete old Google AI keys.** The app doesn't use Google anymore. Open **aistudio.google.com > API keys** and delete the ones you made for HOSA+.
+- [ ] Turn on **two-step login** for GitHub, Supabase, Vercel, and OpenRouter. Anyone who gets into one of those can control the app.
+- [ ] Use a long password for your own HOSA+ account that you don't use anywhere else. You're the lead officer, so your account can do the most.
+- [ ] Once everyone has joined, open **Officers > Students** and press **Close sign-ups**. Open it again whenever someone new needs in.
+- [ ] Only make people officers if you trust them. Officers can see every member's name, email, and progress.
+
 ## 3. Ask your advisor to look it over
 
 - [ ] Is it OK for students to use this with their personal email? (The app doesn't accept school emails.)
@@ -58,5 +68,5 @@ Only the lead officer can make reset codes. Check who's asking first, because th
 
 - **AI limit:** the whole chapter shares 50 AI questions a day, and each student gets 5. Flashcards, tests, Event Lab, Virtual Patients, Judge Mode, Speech Coach, and the project builders don't use them.
 - **Supabase can pause:** free projects can pause after about a week with no activity. If the app says it can't connect, log in to Supabase and press Resume.
-- **Who can join:** anyone with the link can make an account. If you see someone in **Officers > Students** who isn't in your chapter, you can remove their account in Supabase under **Authentication > Users**.
+- **Who can join:** while sign-ups are open, anyone with the link can make an account. If you see someone in **Officers > Students** who isn't in your chapter, press **Remove account**. It deletes their work for good, so check the name first.
 - **Student privacy:** the downloaded student list has names and emails. Don't share it, and delete it when you're done.

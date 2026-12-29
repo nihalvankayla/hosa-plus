@@ -5,6 +5,8 @@ const apiKey = process.env.OPENROUTER_API_KEY
 export const config = { maxDuration: 60 }
 const AI_TIMEOUT_MS = 50000
 const MAX_CHARS = 40000
+const MAX_HISTORY = 20
+const MAX_ANSWER_TOKENS = 4000
 
 // Tried in order until one answers. Picked for speed: other free models often took over 50 seconds.
 // Free models come and go, so if the AI stops working, check openrouter.ai/models for new ones.
@@ -70,7 +72,13 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Missing prompt' })
     }
 
-    const size = prompt.length + String(systemInstruction).length + JSON.stringify(history).length
+    // Only plain text gets through, so the size check below can't be dodged.
+    const isText = (value) => typeof value === 'string'
+    if (!isText(systemInstruction) || !Array.isArray(history) || history.length > MAX_HISTORY || history.some((msg) => msg?.content && !isText(msg.content))) {
+      return res.status(400).json({ error: 'That question could not be read. Refresh the page and try again.' })
+    }
+
+    const size = prompt.length + systemInstruction.length + JSON.stringify(history).length
     if (size > MAX_CHARS) {
       return res.status(413).json({ error: 'That is too much text for one question. Try something shorter.' })
     }
@@ -85,14 +93,9 @@ export default async function handler(req, res) {
       messages.push({ role: 'system', content: systemInstruction })
     }
 
-    if (Array.isArray(history)) {
-      for (const msg of history) {
-        if (!msg?.content) continue
-        messages.push({
-          role: msg.role === 'user' ? 'user' : 'assistant',
-          content: msg.content
-        })
-      }
+    for (const msg of history) {
+      if (!msg?.content) continue
+      messages.push({ role: msg.role === 'user' ? 'user' : 'assistant', content: msg.content })
     }
 
     messages.push({ role: 'user', content: prompt })
@@ -108,6 +111,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         models,
         reasoning: { enabled: false }, // long hidden reasoning is what made answers so slow
+        max_tokens: MAX_ANSWER_TOKENS,
         messages
       }),
       signal: AbortSignal.timeout(AI_TIMEOUT_MS)

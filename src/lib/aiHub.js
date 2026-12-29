@@ -62,3 +62,15 @@ export function describeResults(stats) {
 export function recentHistory(messages) {
   return messages.filter((message) => !message.error).slice(-HISTORY).map(({ role, content }) => ({ role, content: content.slice(0, HISTORY_TEXT) }))
 }
+
+// What gets saved: the newest messages, kept well under the most the database lets one account store.
+export function chatToSave(messages, most = 60, mostText = 150000) {
+  const kept = []
+  let size = 0
+  for (const message of messages.filter((item) => !item.error).slice(-most).reverse()) {
+    size += message.content.length
+    if (size > mostText) break
+    kept.unshift(message)
+  }
+  return kept
+}
