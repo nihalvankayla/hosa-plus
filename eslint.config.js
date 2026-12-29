@@ -18,4 +18,6 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  // These run on a server, not in the browser.
+  { files: ['api/**/*.js', 'vite.config.js'], languageOptions: { globals: globals.node } },
 ])
