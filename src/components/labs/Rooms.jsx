@@ -78,10 +78,21 @@ export function DebateFloor({ onFinish, onExit }) {
 /* ── Problem Room: secret problem, 15 minutes to prepare, 10 to present ── */
 const ROLES = [['Timekeeper', 'Call out every phase below.'], ['Reader', 'Read the problem aloud twice. List every requirement.'], ['Scribe', 'Write ideas down. No judging yet.'], ['Skeptic', 'Ask "What could go wrong?" once a plan is picked.']]
 const PHASES = [[900, 'Read it twice. Say the problem in one sentence.'], [780, 'Ideas only. Aim for ten.'], [600, 'Pick one. Is it realistic, creative, and complete?'], [480, 'Build the talk: problem, solution, steps, cost, result.'], [240, 'Decide who says what. Make one visual.'], [90, 'Run the opening and closing out loud.']]
+// Goes through every problem before repeating one.
+function freshProblem(count) {
+  const key = 'hosa-plus:problems-used'
+  let used = []
+  try { used = JSON.parse(localStorage.getItem(key)) || [] } catch { /* start over */ }
+  let left = Array.from({ length: count }, (_, index) => index).filter((index) => !used.includes(index))
+  if (!left.length) { used = []; left = Array.from({ length: count }, (_, index) => index) }
+  const next = left[Math.floor(Math.random() * left.length)]
+  try { localStorage.setItem(key, JSON.stringify([...used, next])) } catch { /* it may repeat */ }
+  return next
+}
 export function ProblemRoom({ onFinish, onExit }) {
   const { skills } = useStudy()
   const problems = skills.find((skill) => skill.id === 'prep')?.prompts || BACKUP
-  const [problem] = useState(() => problems[Math.floor(Math.random() * problems.length)])
+  const [problem] = useState(() => problems[freshProblem(problems.length)])
   const [phase, setPhase] = useState('door') // door | prep | talk | end
   const [running, setRunning] = useState(false)
   const [left, setLeft] = useCountdown(900, running, () => setRunning(false))
