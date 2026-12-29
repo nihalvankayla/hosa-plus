@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import Reminders from '../components/planner/Reminders.jsx'
 import { useStudy } from '../contexts/StudyContext.jsx'
 import { usePlanner } from '../contexts/PlannerContext.jsx'
 import { clock } from '../lib/clock.js'
@@ -74,6 +75,7 @@ export default function PlannerPage() {
             <Calendar tasks={tasks} today={today} selected={day} onSelect={(key) => setDay(key === day ? null : key)} />
             {day && <button type="button" className="st-link" onClick={() => setDay(null)}>Show all days</button>}
           </section>
+          {loaded && <Reminders tasks={tasks} today={today} />}
         </aside>
 
         <div>

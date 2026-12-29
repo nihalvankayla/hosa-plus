@@ -4,6 +4,7 @@ import { call, chapterError, isNotReady } from '../../lib/chapterApi.js'
 import { dueLabel } from '../../lib/planner.js'
 import { groupReadiness, missionsFor, weeklyMissions } from '../../lib/readiness.js'
 import { addDays, dayKey } from '../../lib/studyEngine.js'
+import WeeklyMessage from './WeeklyMessage.jsx'
 
 const eventName = (id) => SQT1_EVENTS.find((event) => event.id === id)?.name || id
 const show = (value) => (value === null || value === undefined ? '--' : `${value}%`)
@@ -131,6 +132,7 @@ export function Missions() {
     </li>
   )
   return (
+    <>
     <div className="st-grid two">
       <section className="st-panel">
         <div className="st-session-top"><h3>This week&apos;s missions</h3><button type="button" className="st-link" onClick={load}>Refresh</button></div>
@@ -148,5 +150,7 @@ export function Missions() {
         <button type="submit" className="btn btn-p" disabled={state.busy || !form.title.trim()}>Assign mission</button>
       </form>
     </div>
+    <WeeklyMessage missions={current} />
+    </>
   )
 }

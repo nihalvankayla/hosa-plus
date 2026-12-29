@@ -50,3 +50,4 @@
   .pl-add input { font-size: 16px; }
   .pl-hero { flex-direction: column; align-items: flex-start; }
 }
+.rm-check { display: flex; align-items: center; gap: 10px; min-height: 40px; } .rm-check input { width: 20px; height: 20px; accent-color: var(--navy); }

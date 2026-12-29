@@ -60,7 +60,9 @@ The app blocks students from seeing or changing each other's work. These parts o
 - [ ] Tell team events how to link up: open **My Team**, read your code to a teammate, and they type it. That's all. They now share their project, a to-do list, and one-tap judging.
 - [ ] Send the link. Tell students to sign up with a **personal email, not their school one**, and to choose their event carefully, since it locks.
 - [ ] Each week, open **Officers > Missions** and press "Fill in events for me", or write your own.
-- [ ] At each meeting, open **Officers > Meetings** and show the check-in code on the projector. Finish with a round of **Live Arena**.
+- [ ] Under the missions, **Message for your group chat** writes your weekly update for you. Edit it, copy it, and paste it.
+- [ ] Ask members to open **My Planner > Get reminders on your phone**. The app doesn't send emails, so this is how they get reminded.
+- [ ] At each meeting, open **Officers > Meetings** and show the check-in code on the projector. Finish with a round of **Live Arena**. No phones allowed? Print **Paper quizzes** on the same page.
 - [ ] In late January and again in mid-February, set up **Mock States** so everyone gets judged before March.
 - [ ] After a few days, open **Officers > Students** and use "No event yet" and "Chose an event, not started" to find people who need help.
 
